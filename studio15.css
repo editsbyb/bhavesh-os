@@ -117,3 +117,31 @@
  #reader14 #count18{font-size:12px}
  #reader14 #nav18 button{min-width:35px}
 }
+
+/* Books owns its viewport. Neither toolbar overlaps the scrollable page. */
+.in-book .topbar,.in-book .dock-wrap,.in-book .x14>h1,.in-book::before{display:none}
+.in-book main.app-shell{position:fixed;inset:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:var(--bg)}
+.in-book .x14{height:100%;padding:0;max-width:740px}
+#reader14{display:flex;height:100%;flex-direction:column;padding:0 12px}
+#reader14 .bookhead{gap:10px;padding:7px 0;margin:0}
+#reader14 .bookhead strong{flex:1;min-width:0;font-size:14px;letter-spacing:-.25px}
+#reader14 .bookhead>button{padding:0;font-weight:750}
+#reader14 .zoom18{flex:none;width:auto;margin:0;padding:0}
+#reader14 .zoom18 button{min-width:38px;font-size:21px}
+#reader14 .zoom18 #z17{font-size:12px;min-width:44px}
+#reader14 .readbar{position:static;order:1;align-self:center;width:100%;max-width:430px;padding:9px 0 11px}
+#scroll19{flex:1;min-height:0;position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;overflow-anchor:none}
+#scroll19::-webkit-scrollbar{display:none}
+#reader14 .leaf19{min-height:100%;display:flex;align-items:center}
+#reader14 .pdf17{width:100%;margin:0 auto;border-radius:7px;box-shadow:none}
+#reader14 .reading19{background:#fffdf9;color:#26221f;overflow:visible;align-self:stretch;display:flex;align-items:center}
+html[data-theme=dark] #reader14 .reading19{background:#211f1d;color:#f3eae0}
+.prose19{margin:auto;max-width:36em;width:100%;padding:1.12em clamp(15px,4.7vw,34px);font-family:Georgia,'Noto Serif',serif;letter-spacing:normal;text-align:start;overflow-wrap:anywhere}
+#reader14 .prose19 p{margin:0 0 .92em;font:inherit;color:inherit;line-height:1.57}
+#reader14 .prose19 h2{font-size:1.35em;letter-spacing:-.01em;line-height:1.25;margin-bottom:.8em}
+#reader14 .prose19 .folio{font:650 .73em/1.5 var(--font-sans);text-align:center;opacity:.75;padding:.2em 0;letter-spacing:.03em}
+#reader14 .prose19 :last-child{margin-bottom:0}
+#reader14 details{scroll-margin-top:8px}
+@media(max-height:480px){
+ #reader14 .bookhead,#reader14 .readbar{padding-block:2px}
+}

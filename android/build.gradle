@@ -27,8 +27,8 @@ android {
         applicationId 'com.bhavesh.studio'
         minSdk 24
         targetSdk 35
-        versionCode 1800
-        versionName '18.0'
+        versionCode 1900
+        versionName '19.0'
     }
     sourceSets.main.assets.srcDirs = [bundledAssets]
     if (keystorePath) {

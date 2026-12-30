@@ -105,5 +105,69 @@ const pageLayout=(()=>{
   g.restore()
   return result
  }
- return {lines,paint}
+ // Reflow only pages dominated by one column of prose. Keep fixed layouts
+ // for tables, illustrations and pages with more than one reading order.
+ async function prose(page,rows,scan){
+  const {width}=page.getViewport({scale:1})
+  const wide=rows.filter(r=>r.w>width*.44 && r.text.trim().length>=24)
+  if(wide.length<4||wide.length<rows.length*.46)return null
+  const median=values=>values.sort((a,b)=>a-b)[Math.floor(values.length/2)]
+  const size=median(wide.map(r=>r.h)),left=median(wide.map(r=>r.x))
+  const right=median(wide.map(r=>r.x+r.w))
+  if(wide.some(r=>Math.abs(r.x-left)>width*.15))return null
+  const ordered=rows.slice().sort((a,b)=>a.y-b.y||a.x-b.x)
+  const bodyLines=new Set(wide)
+  const first=ordered.findIndex(r=>bodyLines.has(r))
+  let last=ordered.length-1
+  while(!bodyLines.has(ordered[last]))last--
+  // A page number and chapter name may share the same header baseline.
+  for(let i=1;i<ordered.length;i++){
+   if(ordered[i].y-ordered[i-1].y<size*.56 && i>=first && i<=last+1)return null
+  }
+  if(!scan){
+   const {OPS}=await import('./reader/pdf.min.mjs')
+   const ops=await page.getOperatorList()
+   const images=new Set([OPS.paintImageXObject,OPS.paintInlineImageXObject,OPS.paintImageMaskXObject,OPS.paintImageXObjectRepeat])
+   // A rule in a running header or a page background is common in books.
+   let paths=0
+   for(const op of ops.fnArray){
+    if(images.has(op)||op===OPS.constructPath&&++paths>4)return null
+   }
+  }
+  const groups=[]
+  let prev
+  for(const [i,row] of ordered.entries()){
+   const gap=prev?row.y-prev.y:0,body=groups[groups.length-1]
+   const isolated=(i<first&&ordered[first].y-row.y>size*1.9)||(i>last&&row.y-ordered[last].y>size*1.9)
+   const folio=isolated||(/^\d{1,5}$/.test(row.text)&&(i<first||i>last))
+   const kind=row.h>size*1.25?'heading':folio?'folio':'paragraph'
+   const indent=row.x-left>size*.7 && row.x-left<width*.12
+   const end=prev&&prev.x+prev.w<right-size*2.4&&/[.!?।]["'”’)]?$/.test(prev.text)
+   if(kind==='folio'&&body?.kind==='folio'&&gap<size*.6){
+    body.text+='  ·  '+row.text
+   }else if(kind!=='paragraph'||body?.kind!==kind||gap>size*1.85||indent||end||/^[•▪◆]/.test(row.text)){
+    groups.push({kind,text:row.text})
+   }else if(body.text.endsWith('\u00ad') || /[a-zA-Z]-$/.test(body.text)&&/^[a-z]/.test(row.text)){
+    body.text=body.text.slice(0,-1)+row.text
+   }else body.text+=' '+row.text
+   prev=row
+  }
+  // Keep on-device translation requests bounded, cutting at sentence
+  // boundaries when possible, without creating extra visual paragraphs.
+  const parts=[]
+  for(const g of groups){
+   g.start=parts.length
+   let text=g.text
+   while(text.length>480){
+    const head=text.slice(0,480)
+    const boundary=Math.max(...['. ','? ','! ','। '].map(s=>head.lastIndexOf(s)))
+    const at=boundary>100?boundary+1:head.lastIndexOf(' ')
+    if(at<=0)break
+    parts.push(text.slice(0,at));text=text.slice(at).trimStart()
+   }
+   parts.push(text);g.end=parts.length
+  }
+  return {groups,parts}
+ }
+ return {lines,paint,prose}
 })()
