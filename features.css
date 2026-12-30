@@ -110,7 +110,7 @@ html.app-ready .view-enter { animation:none; }
 }
 
 /* Four stable tap targets, with no backdrop sampling while the page scrolls. */
-nav.dock { --slots:4; width:min(100%,520px); }
+nav.dock { --slots:5; width:min(100%,520px); }
 .wave-status { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .wave-status button { color:var(--iris); font-weight:700; font-size:13px; padding:8px 0; }
 .wave-status button { white-space:nowrap; }
@@ -313,3 +313,7 @@ nav.dock .dock-item.active {color:#111}
   .day-strip {gap:5px}
   .run-tag {font-size:10px}
 }
+
+nav.dock .dock-item{padding-inline:0;min-width:0;letter-spacing:-.025em}
+nav.dock .dock-item:nth-child(4) span{font-size:clamp(8px,2.45vw,11px);letter-spacing:-.045em}
+@media(min-width:990px) and (max-width:1200px){nav.dock .dock-item{flex-direction:column;gap:2px;font-size:10px}}

@@ -1,12 +1,12 @@
 # Bhavesh
 
-[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v23 for Android](https://editsbyb.github.io/bhavesh-os/v23.html)
+[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v24 for Android](https://editsbyb.github.io/bhavesh-os/v24.html)
 
 Bhavesh is a personal workspace for tasks, notes, income and expenses, daily challenges, focus sessions, home workouts, reading and sleep.
 
 ## My Life Forest
 
-Home displays an interactive floating island rendered with Three.js and WebGL 2. Drag to orbit, pinch to zoom and use two fingers to pan. Explore opens a full-screen view. Tap a tree to see its origin or use Timelapse to replay growth. Open the journal for counts, XP history, milestones and the unlock estimate based on up to seven days including idle days.
+Tap the tree beside Money to explore from any tab. Challenge is between To-Do and Money. Home displays an interactive floating island rendered with Three.js and WebGL 2. Drag to orbit, pinch to zoom and use two fingers to pan. Explore opens a full-screen view. Tap a tree to see its origin or use Timelapse to replay growth. Open the journal for counts, XP history, milestones and the unlock estimate based on up to seven days including idle days.
 
 - A completed task or challenge step earns 20 XP, a skill or workout 40, client work 60 and an upload 80. Pick the task type before checking it off. Focus sessions of at least 15 minutes earn one XP per full minute. Completing today's scheduled tasks and challenge steps adds 100 once. Each seven-day streak milestone adds 300 and turns a tree gold. The first activity in a new week reveals a crystal.
 - Adding or rechecking an item never earns XP. The first launch imports available completed activities. Older entries without a time use local noon, capped at import time. The activity log, island seed, graphics preferences and breaks are included in app data backups.
@@ -20,7 +20,7 @@ The renderer lives in `island/world.mjs` and uses the local Three.js r180 bundle
 
 ## Android
 
-The signed v23 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v23.apk) on your phone. Choose **Update**.
+The signed v24 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v24.apk) on your phone. Choose **Update**.
 
 - **Anti-To-Do** sits below the tasks on Home and To-Do. Set three rules per date, tick them at night and review them in daily history. Rules are included in JSON backups.
 - **Retro glass** starts fading after 48 hours away or without completing tasks, rules, exercises, challenge steps or focus sessions. Returning or finishing something starts a two-day recovery. In Settings, preview the effect, turn it off or use Reset look without erasing progress. This clock stays on your device.

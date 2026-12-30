@@ -1,12 +1,12 @@
-const CACHE_NAME = 'bhavesh-os-creator-v23';
+const CACHE_NAME = 'bhavesh-os-creator-v24';
 const ASSETS = [
-  "./forest.css?v=23","./forest-model.js?v=23","./forest.js?v=23","./island/world.mjs","./island/three.mjs",
-  "./daily.css?v=23","./daily.js?v=23",
-  "./studio15.css?v=23",
-  "./plus.css?v=23","./plus.js?v=23","./page-layout.js?v=23","./books.js?v=23","./reader/pdf.min.mjs","./reader/pdf.worker.min.mjs","./waves/brown.mp3",
+  "./forest.css?v=24","./forest-model.js?v=24","./forest.js?v=24","./island/world.mjs","./island/three.mjs",
+  "./daily.css?v=24","./daily.js?v=24",
+  "./studio15.css?v=24",
+  "./plus.css?v=24","./plus.js?v=24","./page-layout.js?v=24","./books.js?v=24","./reader/pdf.min.mjs","./reader/pdf.worker.min.mjs","./waves/brown.mp3",
   './',
-  './index.html', './creator.css?v=23', './creator.js?v=23', './manrope.woff2',
-  './features.css?v=23', './challenge.js?v=23', './waves.js?v=23', './motion.js?v=23', './motion.css?v=23',
+  './index.html', './creator.css?v=24', './creator.js?v=24', './manrope.woff2',
+  './features.css?v=24', './challenge.js?v=24', './waves.js?v=24', './motion.js?v=24', './motion.css?v=24',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

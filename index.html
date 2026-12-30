@@ -728,21 +728,21 @@
       font-size: 13px; font-weight: 550; box-shadow: var(--shadow-float);
     }
   </style>
-<link rel="stylesheet" href="./creator.css?v=23">
-<link rel="stylesheet" href="./features.css?v=23">
-<link rel="stylesheet" href="./motion.css?v=23">
-<script src="./motion.js?v=23"></script>
-<script src="./creator.js?v=23"></script>
-<script src="./challenge.js?v=23"></script>
-<script src="./waves.js?v=23"></script>
-<link rel="stylesheet" href="./plus.css?v=23"><script src="./plus.js?v=23"></script><script src="./page-layout.js?v=23"></script><script src="./books.js?v=23"></script>
-<link rel="stylesheet" href="./studio15.css?v=23">
+<link rel="stylesheet" href="./creator.css?v=24">
+<link rel="stylesheet" href="./features.css?v=24">
+<link rel="stylesheet" href="./motion.css?v=24">
+<script src="./motion.js?v=24"></script>
+<script src="./creator.js?v=24"></script>
+<script src="./challenge.js?v=24"></script>
+<script src="./waves.js?v=24"></script>
+<link rel="stylesheet" href="./plus.css?v=24"><script src="./plus.js?v=24"></script><script src="./page-layout.js?v=24"></script><script src="./books.js?v=24"></script>
+<link rel="stylesheet" href="./studio15.css?v=24">
 
-<link rel="stylesheet" href="./daily.css?v=23">
-<script src="./daily.js?v=23"></script>
-<link rel="stylesheet" href="./forest.css?v=23">
-<script src="./forest-model.js?v=23"></script>
-<script src="./forest.js?v=23"></script>
+<link rel="stylesheet" href="./daily.css?v=24">
+<script src="./daily.js?v=24"></script>
+<link rel="stylesheet" href="./forest.css?v=24">
+<script src="./forest-model.js?v=24"></script>
+<script src="./forest.js?v=24"></script>
 </head>
 <body>
   <header class="topbar">
@@ -760,7 +760,7 @@
 
   <div class="dock-wrap">
     <nav class="dock" id="dock" aria-label="Primary navigation"></nav>
-    <button id="run-shortcut" aria-label="Daily challenge" title="Daily challenge" onclick="challenges.open()"></button>
+    <button id="run-shortcut" aria-label="Explore My Life Forest" title="My Life Forest" onclick="forest.explore()"></button>
   </div>
 
   <div id="patina" aria-hidden="true">
@@ -817,7 +817,12 @@
     /* =====================================================================
        CONSTANTS & STATE
        ===================================================================== */
-    document.getElementById('run-shortcut').innerHTML = challenges.flag;
+    document.getElementById('run-shortcut').innerHTML = `<svg aria-hidden="true" viewBox="0 0 36 36" width="33" height="33">
+      <path fill="#833b19" d="M16 23h4v10h-4z"/>
+      <path fill="#fff" d="M18 3Q18.7 3 19.4 4L26 13Q27 15 25 15H23L29 22Q30 24 28 24H26L30 28Q31 30 28 30H8Q5 30 6 28L10 24H8Q6 24 7 22L13 15H11Q9 15 10 13L16.6 4Q17.3 3 18 3Z"/>
+      <path fill="#ffdaa3" d="M18 4L25 14H21L28 23H24L29 29H18Z"/>
+      <path fill="#fff" d="M29 2l1.2 3.8L34 7l-3.8 1.2L29 12l-1.2-3.8L24 7l3.8-1.2z"/>
+    </svg>`;
     const STORAGE_KEY = 'bhavesh_os_v3';
     const ACCENTS = [
       { id:'citrus', label:'Citrus', color:'#ff741c' },
@@ -1203,6 +1208,7 @@
        NAVIGATION & CHROME
        ===================================================================== */
     function selectDock(route) {
+      if(route==='challenge')return challenges.open();
       if (route === currentRoute) {
         window.scrollTo({top:0,behavior:motion.enabled()?'smooth':'instant'});
         return;
@@ -1269,6 +1275,7 @@
         { id: 'home',  label: 'Home',  icon: 'home' },
         { id: 'notes', label: 'Notes', icon: 'notes' },
         { id: 'todo',  label: 'To-Do', icon: 'todo' },
+        { id: 'challenge', label: 'Challenge', icon: 'flag' },
         { id: 'money', label: 'Money', icon: 'wallet' },
       ];
       const dock = document.getElementById('dock');
@@ -1287,7 +1294,7 @@
       }
       dock.innerHTML = dockItems.map(item => `
         <button aria-current="${selectedRoute === item.id ? 'page' : 'false'}" class="dock-item ${selectedRoute === item.id ? 'active' : ''}" onclick="selectDock('${item.id}')">
-          ${ICONS[item.icon]}
+          ${item.id==='challenge'?challenges.flag:ICONS[item.icon]}
           <span>${item.label}</span>
         </button>
       `).join('');
@@ -2367,7 +2374,7 @@
               ${deferredInstallPrompt
                 ? `<button class="btn btn-primary btn-sm" onclick="triggerInstallApp()">${ICONS.download}<span>Install App</span></button>`
                 : `<button class="btn btn-secondary btn-sm" onclick="showInstallHelp()">${ICONS.download}<span>Add to Home Screen</span></button>`}
-              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v23.apk" download="Bhavesh-v23.apk">${ICONS.download}<span>Download APK · v23</span></a>
+              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v24.apk" download="Bhavesh-v24.apk">${ICONS.download}<span>Download APK · v24</span></a>
             </div>
           </section>` : ''}
 

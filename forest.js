@@ -174,6 +174,17 @@ const forest=(()=>{
     }
     activate();
   }
+  function explore(){
+    if(!el('life')){
+      const host=document.createElement('div');
+      host.id='forest-overlay-host';
+      host.hidden=true;
+      host.innerHTML=card();
+      document.body.append(host);
+      mount();
+    }
+    expand(true);
+  }
   function expand(on){
     if(on===full)return;
     const section=el('life');if(!section)return;
@@ -188,6 +199,11 @@ const forest=(()=>{
     }
     document.body.classList.toggle('life-open',on);
     section.classList.toggle('exploring',on);
+    if(!on&&el('forest-overlay-host')){
+      el('forest-overlay-host').remove();
+      mount();
+      return;
+    }
     engine?.resize();activate();
   }
   function close(){
@@ -344,6 +360,6 @@ const forest=(()=>{
     setInterval(()=>{if(!document.hidden&&(seen||full)&&modeLive&&el('forest-stage'))refresh()},60000);
     window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('modal-root').firstChild)close()});
   }
-  return {launch,card,prepare,choices,mount,refresh,schedule,earn,celebration,expand,close,journal,settings,sound,history,play,live,share,visit,islands,plan,end,option,
+  return {explore,launch,card,prepare,choices,mount,refresh,schedule,earn,celebration,expand,close,journal,settings,sound,history,play,live,share,visit,islands,plan,end,option,
     scrub(n){stop();plot(n)},zoom(d){engine?.zoom(d)},info:()=>engine?.info()};
 })();

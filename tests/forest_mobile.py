@@ -88,13 +88,32 @@ def exercise(browser, previous, current):
     frames = js("forest.info().frames")
     page.wait_for_timeout(500)
     assert js("forest.info().frames") == frames
+    assert page.locator("#dock span").all_text_contents() == ["Home","Notes","To-Do","Challenge","Money"]
+    for width in (320,360,412):
+        page.set_viewport_size({"width":width,"height":800})
+        assert js("Array.from(document.querySelectorAll('#dock button')).every(b=>b.scrollWidth<=b.clientWidth+1)")
+    page.locator("#dock button").nth(3).click()
+    page.wait_for_selector("#modal-root button")
+    js("closeModal()")
+    page.wait_for_timeout(450)
+    page.locator("#dock button").last.click()
+    assert js("currentRoute==='money'")
+    page.locator("#run-shortcut").click()
+    page.wait_for_selector(".exploring canvas")
+    page.locator("#life-close").click()
+    assert js("currentRoute==='money' && !document.querySelector('#life')")
+    page.locator("#dock button").first.click()
+    page.locator("#run-shortcut").click()
+    page.wait_for_selector(".exploring canvas")
+    page.locator("#life-close").click()
+    assert js("!!document.querySelector('#forest-home canvas')")
     assert not errors, errors
     print("Upgrade, XP, warning times, pinch, JPEG, picking, timelapse and pause passed.")
 
 
 if __name__ == "__main__":
-    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v22.apk") as old, \
-            ZipFile(DOWNLOADS / "Bhavesh-v23.apk") as new:
+    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v23.apk") as old, \
+            ZipFile(DOWNLOADS / "Bhavesh-v24.apk") as new:
         chromium = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),
                                       args=["--enable-unsafe-swiftshader"])
         try:
