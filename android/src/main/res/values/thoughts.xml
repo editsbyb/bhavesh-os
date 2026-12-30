@@ -1,0 +1,502 @@
+<resources><string-array name="thoughts">
+<item>Perfect cut ka wait mat kar. Aaj ek rough cut bana.</item>
+<item>Perfect cut ka wait mat kar. Pehle teen shots sequence mein laga.</item>
+<item>Perfect cut ka wait mat kar. Ek boring shot ko naya angle de.</item>
+<item>Perfect cut ka wait mat kar. Music mute karke edit dekh.</item>
+<item>Perfect cut ka wait mat kar. Ek extra frame hata ke farq dekh.</item>
+<item>Perfect cut ka wait mat kar. Aaj sirf opening pe kaam kar.</item>
+<item>Perfect cut ka wait mat kar. Do alag endings try kar.</item>
+<item>Perfect cut ka wait mat kar. Ek scene bina effects ke bana.</item>
+<item>Perfect cut ka wait mat kar. Apne favourite cut ko slow motion mein dekh.</item>
+<item>Perfect cut ka wait mat kar. Project khol aur das minute de.</item>
+<item>Timeline khaali hai toh possibilities khuli hain. Aaj ek rough cut bana.</item>
+<item>Timeline khaali hai toh possibilities khuli hain. Pehle teen shots sequence mein laga.</item>
+<item>Timeline khaali hai toh possibilities khuli hain. Ek boring shot ko naya angle de.</item>
+<item>Timeline khaali hai toh possibilities khuli hain. Music mute karke edit dekh.</item>
+<item>Timeline khaali hai toh possibilities khuli hain. Ek extra frame hata ke farq dekh.</item>
+<item>Timeline khaali hai toh possibilities khuli hain. Aaj sirf opening pe kaam kar.</item>
+<item>Timeline khaali hai toh possibilities khuli hain. Do alag endings try kar.</item>
+<item>Timeline khaali hai toh possibilities khuli hain. Ek scene bina effects ke bana.</item>
+<item>Timeline khaali hai toh possibilities khuli hain. Apne favourite cut ko slow motion mein dekh.</item>
+<item>Timeline khaali hai toh possibilities khuli hain. Project khol aur das minute de.</item>
+<item>Pehla draft kisi ko dikhana zaroori nahi. Aaj ek rough cut bana.</item>
+<item>Pehla draft kisi ko dikhana zaroori nahi. Pehle teen shots sequence mein laga.</item>
+<item>Pehla draft kisi ko dikhana zaroori nahi. Ek boring shot ko naya angle de.</item>
+<item>Pehla draft kisi ko dikhana zaroori nahi. Music mute karke edit dekh.</item>
+<item>Pehla draft kisi ko dikhana zaroori nahi. Ek extra frame hata ke farq dekh.</item>
+<item>Pehla draft kisi ko dikhana zaroori nahi. Aaj sirf opening pe kaam kar.</item>
+<item>Pehla draft kisi ko dikhana zaroori nahi. Do alag endings try kar.</item>
+<item>Pehla draft kisi ko dikhana zaroori nahi. Ek scene bina effects ke bana.</item>
+<item>Pehla draft kisi ko dikhana zaroori nahi. Apne favourite cut ko slow motion mein dekh.</item>
+<item>Pehla draft kisi ko dikhana zaroori nahi. Project khol aur das minute de.</item>
+<item>Ek achhi reel ek chhote decision se shuru hoti hai. Aaj ek rough cut bana.</item>
+<item>Ek achhi reel ek chhote decision se shuru hoti hai. Pehle teen shots sequence mein laga.</item>
+<item>Ek achhi reel ek chhote decision se shuru hoti hai. Ek boring shot ko naya angle de.</item>
+<item>Ek achhi reel ek chhote decision se shuru hoti hai. Music mute karke edit dekh.</item>
+<item>Ek achhi reel ek chhote decision se shuru hoti hai. Ek extra frame hata ke farq dekh.</item>
+<item>Ek achhi reel ek chhote decision se shuru hoti hai. Aaj sirf opening pe kaam kar.</item>
+<item>Ek achhi reel ek chhote decision se shuru hoti hai. Do alag endings try kar.</item>
+<item>Ek achhi reel ek chhote decision se shuru hoti hai. Ek scene bina effects ke bana.</item>
+<item>Ek achhi reel ek chhote decision se shuru hoti hai. Apne favourite cut ko slow motion mein dekh.</item>
+<item>Ek achhi reel ek chhote decision se shuru hoti hai. Project khol aur das minute de.</item>
+<item>Inspiration kabhi kabhi kaam ke beech milti hai. Aaj ek rough cut bana.</item>
+<item>Inspiration kabhi kabhi kaam ke beech milti hai. Pehle teen shots sequence mein laga.</item>
+<item>Inspiration kabhi kabhi kaam ke beech milti hai. Ek boring shot ko naya angle de.</item>
+<item>Inspiration kabhi kabhi kaam ke beech milti hai. Music mute karke edit dekh.</item>
+<item>Inspiration kabhi kabhi kaam ke beech milti hai. Ek extra frame hata ke farq dekh.</item>
+<item>Inspiration kabhi kabhi kaam ke beech milti hai. Aaj sirf opening pe kaam kar.</item>
+<item>Inspiration kabhi kabhi kaam ke beech milti hai. Do alag endings try kar.</item>
+<item>Inspiration kabhi kabhi kaam ke beech milti hai. Ek scene bina effects ke bana.</item>
+<item>Inspiration kabhi kabhi kaam ke beech milti hai. Apne favourite cut ko slow motion mein dekh.</item>
+<item>Inspiration kabhi kabhi kaam ke beech milti hai. Project khol aur das minute de.</item>
+<item>Comeback ka announcement zaroori nahi. Aaj ek chhota promise nibha.</item>
+<item>Comeback ka announcement zaroori nahi. Purani file khol aur ek cheez sudhaar.</item>
+<item>Comeback ka announcement zaroori nahi. Ek pending kaam abhi nipta.</item>
+<item>Comeback ka announcement zaroori nahi. Apni pace pe pehla step le.</item>
+<item>Comeback ka announcement zaroori nahi. Aaj ki ek win likh.</item>
+<item>Comeback ka announcement zaroori nahi. Bas agle paanch minute sambhaal.</item>
+<item>Comeback ka announcement zaroori nahi. Sabse aasaan kaam se rhythm bana.</item>
+<item>Comeback ka announcement zaroori nahi. Ek adhuri cheez ko finish kar.</item>
+<item>Comeback ka announcement zaroori nahi. Aaj ka goal aadha karke bhi shuru kar.</item>
+<item>Comeback ka announcement zaroori nahi. Abhi apna agla step likh.</item>
+<item>Kal ka gap aaj ka faisla nahi hai. Aaj ek chhota promise nibha.</item>
+<item>Kal ka gap aaj ka faisla nahi hai. Purani file khol aur ek cheez sudhaar.</item>
+<item>Kal ka gap aaj ka faisla nahi hai. Ek pending kaam abhi nipta.</item>
+<item>Kal ka gap aaj ka faisla nahi hai. Apni pace pe pehla step le.</item>
+<item>Kal ka gap aaj ka faisla nahi hai. Aaj ki ek win likh.</item>
+<item>Kal ka gap aaj ka faisla nahi hai. Bas agle paanch minute sambhaal.</item>
+<item>Kal ka gap aaj ka faisla nahi hai. Sabse aasaan kaam se rhythm bana.</item>
+<item>Kal ka gap aaj ka faisla nahi hai. Ek adhuri cheez ko finish kar.</item>
+<item>Kal ka gap aaj ka faisla nahi hai. Aaj ka goal aadha karke bhi shuru kar.</item>
+<item>Kal ka gap aaj ka faisla nahi hai. Abhi apna agla step likh.</item>
+<item>Teri speed badal sakti hai. Aaj ek chhota promise nibha.</item>
+<item>Teri speed badal sakti hai. Purani file khol aur ek cheez sudhaar.</item>
+<item>Teri speed badal sakti hai. Ek pending kaam abhi nipta.</item>
+<item>Teri speed badal sakti hai. Apni pace pe pehla step le.</item>
+<item>Teri speed badal sakti hai. Aaj ki ek win likh.</item>
+<item>Teri speed badal sakti hai. Bas agle paanch minute sambhaal.</item>
+<item>Teri speed badal sakti hai. Sabse aasaan kaam se rhythm bana.</item>
+<item>Teri speed badal sakti hai. Ek adhuri cheez ko finish kar.</item>
+<item>Teri speed badal sakti hai. Aaj ka goal aadha karke bhi shuru kar.</item>
+<item>Teri speed badal sakti hai. Abhi apna agla step likh.</item>
+<item>Ek break se skill gayab nahi hoti. Aaj ek chhota promise nibha.</item>
+<item>Ek break se skill gayab nahi hoti. Purani file khol aur ek cheez sudhaar.</item>
+<item>Ek break se skill gayab nahi hoti. Ek pending kaam abhi nipta.</item>
+<item>Ek break se skill gayab nahi hoti. Apni pace pe pehla step le.</item>
+<item>Ek break se skill gayab nahi hoti. Aaj ki ek win likh.</item>
+<item>Ek break se skill gayab nahi hoti. Bas agle paanch minute sambhaal.</item>
+<item>Ek break se skill gayab nahi hoti. Sabse aasaan kaam se rhythm bana.</item>
+<item>Ek break se skill gayab nahi hoti. Ek adhuri cheez ko finish kar.</item>
+<item>Ek break se skill gayab nahi hoti. Aaj ka goal aadha karke bhi shuru kar.</item>
+<item>Ek break se skill gayab nahi hoti. Abhi apna agla step likh.</item>
+<item>Phir se shuru karna bhi himmat hai. Aaj ek chhota promise nibha.</item>
+<item>Phir se shuru karna bhi himmat hai. Purani file khol aur ek cheez sudhaar.</item>
+<item>Phir se shuru karna bhi himmat hai. Ek pending kaam abhi nipta.</item>
+<item>Phir se shuru karna bhi himmat hai. Apni pace pe pehla step le.</item>
+<item>Phir se shuru karna bhi himmat hai. Aaj ki ek win likh.</item>
+<item>Phir se shuru karna bhi himmat hai. Bas agle paanch minute sambhaal.</item>
+<item>Phir se shuru karna bhi himmat hai. Sabse aasaan kaam se rhythm bana.</item>
+<item>Phir se shuru karna bhi himmat hai. Ek adhuri cheez ko finish kar.</item>
+<item>Phir se shuru karna bhi himmat hai. Aaj ka goal aadha karke bhi shuru kar.</item>
+<item>Phir se shuru karna bhi himmat hai. Abhi apna agla step likh.</item>
+<item>Focus ko thodi jagah chahiye. Phone ulta rakh aur timer laga.</item>
+<item>Focus ko thodi jagah chahiye. Sirf ek tab khula rakh.</item>
+<item>Focus ko thodi jagah chahiye. Das minute ke liye notifications mute kar.</item>
+<item>Focus ko thodi jagah chahiye. Aaj ka main result ek line mein likh.</item>
+<item>Focus ko thodi jagah chahiye. Desk se ek distraction hata.</item>
+<item>Focus ko thodi jagah chahiye. Agla message break mein dekh.</item>
+<item>Focus ko thodi jagah chahiye. Pehle apna kaam, phir feed.</item>
+<item>Focus ko thodi jagah chahiye. Ek task ko poora time de.</item>
+<item>Focus ko thodi jagah chahiye. Ek quiet corner dhoondh.</item>
+<item>Focus ko thodi jagah chahiye. To-do se ek unnecessary item hata.</item>
+<item>Attention tera sabse mehenga resource hai. Phone ulta rakh aur timer laga.</item>
+<item>Attention tera sabse mehenga resource hai. Sirf ek tab khula rakh.</item>
+<item>Attention tera sabse mehenga resource hai. Das minute ke liye notifications mute kar.</item>
+<item>Attention tera sabse mehenga resource hai. Aaj ka main result ek line mein likh.</item>
+<item>Attention tera sabse mehenga resource hai. Desk se ek distraction hata.</item>
+<item>Attention tera sabse mehenga resource hai. Agla message break mein dekh.</item>
+<item>Attention tera sabse mehenga resource hai. Pehle apna kaam, phir feed.</item>
+<item>Attention tera sabse mehenga resource hai. Ek task ko poora time de.</item>
+<item>Attention tera sabse mehenga resource hai. Ek quiet corner dhoondh.</item>
+<item>Attention tera sabse mehenga resource hai. To-do se ek unnecessary item hata.</item>
+<item>Har ping urgent nahi hoti. Phone ulta rakh aur timer laga.</item>
+<item>Har ping urgent nahi hoti. Sirf ek tab khula rakh.</item>
+<item>Har ping urgent nahi hoti. Das minute ke liye notifications mute kar.</item>
+<item>Har ping urgent nahi hoti. Aaj ka main result ek line mein likh.</item>
+<item>Har ping urgent nahi hoti. Desk se ek distraction hata.</item>
+<item>Har ping urgent nahi hoti. Agla message break mein dekh.</item>
+<item>Har ping urgent nahi hoti. Pehle apna kaam, phir feed.</item>
+<item>Har ping urgent nahi hoti. Ek task ko poora time de.</item>
+<item>Har ping urgent nahi hoti. Ek quiet corner dhoondh.</item>
+<item>Har ping urgent nahi hoti. To-do se ek unnecessary item hata.</item>
+<item>Busy rehna aasaan hai, direction chunna mushkil. Phone ulta rakh aur timer laga.</item>
+<item>Busy rehna aasaan hai, direction chunna mushkil. Sirf ek tab khula rakh.</item>
+<item>Busy rehna aasaan hai, direction chunna mushkil. Das minute ke liye notifications mute kar.</item>
+<item>Busy rehna aasaan hai, direction chunna mushkil. Aaj ka main result ek line mein likh.</item>
+<item>Busy rehna aasaan hai, direction chunna mushkil. Desk se ek distraction hata.</item>
+<item>Busy rehna aasaan hai, direction chunna mushkil. Agla message break mein dekh.</item>
+<item>Busy rehna aasaan hai, direction chunna mushkil. Pehle apna kaam, phir feed.</item>
+<item>Busy rehna aasaan hai, direction chunna mushkil. Ek task ko poora time de.</item>
+<item>Busy rehna aasaan hai, direction chunna mushkil. Ek quiet corner dhoondh.</item>
+<item>Busy rehna aasaan hai, direction chunna mushkil. To-do se ek unnecessary item hata.</item>
+<item>Ek waqt pe ek kaam kaafi hai. Phone ulta rakh aur timer laga.</item>
+<item>Ek waqt pe ek kaam kaafi hai. Sirf ek tab khula rakh.</item>
+<item>Ek waqt pe ek kaam kaafi hai. Das minute ke liye notifications mute kar.</item>
+<item>Ek waqt pe ek kaam kaafi hai. Aaj ka main result ek line mein likh.</item>
+<item>Ek waqt pe ek kaam kaafi hai. Desk se ek distraction hata.</item>
+<item>Ek waqt pe ek kaam kaafi hai. Agla message break mein dekh.</item>
+<item>Ek waqt pe ek kaam kaafi hai. Pehle apna kaam, phir feed.</item>
+<item>Ek waqt pe ek kaam kaafi hai. Ek task ko poora time de.</item>
+<item>Ek waqt pe ek kaam kaafi hai. Ek quiet corner dhoondh.</item>
+<item>Ek waqt pe ek kaam kaafi hai. To-do se ek unnecessary item hata.</item>
+<item>Body ko bhi tera time chahiye. Do minute araam se chal.</item>
+<item>Body ko bhi tera time chahiye. Kandhon ko relax kar.</item>
+<item>Body ko bhi tera time chahiye. Screen se nazar hata aur door dekh.</item>
+<item>Body ko bhi tera time chahiye. Thoda paani pee le.</item>
+<item>Body ko bhi tera time chahiye. Apni posture check kar.</item>
+<item>Body ko bhi tera time chahiye. Ek gentle stretch try kar.</item>
+<item>Body ko bhi tera time chahiye. Aaj ka workout comfortable rakh.</item>
+<item>Body ko bhi tera time chahiye. Body thaki ho toh rest le.</item>
+<item>Body ko bhi tera time chahiye. Thodi fresh hawa le.</item>
+<item>Body ko bhi tera time chahiye. Kaam ke beech ek chhota break le.</item>
+<item>Energy har din alag hoti hai. Do minute araam se chal.</item>
+<item>Energy har din alag hoti hai. Kandhon ko relax kar.</item>
+<item>Energy har din alag hoti hai. Screen se nazar hata aur door dekh.</item>
+<item>Energy har din alag hoti hai. Thoda paani pee le.</item>
+<item>Energy har din alag hoti hai. Apni posture check kar.</item>
+<item>Energy har din alag hoti hai. Ek gentle stretch try kar.</item>
+<item>Energy har din alag hoti hai. Aaj ka workout comfortable rakh.</item>
+<item>Energy har din alag hoti hai. Body thaki ho toh rest le.</item>
+<item>Energy har din alag hoti hai. Thodi fresh hawa le.</item>
+<item>Energy har din alag hoti hai. Kaam ke beech ek chhota break le.</item>
+<item>Fitness mein small wins bhi count hoti hain. Do minute araam se chal.</item>
+<item>Fitness mein small wins bhi count hoti hain. Kandhon ko relax kar.</item>
+<item>Fitness mein small wins bhi count hoti hain. Screen se nazar hata aur door dekh.</item>
+<item>Fitness mein small wins bhi count hoti hain. Thoda paani pee le.</item>
+<item>Fitness mein small wins bhi count hoti hain. Apni posture check kar.</item>
+<item>Fitness mein small wins bhi count hoti hain. Ek gentle stretch try kar.</item>
+<item>Fitness mein small wins bhi count hoti hain. Aaj ka workout comfortable rakh.</item>
+<item>Fitness mein small wins bhi count hoti hain. Body thaki ho toh rest le.</item>
+<item>Fitness mein small wins bhi count hoti hain. Thodi fresh hawa le.</item>
+<item>Fitness mein small wins bhi count hoti hain. Kaam ke beech ek chhota break le.</item>
+<item>Routine ko apni body ke hisaab se rakh. Do minute araam se chal.</item>
+<item>Routine ko apni body ke hisaab se rakh. Kandhon ko relax kar.</item>
+<item>Routine ko apni body ke hisaab se rakh. Screen se nazar hata aur door dekh.</item>
+<item>Routine ko apni body ke hisaab se rakh. Thoda paani pee le.</item>
+<item>Routine ko apni body ke hisaab se rakh. Apni posture check kar.</item>
+<item>Routine ko apni body ke hisaab se rakh. Ek gentle stretch try kar.</item>
+<item>Routine ko apni body ke hisaab se rakh. Aaj ka workout comfortable rakh.</item>
+<item>Routine ko apni body ke hisaab se rakh. Body thaki ho toh rest le.</item>
+<item>Routine ko apni body ke hisaab se rakh. Thodi fresh hawa le.</item>
+<item>Routine ko apni body ke hisaab se rakh. Kaam ke beech ek chhota break le.</item>
+<item>Aaj ka movement simple ho sakta hai. Do minute araam se chal.</item>
+<item>Aaj ka movement simple ho sakta hai. Kandhon ko relax kar.</item>
+<item>Aaj ka movement simple ho sakta hai. Screen se nazar hata aur door dekh.</item>
+<item>Aaj ka movement simple ho sakta hai. Thoda paani pee le.</item>
+<item>Aaj ka movement simple ho sakta hai. Apni posture check kar.</item>
+<item>Aaj ka movement simple ho sakta hai. Ek gentle stretch try kar.</item>
+<item>Aaj ka movement simple ho sakta hai. Aaj ka workout comfortable rakh.</item>
+<item>Aaj ka movement simple ho sakta hai. Body thaki ho toh rest le.</item>
+<item>Aaj ka movement simple ho sakta hai. Thodi fresh hawa le.</item>
+<item>Aaj ka movement simple ho sakta hai. Kaam ke beech ek chhota break le.</item>
+<item>Kitab ka ek idea bhi din badal sakta hai. Aaj do pages padh.</item>
+<item>Kitab ka ek idea bhi din badal sakta hai. Ek idea apne words mein likh.</item>
+<item>Kitab ka ek idea bhi din badal sakta hai. Kal ki reading yaad karke dekh.</item>
+<item>Kitab ka ek idea bhi din badal sakta hai. Ek paragraph dheere padh.</item>
+<item>Kitab ka ek idea bhi din badal sakta hai. Ek useful example dhoondh.</item>
+<item>Kitab ka ek idea bhi din badal sakta hai. Jo padha use aaj try kar.</item>
+<item>Kitab ka ek idea bhi din badal sakta hai. Ek naya word seekh.</item>
+<item>Kitab ka ek idea bhi din badal sakta hai. Ek mushkil line ko simple bana.</item>
+<item>Kitab ka ek idea bhi din badal sakta hai. Ek dost ko koi idea samjha.</item>
+<item>Kitab ka ek idea bhi din badal sakta hai. Book band karke ek baat yaad kar.</item>
+<item>Padhne ki race nahi hai. Aaj do pages padh.</item>
+<item>Padhne ki race nahi hai. Ek idea apne words mein likh.</item>
+<item>Padhne ki race nahi hai. Kal ki reading yaad karke dekh.</item>
+<item>Padhne ki race nahi hai. Ek paragraph dheere padh.</item>
+<item>Padhne ki race nahi hai. Ek useful example dhoondh.</item>
+<item>Padhne ki race nahi hai. Jo padha use aaj try kar.</item>
+<item>Padhne ki race nahi hai. Ek naya word seekh.</item>
+<item>Padhne ki race nahi hai. Ek mushkil line ko simple bana.</item>
+<item>Padhne ki race nahi hai. Ek dost ko koi idea samjha.</item>
+<item>Padhne ki race nahi hai. Book band karke ek baat yaad kar.</item>
+<item>Ek sawaal se learning shuru hoti hai. Aaj do pages padh.</item>
+<item>Ek sawaal se learning shuru hoti hai. Ek idea apne words mein likh.</item>
+<item>Ek sawaal se learning shuru hoti hai. Kal ki reading yaad karke dekh.</item>
+<item>Ek sawaal se learning shuru hoti hai. Ek paragraph dheere padh.</item>
+<item>Ek sawaal se learning shuru hoti hai. Ek useful example dhoondh.</item>
+<item>Ek sawaal se learning shuru hoti hai. Jo padha use aaj try kar.</item>
+<item>Ek sawaal se learning shuru hoti hai. Ek naya word seekh.</item>
+<item>Ek sawaal se learning shuru hoti hai. Ek mushkil line ko simple bana.</item>
+<item>Ek sawaal se learning shuru hoti hai. Ek dost ko koi idea samjha.</item>
+<item>Ek sawaal se learning shuru hoti hai. Book band karke ek baat yaad kar.</item>
+<item>Curiosity ko time de. Aaj do pages padh.</item>
+<item>Curiosity ko time de. Ek idea apne words mein likh.</item>
+<item>Curiosity ko time de. Kal ki reading yaad karke dekh.</item>
+<item>Curiosity ko time de. Ek paragraph dheere padh.</item>
+<item>Curiosity ko time de. Ek useful example dhoondh.</item>
+<item>Curiosity ko time de. Jo padha use aaj try kar.</item>
+<item>Curiosity ko time de. Ek naya word seekh.</item>
+<item>Curiosity ko time de. Ek mushkil line ko simple bana.</item>
+<item>Curiosity ko time de. Ek dost ko koi idea samjha.</item>
+<item>Curiosity ko time de. Book band karke ek baat yaad kar.</item>
+<item>Jo samajh aaya woh tera hai. Aaj do pages padh.</item>
+<item>Jo samajh aaya woh tera hai. Ek idea apne words mein likh.</item>
+<item>Jo samajh aaya woh tera hai. Kal ki reading yaad karke dekh.</item>
+<item>Jo samajh aaya woh tera hai. Ek paragraph dheere padh.</item>
+<item>Jo samajh aaya woh tera hai. Ek useful example dhoondh.</item>
+<item>Jo samajh aaya woh tera hai. Jo padha use aaj try kar.</item>
+<item>Jo samajh aaya woh tera hai. Ek naya word seekh.</item>
+<item>Jo samajh aaya woh tera hai. Ek mushkil line ko simple bana.</item>
+<item>Jo samajh aaya woh tera hai. Ek dost ko koi idea samjha.</item>
+<item>Jo samajh aaya woh tera hai. Book band karke ek baat yaad kar.</item>
+<item>Teri skill ki value hai. Ek pending follow-up bhej.</item>
+<item>Teri skill ki value hai. Agli deadline check kar.</item>
+<item>Teri skill ki value hai. Apne kaam ka backup le.</item>
+<item>Teri skill ki value hai. Aaj ka payment record kar.</item>
+<item>Teri skill ki value hai. Ek portfolio sample polish kar.</item>
+<item>Teri skill ki value hai. Agli delivery ki checklist bana.</item>
+<item>Teri skill ki value hai. Apne rates review kar.</item>
+<item>Teri skill ki value hai. Client brief dobara padh.</item>
+<item>Teri skill ki value hai. Revision ki limit pehle clear kar.</item>
+<item>Teri skill ki value hai. Ek sample ka before aur after save kar.</item>
+<item>Clear communication bhi professional skill hai. Ek pending follow-up bhej.</item>
+<item>Clear communication bhi professional skill hai. Agli deadline check kar.</item>
+<item>Clear communication bhi professional skill hai. Apne kaam ka backup le.</item>
+<item>Clear communication bhi professional skill hai. Aaj ka payment record kar.</item>
+<item>Clear communication bhi professional skill hai. Ek portfolio sample polish kar.</item>
+<item>Clear communication bhi professional skill hai. Agli delivery ki checklist bana.</item>
+<item>Clear communication bhi professional skill hai. Apne rates review kar.</item>
+<item>Clear communication bhi professional skill hai. Client brief dobara padh.</item>
+<item>Clear communication bhi professional skill hai. Revision ki limit pehle clear kar.</item>
+<item>Clear communication bhi professional skill hai. Ek sample ka before aur after save kar.</item>
+<item>Freelance kaam mein clarity time bachati hai. Ek pending follow-up bhej.</item>
+<item>Freelance kaam mein clarity time bachati hai. Agli deadline check kar.</item>
+<item>Freelance kaam mein clarity time bachati hai. Apne kaam ka backup le.</item>
+<item>Freelance kaam mein clarity time bachati hai. Aaj ka payment record kar.</item>
+<item>Freelance kaam mein clarity time bachati hai. Ek portfolio sample polish kar.</item>
+<item>Freelance kaam mein clarity time bachati hai. Agli delivery ki checklist bana.</item>
+<item>Freelance kaam mein clarity time bachati hai. Apne rates review kar.</item>
+<item>Freelance kaam mein clarity time bachati hai. Client brief dobara padh.</item>
+<item>Freelance kaam mein clarity time bachati hai. Revision ki limit pehle clear kar.</item>
+<item>Freelance kaam mein clarity time bachati hai. Ek sample ka before aur after save kar.</item>
+<item>Tera waqt limited hai. Ek pending follow-up bhej.</item>
+<item>Tera waqt limited hai. Agli deadline check kar.</item>
+<item>Tera waqt limited hai. Apne kaam ka backup le.</item>
+<item>Tera waqt limited hai. Aaj ka payment record kar.</item>
+<item>Tera waqt limited hai. Ek portfolio sample polish kar.</item>
+<item>Tera waqt limited hai. Agli delivery ki checklist bana.</item>
+<item>Tera waqt limited hai. Apne rates review kar.</item>
+<item>Tera waqt limited hai. Client brief dobara padh.</item>
+<item>Tera waqt limited hai. Revision ki limit pehle clear kar.</item>
+<item>Tera waqt limited hai. Ek sample ka before aur after save kar.</item>
+<item>Achha client experience details se banta hai. Ek pending follow-up bhej.</item>
+<item>Achha client experience details se banta hai. Agli deadline check kar.</item>
+<item>Achha client experience details se banta hai. Apne kaam ka backup le.</item>
+<item>Achha client experience details se banta hai. Aaj ka payment record kar.</item>
+<item>Achha client experience details se banta hai. Ek portfolio sample polish kar.</item>
+<item>Achha client experience details se banta hai. Agli delivery ki checklist bana.</item>
+<item>Achha client experience details se banta hai. Apne rates review kar.</item>
+<item>Achha client experience details se banta hai. Client brief dobara padh.</item>
+<item>Achha client experience details se banta hai. Revision ki limit pehle clear kar.</item>
+<item>Achha client experience details se banta hai. Ek sample ka before aur after save kar.</item>
+<item>Creative ideas practice se bhi milte hain. Ek hi shot ke teen captions likh.</item>
+<item>Creative ideas practice se bhi milte hain. Sirf do colours se kuch bana.</item>
+<item>Creative ideas practice se bhi milte hain. Apne room mein ek interesting frame dhoondh.</item>
+<item>Creative ideas practice se bhi milte hain. Ek kahani bina dialogue ke soch.</item>
+<item>Creative ideas practice se bhi milte hain. Phone se ek shadow shoot kar.</item>
+<item>Creative ideas practice se bhi milte hain. Ek normal sound record kar.</item>
+<item>Creative ideas practice se bhi milte hain. Ek photo ko reel ka hook bana.</item>
+<item>Creative ideas practice se bhi milte hain. Aaj ek naya transition test kar.</item>
+<item>Creative ideas practice se bhi milte hain. Purane idea ko ulta soch.</item>
+<item>Creative ideas practice se bhi milte hain. Ek scene ka mood badal ke dekh.</item>
+<item>Tera nazariya teri pehchaan hai. Ek hi shot ke teen captions likh.</item>
+<item>Tera nazariya teri pehchaan hai. Sirf do colours se kuch bana.</item>
+<item>Tera nazariya teri pehchaan hai. Apne room mein ek interesting frame dhoondh.</item>
+<item>Tera nazariya teri pehchaan hai. Ek kahani bina dialogue ke soch.</item>
+<item>Tera nazariya teri pehchaan hai. Phone se ek shadow shoot kar.</item>
+<item>Tera nazariya teri pehchaan hai. Ek normal sound record kar.</item>
+<item>Tera nazariya teri pehchaan hai. Ek photo ko reel ka hook bana.</item>
+<item>Tera nazariya teri pehchaan hai. Aaj ek naya transition test kar.</item>
+<item>Tera nazariya teri pehchaan hai. Purane idea ko ulta soch.</item>
+<item>Tera nazariya teri pehchaan hai. Ek scene ka mood badal ke dekh.</item>
+<item>Naya idea kabhi purani file mein milta hai. Ek hi shot ke teen captions likh.</item>
+<item>Naya idea kabhi purani file mein milta hai. Sirf do colours se kuch bana.</item>
+<item>Naya idea kabhi purani file mein milta hai. Apne room mein ek interesting frame dhoondh.</item>
+<item>Naya idea kabhi purani file mein milta hai. Ek kahani bina dialogue ke soch.</item>
+<item>Naya idea kabhi purani file mein milta hai. Phone se ek shadow shoot kar.</item>
+<item>Naya idea kabhi purani file mein milta hai. Ek normal sound record kar.</item>
+<item>Naya idea kabhi purani file mein milta hai. Ek photo ko reel ka hook bana.</item>
+<item>Naya idea kabhi purani file mein milta hai. Aaj ek naya transition test kar.</item>
+<item>Naya idea kabhi purani file mein milta hai. Purane idea ko ulta soch.</item>
+<item>Naya idea kabhi purani file mein milta hai. Ek scene ka mood badal ke dekh.</item>
+<item>Experiment ka result perfect hona zaroori nahi. Ek hi shot ke teen captions likh.</item>
+<item>Experiment ka result perfect hona zaroori nahi. Sirf do colours se kuch bana.</item>
+<item>Experiment ka result perfect hona zaroori nahi. Apne room mein ek interesting frame dhoondh.</item>
+<item>Experiment ka result perfect hona zaroori nahi. Ek kahani bina dialogue ke soch.</item>
+<item>Experiment ka result perfect hona zaroori nahi. Phone se ek shadow shoot kar.</item>
+<item>Experiment ka result perfect hona zaroori nahi. Ek normal sound record kar.</item>
+<item>Experiment ka result perfect hona zaroori nahi. Ek photo ko reel ka hook bana.</item>
+<item>Experiment ka result perfect hona zaroori nahi. Aaj ek naya transition test kar.</item>
+<item>Experiment ka result perfect hona zaroori nahi. Purane idea ko ulta soch.</item>
+<item>Experiment ka result perfect hona zaroori nahi. Ek scene ka mood badal ke dekh.</item>
+<item>Boring cheez ko dhyan se dekh. Ek hi shot ke teen captions likh.</item>
+<item>Boring cheez ko dhyan se dekh. Sirf do colours se kuch bana.</item>
+<item>Boring cheez ko dhyan se dekh. Apne room mein ek interesting frame dhoondh.</item>
+<item>Boring cheez ko dhyan se dekh. Ek kahani bina dialogue ke soch.</item>
+<item>Boring cheez ko dhyan se dekh. Phone se ek shadow shoot kar.</item>
+<item>Boring cheez ko dhyan se dekh. Ek normal sound record kar.</item>
+<item>Boring cheez ko dhyan se dekh. Ek photo ko reel ka hook bana.</item>
+<item>Boring cheez ko dhyan se dekh. Aaj ek naya transition test kar.</item>
+<item>Boring cheez ko dhyan se dekh. Purane idea ko ulta soch.</item>
+<item>Boring cheez ko dhyan se dekh. Ek scene ka mood badal ke dekh.</item>
+<item>Comparison mein context kho jaata hai. Pichhle mahine ka kaam dekh.</item>
+<item>Comparison mein context kho jaata hai. Ek improvement note kar.</item>
+<item>Comparison mein context kho jaata hai. Apni best clip save kar.</item>
+<item>Comparison mein context kho jaata hai. Khud ko ek honest compliment de.</item>
+<item>Comparison mein context kho jaata hai. Aaj seekhi skill likh.</item>
+<item>Comparison mein context kho jaata hai. Ek chhoti jeet celebrate kar.</item>
+<item>Comparison mein context kho jaata hai. Apna pehla project yaad kar.</item>
+<item>Comparison mein context kho jaata hai. Ek trusted dost se feedback le.</item>
+<item>Comparison mein context kho jaata hai. Apni favourite detail pe dhyan de.</item>
+<item>Comparison mein context kho jaata hai. Ek cheez likh jo ab aasaan lagti hai.</item>
+<item>Har kisi ka timeline alag hai. Pichhle mahine ka kaam dekh.</item>
+<item>Har kisi ka timeline alag hai. Ek improvement note kar.</item>
+<item>Har kisi ka timeline alag hai. Apni best clip save kar.</item>
+<item>Har kisi ka timeline alag hai. Khud ko ek honest compliment de.</item>
+<item>Har kisi ka timeline alag hai. Aaj seekhi skill likh.</item>
+<item>Har kisi ka timeline alag hai. Ek chhoti jeet celebrate kar.</item>
+<item>Har kisi ka timeline alag hai. Apna pehla project yaad kar.</item>
+<item>Har kisi ka timeline alag hai. Ek trusted dost se feedback le.</item>
+<item>Har kisi ka timeline alag hai. Apni favourite detail pe dhyan de.</item>
+<item>Har kisi ka timeline alag hai. Ek cheez likh jo ab aasaan lagti hai.</item>
+<item>Progress ko sirf likes se mat naap. Pichhle mahine ka kaam dekh.</item>
+<item>Progress ko sirf likes se mat naap. Ek improvement note kar.</item>
+<item>Progress ko sirf likes se mat naap. Apni best clip save kar.</item>
+<item>Progress ko sirf likes se mat naap. Khud ko ek honest compliment de.</item>
+<item>Progress ko sirf likes se mat naap. Aaj seekhi skill likh.</item>
+<item>Progress ko sirf likes se mat naap. Ek chhoti jeet celebrate kar.</item>
+<item>Progress ko sirf likes se mat naap. Apna pehla project yaad kar.</item>
+<item>Progress ko sirf likes se mat naap. Ek trusted dost se feedback le.</item>
+<item>Progress ko sirf likes se mat naap. Apni favourite detail pe dhyan de.</item>
+<item>Progress ko sirf likes se mat naap. Ek cheez likh jo ab aasaan lagti hai.</item>
+<item>Apne kaam ka pehla supporter tu ban. Pichhle mahine ka kaam dekh.</item>
+<item>Apne kaam ka pehla supporter tu ban. Ek improvement note kar.</item>
+<item>Apne kaam ka pehla supporter tu ban. Apni best clip save kar.</item>
+<item>Apne kaam ka pehla supporter tu ban. Khud ko ek honest compliment de.</item>
+<item>Apne kaam ka pehla supporter tu ban. Aaj seekhi skill likh.</item>
+<item>Apne kaam ka pehla supporter tu ban. Ek chhoti jeet celebrate kar.</item>
+<item>Apne kaam ka pehla supporter tu ban. Apna pehla project yaad kar.</item>
+<item>Apne kaam ka pehla supporter tu ban. Ek trusted dost se feedback le.</item>
+<item>Apne kaam ka pehla supporter tu ban. Apni favourite detail pe dhyan de.</item>
+<item>Apne kaam ka pehla supporter tu ban. Ek cheez likh jo ab aasaan lagti hai.</item>
+<item>Confidence ko evidence chahiye. Pichhle mahine ka kaam dekh.</item>
+<item>Confidence ko evidence chahiye. Ek improvement note kar.</item>
+<item>Confidence ko evidence chahiye. Apni best clip save kar.</item>
+<item>Confidence ko evidence chahiye. Khud ko ek honest compliment de.</item>
+<item>Confidence ko evidence chahiye. Aaj seekhi skill likh.</item>
+<item>Confidence ko evidence chahiye. Ek chhoti jeet celebrate kar.</item>
+<item>Confidence ko evidence chahiye. Apna pehla project yaad kar.</item>
+<item>Confidence ko evidence chahiye. Ek trusted dost se feedback le.</item>
+<item>Confidence ko evidence chahiye. Apni favourite detail pe dhyan de.</item>
+<item>Confidence ko evidence chahiye. Ek cheez likh jo ab aasaan lagti hai.</item>
+<item>Har din full power zaroori nahi. Ek minute aankhein band kar.</item>
+<item>Har din full power zaroori nahi. Teen shaant saansein le.</item>
+<item>Har din full power zaroori nahi. Apne liye paanch minute rakh.</item>
+<item>Har din full power zaroori nahi. Ek tension paper pe likh.</item>
+<item>Har din full power zaroori nahi. Aaj ka plan halka kar.</item>
+<item>Har din full power zaroori nahi. Kisi apne se baat kar.</item>
+<item>Har din full power zaroori nahi. Thodi der bina screen ke baith.</item>
+<item>Har din full power zaroori nahi. Apna mood ek word mein likh.</item>
+<item>Har din full power zaroori nahi. Ek chhoti si walk le.</item>
+<item>Har din full power zaroori nahi. Aaj ek extra demand ko mana kar.</item>
+<item>Thoda slow hona allowed hai. Ek minute aankhein band kar.</item>
+<item>Thoda slow hona allowed hai. Teen shaant saansein le.</item>
+<item>Thoda slow hona allowed hai. Apne liye paanch minute rakh.</item>
+<item>Thoda slow hona allowed hai. Ek tension paper pe likh.</item>
+<item>Thoda slow hona allowed hai. Aaj ka plan halka kar.</item>
+<item>Thoda slow hona allowed hai. Kisi apne se baat kar.</item>
+<item>Thoda slow hona allowed hai. Thodi der bina screen ke baith.</item>
+<item>Thoda slow hona allowed hai. Apna mood ek word mein likh.</item>
+<item>Thoda slow hona allowed hai. Ek chhoti si walk le.</item>
+<item>Thoda slow hona allowed hai. Aaj ek extra demand ko mana kar.</item>
+<item>Ek mushkil subah poora din decide nahi karti. Ek minute aankhein band kar.</item>
+<item>Ek mushkil subah poora din decide nahi karti. Teen shaant saansein le.</item>
+<item>Ek mushkil subah poora din decide nahi karti. Apne liye paanch minute rakh.</item>
+<item>Ek mushkil subah poora din decide nahi karti. Ek tension paper pe likh.</item>
+<item>Ek mushkil subah poora din decide nahi karti. Aaj ka plan halka kar.</item>
+<item>Ek mushkil subah poora din decide nahi karti. Kisi apne se baat kar.</item>
+<item>Ek mushkil subah poora din decide nahi karti. Thodi der bina screen ke baith.</item>
+<item>Ek mushkil subah poora din decide nahi karti. Apna mood ek word mein likh.</item>
+<item>Ek mushkil subah poora din decide nahi karti. Ek chhoti si walk le.</item>
+<item>Ek mushkil subah poora din decide nahi karti. Aaj ek extra demand ko mana kar.</item>
+<item>Rest ke liye guilt zaroori nahi. Ek minute aankhein band kar.</item>
+<item>Rest ke liye guilt zaroori nahi. Teen shaant saansein le.</item>
+<item>Rest ke liye guilt zaroori nahi. Apne liye paanch minute rakh.</item>
+<item>Rest ke liye guilt zaroori nahi. Ek tension paper pe likh.</item>
+<item>Rest ke liye guilt zaroori nahi. Aaj ka plan halka kar.</item>
+<item>Rest ke liye guilt zaroori nahi. Kisi apne se baat kar.</item>
+<item>Rest ke liye guilt zaroori nahi. Thodi der bina screen ke baith.</item>
+<item>Rest ke liye guilt zaroori nahi. Apna mood ek word mein likh.</item>
+<item>Rest ke liye guilt zaroori nahi. Ek chhoti si walk le.</item>
+<item>Rest ke liye guilt zaroori nahi. Aaj ek extra demand ko mana kar.</item>
+<item>Dimaag ko bhi breathing space chahiye. Ek minute aankhein band kar.</item>
+<item>Dimaag ko bhi breathing space chahiye. Teen shaant saansein le.</item>
+<item>Dimaag ko bhi breathing space chahiye. Apne liye paanch minute rakh.</item>
+<item>Dimaag ko bhi breathing space chahiye. Ek tension paper pe likh.</item>
+<item>Dimaag ko bhi breathing space chahiye. Aaj ka plan halka kar.</item>
+<item>Dimaag ko bhi breathing space chahiye. Kisi apne se baat kar.</item>
+<item>Dimaag ko bhi breathing space chahiye. Thodi der bina screen ke baith.</item>
+<item>Dimaag ko bhi breathing space chahiye. Apna mood ek word mein likh.</item>
+<item>Dimaag ko bhi breathing space chahiye. Ek chhoti si walk le.</item>
+<item>Dimaag ko bhi breathing space chahiye. Aaj ek extra demand ko mana kar.</item>
+<item>Kal ka start aaj aasaan bana sakta hai. Agla project folder ready kar.</item>
+<item>Kal ka start aaj aasaan bana sakta hai. Kal ka pehla task likh.</item>
+<item>Kal ka start aaj aasaan bana sakta hai. Ek shortcut yaad kar.</item>
+<item>Kal ka start aaj aasaan bana sakta hai. Ek reusable preset bana.</item>
+<item>Kal ka start aaj aasaan bana sakta hai. Files ko clear naam de.</item>
+<item>Kal ka start aaj aasaan bana sakta hai. Agli session ka start point note kar.</item>
+<item>Kal ka start aaj aasaan bana sakta hai. Ek repeat task ki template bana.</item>
+<item>Kal ka start aaj aasaan bana sakta hai. Aaj ka kaam save aur label kar.</item>
+<item>Kal ka start aaj aasaan bana sakta hai. Ek zaroori file favourite kar.</item>
+<item>Kal ka start aaj aasaan bana sakta hai. Kal ke liye ek focus slot rakh.</item>
+<item>System motivation ka load kam karta hai. Agla project folder ready kar.</item>
+<item>System motivation ka load kam karta hai. Kal ka pehla task likh.</item>
+<item>System motivation ka load kam karta hai. Ek shortcut yaad kar.</item>
+<item>System motivation ka load kam karta hai. Ek reusable preset bana.</item>
+<item>System motivation ka load kam karta hai. Files ko clear naam de.</item>
+<item>System motivation ka load kam karta hai. Agli session ka start point note kar.</item>
+<item>System motivation ka load kam karta hai. Ek repeat task ki template bana.</item>
+<item>System motivation ka load kam karta hai. Aaj ka kaam save aur label kar.</item>
+<item>System motivation ka load kam karta hai. Ek zaroori file favourite kar.</item>
+<item>System motivation ka load kam karta hai. Kal ke liye ek focus slot rakh.</item>
+<item>Chhote decisions baar baar time bachate hain. Agla project folder ready kar.</item>
+<item>Chhote decisions baar baar time bachate hain. Kal ka pehla task likh.</item>
+<item>Chhote decisions baar baar time bachate hain. Ek shortcut yaad kar.</item>
+<item>Chhote decisions baar baar time bachate hain. Ek reusable preset bana.</item>
+<item>Chhote decisions baar baar time bachate hain. Files ko clear naam de.</item>
+<item>Chhote decisions baar baar time bachate hain. Agli session ka start point note kar.</item>
+<item>Chhote decisions baar baar time bachate hain. Ek repeat task ki template bana.</item>
+<item>Chhote decisions baar baar time bachate hain. Aaj ka kaam save aur label kar.</item>
+<item>Chhote decisions baar baar time bachate hain. Ek zaroori file favourite kar.</item>
+<item>Chhote decisions baar baar time bachate hain. Kal ke liye ek focus slot rakh.</item>
+<item>Consistency ko simple rakh. Agla project folder ready kar.</item>
+<item>Consistency ko simple rakh. Kal ka pehla task likh.</item>
+<item>Consistency ko simple rakh. Ek shortcut yaad kar.</item>
+<item>Consistency ko simple rakh. Ek reusable preset bana.</item>
+<item>Consistency ko simple rakh. Files ko clear naam de.</item>
+<item>Consistency ko simple rakh. Agli session ka start point note kar.</item>
+<item>Consistency ko simple rakh. Ek repeat task ki template bana.</item>
+<item>Consistency ko simple rakh. Aaj ka kaam save aur label kar.</item>
+<item>Consistency ko simple rakh. Ek zaroori file favourite kar.</item>
+<item>Consistency ko simple rakh. Kal ke liye ek focus slot rakh.</item>
+<item>Future wale khud ki thodi madad kar. Agla project folder ready kar.</item>
+<item>Future wale khud ki thodi madad kar. Kal ka pehla task likh.</item>
+<item>Future wale khud ki thodi madad kar. Ek shortcut yaad kar.</item>
+<item>Future wale khud ki thodi madad kar. Ek reusable preset bana.</item>
+<item>Future wale khud ki thodi madad kar. Files ko clear naam de.</item>
+<item>Future wale khud ki thodi madad kar. Agli session ka start point note kar.</item>
+<item>Future wale khud ki thodi madad kar. Ek repeat task ki template bana.</item>
+<item>Future wale khud ki thodi madad kar. Aaj ka kaam save aur label kar.</item>
+<item>Future wale khud ki thodi madad kar. Ek zaroori file favourite kar.</item>
+<item>Future wale khud ki thodi madad kar. Kal ke liye ek focus slot rakh.</item>
+</string-array></resources>

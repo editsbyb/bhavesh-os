@@ -728,15 +728,15 @@
       font-size: 13px; font-weight: 550; box-shadow: var(--shadow-float);
     }
   </style>
-<link rel="stylesheet" href="./creator.css?v=20">
-<link rel="stylesheet" href="./features.css?v=20">
-<link rel="stylesheet" href="./motion.css?v=20">
-<script src="./motion.js?v=20"></script>
-<script src="./creator.js?v=20"></script>
-<script src="./challenge.js?v=20"></script>
-<script src="./waves.js?v=20"></script>
-<link rel="stylesheet" href="./plus.css?v=20"><script src="./plus.js?v=20"></script><script src="./page-layout.js?v=20"></script><script src="./books.js?v=20"></script>
-<link rel="stylesheet" href="./studio15.css?v=20">
+<link rel="stylesheet" href="./creator.css?v=21">
+<link rel="stylesheet" href="./features.css?v=21">
+<link rel="stylesheet" href="./motion.css?v=21">
+<script src="./motion.js?v=21"></script>
+<script src="./creator.js?v=21"></script>
+<script src="./challenge.js?v=21"></script>
+<script src="./waves.js?v=21"></script>
+<link rel="stylesheet" href="./plus.css?v=21"><script src="./plus.js?v=21"></script><script src="./page-layout.js?v=21"></script><script src="./books.js?v=21"></script>
+<link rel="stylesheet" href="./studio15.css?v=21">
 
 </head>
 <body>
@@ -978,6 +978,7 @@
       syncMonthlyRecords();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        try{syncAlerts()}catch(e){console.warn(e)}
         return true;
       } catch { return false; }
     }
@@ -2218,6 +2219,45 @@
     /* =====================================================================
        VIEW 6: SETTINGS
        ===================================================================== */
+    function syncAlerts(){
+      if(!window.AndroidBridge?.reminders)return;
+      const days={},today=todayISO();
+      for(const t of state.todos)if(!t.done&&t.date>=today){
+        const d=days[t.date] ||= {count:0};
+        d.count++;
+      }
+      for(const c of state.challenges||[]){
+        if(c.stopped)continue;
+        for(let i=0;i<Math.min(c.days,3660);i++){
+          const date=new Date(Date.parse(c.start+'T00:00:00Z')+i*86400000).toISOString().slice(0,10);
+          if(date<today||c.log[i]?.length===c.tasks.length)continue;
+          (days[date] ||= {count:0}).challenge=true;
+        }
+      }
+      const tasks={};
+      if(state.prefs.dailyAlerts!==false)for(const [day,d] of Object.entries(days)){
+        tasks[day]=[d.count?d.count+' pending task'+(d.count===1?'':'s'):'',d.challenge?'Challenge check-in pending':''].filter(Boolean).join(' • ');
+      }
+      const data=JSON.stringify(tasks),freq=state.prefs.thoughtDays??3;
+      if(syncAlerts.last!==data+freq){
+        AndroidBridge.reminders(data,freq);
+        syncAlerts.last=data+freq;
+      }
+    }
+    function alertPanel(){
+      if(!window.AndroidBridge?.alertsOn)return '';
+      const on=AndroidBridge.alertsOn(),exact=AndroidBridge.precise();
+      return `<section class="card stack"><h2 class="section-title">Notifications</h2>
+        <div class="small muted">${on?'On · Live timers and completion alerts. Sleep alerts are silent.':'Allow notifications for timer alerts and reminders.'}</div>
+        <button class="btn btn-primary" onclick="${on?'AndroidBridge.testAlert()':'AndroidBridge.askAlerts(true)'}">${on?'Send test notification':'Allow notifications'}</button>
+        ${exact?'':'<button class="btn btn-secondary" onclick="AndroidBridge.exactSettings()">Allow precise timers</button><div class="small muted">Without Alarms &amp; reminders access, Android may delay timer alerts.</div>'}
+        <label><input type=checkbox ${state.prefs.dailyAlerts===false?'':'checked'} onchange="state.prefs.dailyAlerts=this.checked;saveState()"> Pending tasks &amp; challenges · 7 PM</label>
+        <label class="field-label" for=thought21>Motivation · 500 thoughts · around 11 AM</label>
+        <select id=thought21 class=input onchange="state.prefs.thoughtDays=+this.value;saveState()">
+        ${[[3,'Every 3 days'],[1,'Daily'],[7,'Weekly'],[0,'Off']].map(([n,label])=>`<option value="${n}" ${n===(state.prefs.thoughtDays??3)?'selected':''}>${label}</option>`).join('')}</select>
+      </section>`;
+    }
+    function refreshAlerts(){if(currentRoute==='settings')render()}
     function viewSettings() {
       return `
         <div class="view-enter">
@@ -2226,6 +2266,7 @@
             <h1 class="title">Settings</h1>
             <p class="subtitle">Everything saves cleanly on your device.</p>
           </div>
+          ${alertPanel()}
 
           <section class="card stack">
             <h2 class="section-title">Profile &amp; Money</h2>
@@ -2292,7 +2333,7 @@
               ${deferredInstallPrompt
                 ? `<button class="btn btn-primary btn-sm" onclick="triggerInstallApp()">${ICONS.download}<span>Install App</span></button>`
                 : `<button class="btn btn-secondary btn-sm" onclick="showInstallHelp()">${ICONS.download}<span>Add to Home Screen</span></button>`}
-              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v20.apk" download="Bhavesh-v20.apk">${ICONS.download}<span>Download APK · v20</span></a>
+              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v21.apk" download="Bhavesh-v21.apk">${ICONS.download}<span>Download APK · v21</span></a>
             </div>
           </section>` : ''}
 
@@ -2621,6 +2662,7 @@
       if (state.prefs.soundChime) playChime(528, 0.7);
     }
     function stopAllTickers() {
+      if(activeTicker)window.AndroidBridge?.alarm?.(1,0,"");
       if (activeTicker === 'meditation') wavePlayer.stop();
       if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
       if (breathAnimRaf) { cancelAnimationFrame(breathAnimRaf); breathAnimRaf = null; }
@@ -2634,6 +2676,7 @@
       if (mode === 'breath' && breathElapsedMs === 0) lastBreathPhaseIdx = 0;
       render();
       const endsAt = Date.now() + state.studio[mode].remainingSec * 1000;
+      window.AndroidBridge?.alarm?.(1,endsAt,({focus:"Focus",meditation:"Meditation",breath:"Breathing"})[mode]);
       tickInterval = setInterval(() => {
         if (!activeTicker) return;
         const m = activeTicker;
@@ -2883,6 +2926,11 @@
     render();
     requestAnimationFrame(() => {
       document.documentElement.classList.add('app-ready');
+      if(window.AndroidBridge?.askAlerts){
+        AndroidBridge.askAlerts(false);
+        syncAlerts();
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAlerts()});
+      }
     });
   </script>
 </body>

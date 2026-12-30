@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
  private final Handler timer=new Handler(Looper.getMainLooper());
  protected void onCreate(Bundle b){
   super.onCreate(b);
+  Alerts.refresh(this);
   if(Build.VERSION.SDK_INT>=31)getSplashScreen().setOnExitAnimationListener(view->view.remove());
   int bg=getSharedPreferences("appearance",MODE_PRIVATE).getInt("background",getColor(R.color.launch_bg));
   getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bg));
@@ -163,7 +164,29 @@ public class MainActivity extends Activity {
  }
  private final Map<String,Translator> readers=new HashMap<>();
  private final Map<String,com.google.android.gms.tasks.Task<Void>> models=new HashMap<>();
+ public void onRequestPermissionsResult(int code,String[] names,int[] results){super.onRequestPermissionsResult(code,names,results);if(code==21){Alerts.refresh(this);web.evaluateJavascript("window.refreshAlerts?.()",null);}}
  public class Bridge{
+  @JavascriptInterface public boolean alertsOn(){return Alerts.enabled(MainActivity.this);}
+  @JavascriptInterface public boolean precise(){return Alerts.exact(MainActivity.this);}
+  @JavascriptInterface public void askAlerts(boolean manual){runOnUiThread(()->{
+   SharedPreferences p=Alerts.prefs(MainActivity.this);
+   if(!manual&&p.contains("asked"))return;
+   boolean asked=p.contains("asked");
+   p.edit().putBoolean("asked",true).apply();
+   if(Alerts.enabled(MainActivity.this))return;
+   if(Build.VERSION.SDK_INT>=33&&(!asked||shouldShowRequestPermissionRationale("android.permission.POST_NOTIFICATIONS")))
+    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},21);
+   else if(manual)startActivity(new Intent("android.settings.APPLICATION_DETAILS_SETTINGS",Uri.parse("package:"+getPackageName())));
+  });}
+  @JavascriptInterface public void exactSettings(){runOnUiThread(()->{
+   try{startActivity(new Intent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM",Uri.parse("package:"+getPackageName())));}catch(Exception ignored){}
+  });}
+  @JavascriptInterface public void alarm(int id,long at,String name){runOnUiThread(()->Alerts.timer(MainActivity.this,id,at,name));}
+  @JavascriptInterface public void reminders(String tasks,int freq){runOnUiThread(()->{
+   Alerts.prefs(MainActivity.this).edit().putString("tasks",tasks).putInt("frequency",Math.max(0,Math.min(7,freq))).apply();
+   Alerts.daily(MainActivity.this,4);Alerts.daily(MainActivity.this,5);
+  });}
+  @JavascriptInterface public void testAlert(){runOnUiThread(()->Alerts.post(MainActivity.this,21,1,"Notifications ready","Bhavesh ke alerts ab yahan milenge.",0));}
   @JavascriptInterface public void workoutImage(int id,boolean capture){runOnUiThread(()->{
    if(photoRequest!=-1){reply(id,"Close the previous photo picker.",false);return;}
    photoRequest=id;

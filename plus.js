@@ -158,12 +158,12 @@ const plus14=(()=>{
  function check(i){
   const p=plan(),d=data(),routine=steps(p)
   if(p.id||!Number.isInteger(i)||i<0||i>=routine.length)return
-  if(run?.index===i)run=null
+  if(run?.index===i){run=null;workoutAlarm()}
   const before=[...p.checks]
   if(before.includes(i))p.checks=before.filter(n=>n!==i)
   else p.checks.push(i)
   if(p.checks.length===routine.length){
-   run=null
+   run=null;workoutAlarm()
    p.id=uid()
    d.workouts.unshift({id:p.id,minutes:p.minutes,level:levels[p.level],day:p.day,exercises:routine.map(([k])=>drills[k][0]),durations:routine.map(([,m])=>m)})
   }
@@ -175,7 +175,7 @@ const plus14=(()=>{
   const p=plan()
   if(p.id)return
   if(!confirmed&&(p.checks.length||run))return xconfirm('Switch plan and reset today’s ticks?','plus14.changePlan('+index+','+levelOnly+',true)')
-  p.v=16;p.checks=[];run=null
+  p.v=16;p.checks=[];run=null;workoutAlarm()
   if(levelOnly)p.level=index;else p.minutes=mins[index]
   saveState();render()
  }
@@ -258,16 +258,19 @@ const plus14=(()=>{
   photoStatus(id,photoLocked?'✓ Photo saved · Unlock to view':'✓ Photo saved · Tap to enlarge')
  }
 
+ function workoutAlarm(){
+  window.AndroidBridge?.alarm?.(2,run&&!run.paused?run.base+run.seconds*1000:0,'Workout')
+ }
  function start(index){
   const p=plan()
   run={index,day:p.day,seconds:steps(p)[index][1]*60,elapsed:0,base:Date.now(),paused:false}
-  render();tick()
+  workoutAlarm();render();tick()
  }
  function tick(){
-  if(currentRoute==='body'&&!album&&(data().plan?.day!==todayISO()||(run&&run.day!==todayISO()))){run=null;render()}
+  if(currentRoute==='body'&&!album&&(data().plan?.day!==todayISO()||(run&&run.day!==todayISO()))){run=null;workoutAlarm();render()}
   if(run&&currentRoute==='body'){
    if(!run.paused)run.elapsed=Math.floor((Date.now()-run.base)/1000)
-   if(run.elapsed>=run.seconds){run=null;render();toast('Timer done. Tick the exercise when finished.');return}
+   if(run.elapsed>=run.seconds){run=null;workoutAlarm();render();toast('Timer done. Tick the exercise when finished.');return}
    if(xel('xtime'))xel('xtime').textContent=(run.elapsed%60<[30,35,40][plan().level]?'Move ':'Rest ')+formatMMSS(run.seconds-run.elapsed)
   }
   if(sleepEnd){
@@ -277,7 +280,7 @@ const plus14=(()=>{
    if(xel('resttime')){xel('resttime').textContent=formatMMSS(n);xel('phase').textContent=(sleepMinutes*60-n)%10<4?'Breathe in':'Breathe out'}
   }
  }
- function pause(){run.paused=!run.paused;run.base=Date.now()-run.elapsed*1000;render();tick()}
+ function pause(){run.paused=!run.paused;run.base=Date.now()-run.elapsed*1000;workoutAlarm();render();tick()}
  function cleanup(keep=false){releasePreviews();if(!keep)window.AndroidBridge?.secure(false);seq++;clearInterval(movie);if(!keep)unlocked=false;album=false;for(const u of frames)URL.revokeObjectURL(u);frames=[]}
  let photos=[],month=''
  function gallery(){
@@ -339,7 +342,7 @@ const plus14=(()=>{
  }
  function endSleep(){
   if(!sleepEnd)return
-  sleepEnd=0;wavePlayer.stop()
+  sleepEnd=0;window.AndroidBridge?.alarm?.(3,0,'');wavePlayer.stop()
   window.AndroidBridge?.sleepTimer(0)
   if(currentRoute==='sleep')render()
  }
@@ -351,13 +354,14 @@ const plus14=(()=>{
   if(sleepEnd)return endSleep()
   stopAllTickers();wavePlayer.stop()
   sleepEnd=Date.now()+sleepMinutes*60000
+  window.AndroidBridge?.alarm?.(3,sleepEnd,'Sleep')
   window.AndroidBridge?.sleepTimer(sleepMinutes*60)
   playNight();render();tick()
  }
  setInterval(()=>{if(run||sleepEnd||currentRoute==="body")tick()},1000)
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&(album||unlocked)){cleanup();render()}else tick()})
  return {page,shortcuts,photo,pick,updatePhotos,start,pause,check,changePlan,pin,compare,endSleep,sleepToggle,
-  level(i){changePlan(i,true)},lengthSet(i){changePlan(i)},history(){xel("whistory").scrollIntoView({block:"center"})},cancel(){run=null;render()},
+  level(i){changePlan(i,true)},lengthSet(i){changePlan(i)},history(){xel("whistory").scrollIntoView({block:"center"})},cancel(){run=null;workoutAlarm();render()},
   album(){releasePreviews();if(waiting)return toast('Saving photo…');if(run&&!run.paused)pause();window.AndroidBridge?.secure(true);album=true;month='';render()},closeAlbum(){cleanup(unlocked);render()},
   month(v){month=v==='All months'?'':v;showAlbum()},
   async noPin(){if(unlocked){await vault('delete','pin');showAlbum()}},
@@ -366,8 +370,8 @@ const plus14=(()=>{
   sound(i){data().sleepScene=wavePlayer.scenes[i][0];saveState();if(sleepEnd)playNight();render();tick()},
   sleepBeats(){data().sleepBeats=!data().sleepBeats;saveState();if(sleepEnd)wavePlayer.sleepBeats(data().sleepBeats);render();tick()},duration(i){sleepMinutes=durations[i];render()},volume(v){data().volume=+v;if(sleepEnd)fadeSleep()},
   back(){if(xel("full16")){closeViewer();return true}if(album){cleanup(unlocked);render();return true}return false},
-  leave(route){if(sleepEnd)endSleep();if(album||unlocked)cleanup();else releasePreviews();if(run&&route!=='body'&&!run.paused){run.paused=true;run.base=Date.now()-run.elapsed*1000}},
-  async erase(){cleanup();run=null;await vault('clear')}
+  leave(route){if(sleepEnd)endSleep();if(album||unlocked)cleanup();else releasePreviews();if(run&&route!=='body'&&!run.paused){run.paused=true;run.base=Date.now()-run.elapsed*1000;workoutAlarm()}},
+  async erase(){cleanup();run=null;workoutAlarm();await vault('clear')}
  }
 })()
 
