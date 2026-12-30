@@ -12,7 +12,6 @@ import android.graphics.*;
 import android.net.Uri;
 import android.os.*;
 import android.provider.MediaStore;
-import android.speech.tts.TextToSpeech;
 import android.view.*;
 import android.webkit.*;
 import androidx.core.content.FileProvider;
@@ -28,8 +27,6 @@ import java.util.*;
 
 public class MainActivity extends Activity {
  private WebView web;
- private TextToSpeech speech;
- private boolean ready;
  private ValueCallback<Uri[]> chooser;
  private Uri camera;
  private final Map<String,byte[]> previews=new ConcurrentHashMap<>();
@@ -89,7 +86,6 @@ public class MainActivity extends Activity {
     return true;
    }
   });
-  speech=new TextToSpeech(this,x->ready=x==TextToSpeech.SUCCESS);
   web.addJavascriptInterface(new Bridge(),"AndroidBridge");
   web.loadUrl(home);
  }
@@ -241,24 +237,10 @@ public class MainActivity extends Activity {
    }catch(Exception e){reply(id,"Cannot read this page.",false);}
   }
   @JavascriptInterface public void secure(boolean on){runOnUiThread(()->{if(on)getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);});}
-  @JavascriptInterface public void quiet(){runOnUiThread(()->speech.stop());}
-  @JavascriptInterface public void speak(int id,String language,String text,double rate){
-   runOnUiThread(()->{
-    if(!ready||speech.setLanguage(Locale.forLanguageTag(language+"-IN"))<0){reply(id,"Install the offline voice in Android text-to-speech settings.",false);return;}
-    speech.stop();speech.setSpeechRate((float)rate);
-    for(int i=0;i<text.length();){
-     int j=Math.min(i+3000,text.length());
-     if(j<text.length()&&text.lastIndexOf(' ',j)>i)j=text.lastIndexOf(' ',j);
-     if(speech.speak(text.substring(i,j),TextToSpeech.QUEUE_ADD,null,"page"+i)==TextToSpeech.ERROR){reply(id,"Voice not available",false);return;}
-     i=j;
-    }
-    reply(id,"",true);
-   });
-  }
   @JavascriptInterface public void sleepTimer(int seconds){
    timer.removeCallbacksAndMessages(null);
    if(seconds>0)timer.postDelayed(()->web.evaluateJavascript("plus14.endSleep()",null),seconds*1000L);
   }
  }
- protected void onDestroy(){for(Translator client:readers.values())client.close();readers.clear();models.clear();files.shutdownNow();photoTimer.removeCallbacksAndMessages(null);previews.clear();timer.removeCallbacksAndMessages(null);speech.shutdown();web.destroy();super.onDestroy();}
+ protected void onDestroy(){for(Translator client:readers.values())client.close();readers.clear();models.clear();files.shutdownNow();photoTimer.removeCallbacksAndMessages(null);previews.clear();timer.removeCallbacksAndMessages(null);web.destroy();super.onDestroy();}
 }

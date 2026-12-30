@@ -30,20 +30,20 @@ const books=(()=>{
    return out
   }).replace(/।/g,'.').replace(/[०-९]/g,x=>x.charCodeAt(0)-2406)
  }
- const langs=['English','Hindi','Marathi'],modes=['Original','Hinglish','Hindi','Dual']
- let shelf=[],book=null,doc,record,mode=0,gen=0,loading=false,speed=1,view='day',font=19,brightness=100,reading=0,canvas,source,sourceTask
+ const modes=['Original','Hinglish']
+ let shelf=[],book=null,doc,record,mode=0,gen=0,loading=false,canvas,source,sourceTask
  function detect(text){
   const sample=text.slice(0,5000),deva=(sample.match(/[ऀ-ॿ]/g)||[]).length
   if(!deva||deva<(sample.match(/[a-z]/ig)||[]).length*.35)return 'en'
   return /(?:^|[^\u0900-\u097f])(?:आहे|होते|आहेत|नाही|आणि|आणखी|माझे|माझी|मला|तुम्ही|आपण|असे|पण|किंवा|होता|त्याने|साठी|करणे|काय|एकदा|तसेच|त्यांच्या|होती|झाले|असते|आम्ही|मराठी)(?![\u0900-\u097f])|[ळऱ]|मध्ये|च्या\s|ासाठी/u.test(sample)?'mr':'hi'
  }
- let rows=[],translated=null,renderID=0,plain=false,zoom=1
- const lang=()=>record?.manual||detect(record?.text||'')
+ let rows=[],translated=null,renderID=0,zoom=1
+ const lang=()=>detect(record?.text||'')
  const langName=code=>({en:'English',hi:'Hindi',mr:'Marathi'})[code]||'Auto'
  const downloads=new Map(),available=new Set()
- const pack=src=>src==='mr'?'Marathi + Hindi':'Hindi'
+ const pack=src=>'Hinglish files'
  function button(src,next=0,again=false){
-  return xbtn(again?'Retry download':'↓ Download '+pack(src),'books.install(\''+src+'\','+next+')',true)
+  return xbtn(again?'Retry download':'Download for Hinglish','books.install(\''+src+'\','+next+')',true)
  }
  async function modelReady(src){
   if(src==='hi'||available.has(src))return true
@@ -54,14 +54,13 @@ const books=(()=>{
  }
  function showPack(src,next,msg='',again=false){
   const box=xel('pack16');if(!box)return
-  if(!window.AndroidBridge?.model){box.innerHTML='<div class=dl16>English and Marathi translation needs the Android app. Hindi text works here.<br><a href="./v17.html">Get Bhavesh for Android</a></div>';return}
+  if(!window.AndroidBridge?.model){box.innerHTML='<div class=dl16>For this page, open the PDF in the Android app.<br><a href="./v18.html">Get Bhavesh for Android</a></div>';return}
   const waiting=downloads.has(src)
-  box.innerHTML=`<div class=dl16><b>${waiting?'Downloading '+pack(src)+'…':'Offline Hinglish & Hindi'}</b><small>${esc(msg||(waiting?'Keep the app open.':'One-time download · '+(src==='mr'?'about 60 MB':'about 30 MB')+'. Your PDF stays on this phone.'))}</small>${waiting?'<progress aria-label="Downloading"></progress>':button(src,next,again)}</div>`
+  box.innerHTML=`<div class=dl16><b>${waiting?'Downloading '+pack(src)+'…':'Offline Hinglish'}</b><small>${esc(msg||(waiting?'Keep the app open.':'One-time download · '+(src==='mr'?'about 60 MB':'about 30 MB')+'. Your PDF stays on this phone.'))}</small>${waiting?'<progress aria-label="Downloading"></progress>':button(src,next,again)}</div>`
  }
  async function install(src,next){
   const token=gen
   try{
-   if(xel('pack16'))xel('pack16').dataset.touched='1'
    if(!downloads.has(src))downloads.set(src,native('model',src,true).then(result=>{
     if(result!=='ready')throw Error('Language file unavailable.')
     available.add(src)
@@ -72,15 +71,6 @@ const books=(()=>{
    if(xel('pack16'))xel('pack16').innerHTML='<small>✓ '+pack(src)+' ready offline</small>'
    if(next&&book&&record)await switchTo(next)
   }catch(e){if(token===gen)showPack(src,next,e.message,true)}
- }
- async function offer(box,src){
-  try{
-   const ok=await modelReady(src)
-   if(box!==xel('pack16')||!box||box.dataset.touched)return
-   if(ok){if(!book)box.innerHTML='<small>✓ Hindi ready offline</small>';return}
-   if(downloads.has(src))return install(src,0)
-   showPack(src,0)
-  }catch(e){if(box&&box===xel('pack16')&&!box.dataset.touched)showPack(src,0,e.message,true)}
  }
  const store=()=>vault('put','shelf',shelf)
  const error=e=>{if(xel('status14'))xel('status14').textContent=e.message;else toast(e.message)}
@@ -97,17 +87,15 @@ const books=(()=>{
   <ellipse cx="80" cy="98" rx="60" ry="5" fill="#cb651a" opacity=".14"/>
   <g transform="rotate(-12 80 60)"><rect x="42" y="15" width="77" height="84" rx="10" fill="#bd4d0e"/><rect x="45" y="16" width="74" height="79" rx="8" fill="#fff6e9"/><rect x="42" y="9" width="77" height="78" rx="9" fill="url(#cover15)"/><path d="M54 10V86" stroke="#a34415" opacity=".32" stroke-width="3"/><path d="M94 9h13v32l-6-6-7 6z" fill="#fff"/><path d="M66 56H99M66 66H85" stroke="white" stroke-width="4" stroke-linecap="round"/></g></svg>`
   box.innerHTML=`<section class="importBox ${shelf.length?'compact':''}">
-   ${shelf.length?'':cover+'<h2>Read your first book</h2><p>Open a PDF and choose a page.</p>'}
+   ${shelf.length?'':cover+'<h2>Read your first book</h2><p>Choose a PDF, then tap Hinglish on any page.</p>'}
    ${xrow(importPDF)}
-   <small id=status14>${shelf.length?'':'Open a page, then tap Hinglish or Hindi.'}</small>
+   <small id=status14></small>
   </section>
-  <div id=pack16></div>
   ${shelf.length?'<h2>Continue reading</h2>':''}
   ${shelf.map((b,i)=>`<div class=book15>
-    <button class=resume15 onclick="books.open(${i})"><span class=spine>${xicons[3]}</span><span><strong>${esc(b.title)}</strong><small>Page ${b.p} of ${b.pages}${b.seconds>=60&&b.read.length?' · '+Math.ceil((b.pages-b.read.length)*b.seconds/60/b.read.length)+' min left':''}</small><progress value="${b.read.length}" max="${b.pages}"></progress></span></button>
+    <button class=resume15 onclick="books.open(${i})"><span class=spine>${xicons[3]}</span><span><strong>${esc(b.title)}</strong><small>Page ${b.p} of ${b.pages}</small><progress aria-label="Last page opened" value="${b.p}" max="${b.pages}"></progress></span></button>
     <button aria-label="Remove book" onclick="xconfirm('Remove book and its notes?','books.remove(${i})')">×</button></div>`).join('')}
-  <details class=info15><summary>How it works</summary><p>Tap Hinglish to keep the page layout and translate only that page. Zoom with + or switch to Text view for longer lines. For scanned books, use Tools → Scan OCR. If text looks wrong, change the page language in Tools. Files stay on this device outside text backups.</p></details>`
-  if(window.AndroidBridge?.model)offer(xel('pack16'),'en')
+  <details class=info15><summary>How it works</summary><p>Tap the page number to jump. Tap Hinglish to convert just that page, then tap it again to see the original. The Android app can scan images and may need a one-time download. Your files stay on this device, outside text backups.</p></details>`
  }
  async function load(file){
   const pdf=await import('./reader/pdf.min.mjs')
@@ -139,18 +127,8 @@ const books=(()=>{
   }catch(e){error(Error('Unable to open PDF. Use an unlocked file under 120 MB, check storage and update Android System WebView. '+e.message))}
   finally{loading=false}
  }
- function quiet(){window.AndroidBridge?.quiet();window.speechSynthesis?.cancel()}
- function log(){
-  if(!reading||!book)return
-  const s=Math.min(15,Math.floor((Date.now()-reading)/1000))
-  if(s>0&&!document.hidden){book.seconds+=s;daily().s+=s;store().catch(error)}
-  reading=Date.now()
- }
- function daily(){return book.daily[todayISO()]||={p:[],s:0}}
- setInterval(log,10000)
- document.addEventListener('visibilitychange',()=>{if(book)reading=Date.now()})
  function leave(){
-  ++gen;log();reading=0;quiet();doc?.destroy();doc=null;book=null;record=null;canvas=null;translated=null;rows=[];renderID++;plain=false;zoom=1
+  ++gen;doc?.destroy();doc=null;book=null;record=null;canvas=null;translated=null;rows=[];renderID++;zoom=1
  }
  function back(){if(book){leave();render();return true}return false}
  async function persist(){
@@ -181,7 +159,7 @@ const books=(()=>{
  }
  async function go(p){
   if(!book||!Number.isInteger(p)||p<1||p>book.pages)return
-  log();reading=0;quiet();mode=0;record=null;canvas=null;translated=null;rows=[];renderID++;plain=false;zoom=1
+  mode=0;record=null;canvas=null;translated=null;rows=[];renderID++;zoom=1
   const token=++gen
   book.p=p
   const panel=xel('reader14')
@@ -205,8 +183,8 @@ const books=(()=>{
    record={note:"",...r,text:text.replace(/\u0000/g,''),textVersion:16}
    if(record.lang!==langName(lang())||record.layoutVersion!==17||record.hindi?.length!==partsForPage().length)delete record.hindi
    record.lang=langName(lang())
-   reading=Date.now();draw();window.scrollTo(0,0)
-   if(!text.trim()||bad){record.needsScan=true;xel('status14').textContent='Scanned page · Choose Hinglish to read it'}
+   draw();window.scrollTo(0,0)
+   if(!text.trim()||bad||!rows.length)record.needsScan=true
   }catch(e){if(token===gen)error(e)}
  }
  async function picture(){
@@ -220,152 +198,149 @@ const books=(()=>{
   await sourceTask
   return canvas
  }
- async function scan(ocr){
+ async function scan(){
   const token=gen
   try{
-   xel('status14').textContent=ocr?'Recognising this page…':'Opening PDF page…'
+   xel('status14').textContent='Reading this page…'
    const img=await picture();if(token!==gen)return
-   if(!ocr){mode=0;plain=false;draw();xel('scan14').scrollIntoView({block:'center'});return}
-   if(ocr){
-    let result=await native('recognize',record.manual||'hi',img.toDataURL('image/jpeg',.92).split(',')[1])
+    let result=await native('recognize','hi',img.toDataURL('image/jpeg',.92).split(',')[1])
     if(token!==gen)return
     if(!result.trim())throw Error('No text found. Try a clearer scan.')
     if(result.startsWith('[[')){
      const ratio=source.getViewport({scale:1}).width/img.width
      rows=JSON.parse(result).map(([text,x,y,w,h])=>({text,x:x*ratio,y:(y+h*.84)*ratio,w:w*ratio,h:h*ratio}))
      result=rows.map(r=>r.text).join('\n')
-    }else rows=[]
+    }else throw Error('No readable lines found on this page.')
     record.needsScan=false;record.ocrRows=rows;translated=null
     record.text=result;record.lang=langName(lang());delete record.hindi;await persist()
     if(token!==gen)return
-    mode=0;draw()
-   }
-   xel('status14').textContent=ocr?'OCR complete. Check the text against the PDF.':'Original PDF page'
   }catch(e){if(token===gen)error(e)}
  }
- function partsForPage(){return rows.length?rows.map(r=>r.text):chunks(record.text)}
+ function partsForPage(){return rows.map(r=>r.text)}
  async function display(){
-  const id=++renderID,box=xel('scan14'),paper=xel('paper')
-  if(!box||!paper)return
-  const usePage=!plain&&mode!==3&&(!mode||rows.length>0)
-  paper.hidden=usePage;box.hidden=!usePage
-  if(!usePage)return
+  const id=++renderID,box=xel('scan14')
+  if(!box)return
   try{
    const img=await picture()
    if(id!==renderID)return
    let page=img
    if(mode){
     if(translated?.mode!==mode){
-     const strings=mode===1?record.hindi.map(roman):record.hindi
+     const strings=record.hindi.map(roman)
      const painted=await pageLayout.paint(source,img,rows,strings,!!record.ocrRows)
      if(id!==renderID)return
      translated={mode,page:painted}
     }
     page=translated.page
    }
-   page.style.width=zoom*100+'%';page.style.maxWidth='none';page.style.filter='brightness('+brightness+'%)'
+   page.style.width=zoom*100+'%';page.style.maxWidth='none'
    page.setAttribute('aria-label',modes[mode]+' · page '+book.p)
    box.replaceChildren(page)
-  }catch(e){if(id===renderID){box.hidden=true;paper.hidden=false;error(Error('PDF layout unavailable. Showing readable text.'))}}
- }
- function chunks(str){
-  const list=[]
-  for(let part of str.split(/\n\s*\n/)){
-   while(part.length>850){let i=Math.max(part.lastIndexOf(' ',850),part.lastIndexOf('\n',850));if(i<1)i=850;list.push(part.slice(0,i));part=part.slice(i)}
-   if(part.trim())list.push(part)
+   box.setAttribute('aria-busy','false')
+   box.setAttribute('aria-label',textNow().slice(0,2000)||'PDF page')
+  }catch(e){
+   if(id!==renderID)return
+   if(mode){mode=0;draw();error(Error('Cannot overlay this page. Showing the original.'))}
+   else error(Error('Cannot render this PDF page. Try another page.'))
   }
-  return list
  }
  async function switchTo(i){
   if(!record)return
-  const token=++gen;quiet()
+  const token=++gen
   window.scrollTo(0,0)
   let src=lang()
   let st=xel('status14')
-  if(xel('pack16'))xel('pack16').dataset.touched='1'
+  xel('pack16').replaceChildren()
+  xel('hing18').setAttribute('aria-busy',String(!!i))
   try{
    if(i&&!record.hindi){
-    if(record.needsScan||!record.text.trim()){await scan(true);if(token!==gen||record?.needsScan||!record?.text.trim())return}
+    if(record.needsScan||!record.text.trim()){await scan();if(token!==gen||record?.needsScan||!record?.text.trim())return}
     src=lang();st=xel('status14')
     st.textContent='Checking offline files…'
     const ok=await modelReady(src)
     if(token!==gen)return
-    if(!ok){st.textContent='Download once to translate this page.';showPack(src,i);if(downloads.has(src))install(src,i);return}
+    if(!ok){st.textContent='';showPack(src,i);if(downloads.has(src))install(src,i);return}
     const hi=[],parts=partsForPage()
     for(const part of parts){
      st.textContent=`Translating page ${book.p} · ${hi.length+1}/${parts.length}`
      const result=src==='hi'||!/[a-zA-Zऀ-ॿ]/.test(part)?part:await native('translate',src,part)
      if(token!==gen)return
-     if(!result.trim())throw Error('Empty translation. Try Scan OCR.')
+     if(!result.trim())throw Error('Could not translate this line. Try again.')
      hi.push(result)
     }
     record.hindi=hi;record.layoutVersion=17;record.lang=langName(src)
     await persist().catch(()=>toast('Translated. Low storage prevented saving.'))
    }
-   if(token===gen){mode=i;plain=false;draw();window.scrollTo(0,0)}
+   if(token===gen){mode=i;draw();window.scrollTo(0,0)}
   }catch(e){
    if(token!==gen)return
    available.delete(src)
    st.textContent='Could not translate this page.'
-   showPack(src,i,e.message,true)
+   if(src!=='hi')showPack(src,i,e.message,true)
+  }finally{
+   if(token===gen)xel('hing18')?.setAttribute('aria-busy','false')
   }
  }
- function textNow(){return mode===0?record.text:mode===1?roman(record.hindi.join('\n')):record.hindi.join('\n')}
+ function textNow(){return mode?record.hindi.map(roman).join('\n'):record.text}
  function draw(){
   const box=xel('reader14');if(!box||!record)return
-  const look=`<details class=shelf15 id=looks><summary>Tools &amp; display</summary>
-   <label>Page language ${xselect('Source',['Auto',...langs],langName(record.manual),'books.changeLang(this.value)')}</label>
-   ${xrow(xbtn('PDF view','books.scan(false)'),xbtn('Scan OCR','books.scan(true)'))}
-   ${xchoices(['Paper','Sepia','AMOLED'],['Paper','Sepia','AMOLED'][['day','warm','dim'].indexOf(view)],'books.style')}
-   <label>Type size<input type=range min=14 max=34 value=${font} oninput="books.font(+this.value)"></label>
-   <label>Brightness<input type=range min=45 max=100 value=${brightness} oninput="books.brightness(+this.value)"></label>
-   <label>Listen speed ${xselect('Speed',['0.75','1','1.25','1.5','2'],speed,'books.speed(+this.value)')}</label></details>`
-  box.innerHTML=`<div class=bookhead>${xbtn('‹ Books','books.back()')}<strong>${esc(book.title)}</strong></div>
-   <div class=readbar>
-    <form class="xrow paging15" onsubmit="event.preventDefault();books.go(+xel('page14').value)">
-    <button type=button aria-label="Previous page" onclick="books.go(${book.p-1})" ${book.p===1?'disabled':''}>‹</button>
-    <input type=number required min=1 max=${book.pages} id=page14 aria-label="Page" value=${book.p}><small>/ ${book.pages}</small><button>Go</button>
-    <button type=button aria-label="Next page" onclick="books.go(${book.p+1})" ${book.p===book.pages?'disabled':''}>›</button></form>
-    ${xchoices(modes,modes[mode],'books.switchTo')}
+  const {p,pages}=book
+  box.innerHTML=`<div class=bookhead>
+   <button onclick="books.back()" aria-label="Back to Books">‹ Books</button><strong>${esc(book.title)}</strong>
+  </div>
+  <div class=readbar>
+   <div id=nav18>
+    <button aria-label="Previous page" onclick="books.go(${p-1})" ${p===1?'disabled':''}>‹</button>
+    <button id=count18 aria-label="Go to page, ${p} of ${pages}" onclick="books.jump(true)">${p}<span> / ${pages}</span></button>
+    <button aria-label="Next page" onclick="books.go(${p+1})" ${p===pages?'disabled':''}>›</button>
    </div>
-   <small role=status id=status14>${mode?'Machine translation · Page '+book.p:langName(lang())+' · Page '+book.p}</small>
-   <div id=pack16></div>
-   <div id=scan14 class=pdf17></div>
-   ${mode!==3&&(!mode||rows.length)?'<div class="xrow pdfcontrols">'+xbtn(plain?'PDF layout':'Text view','books.layout()')+(plain?'':xbtn('−','books.zoom(-1)')+'<small id=z17>'+Math.round(zoom*100)+'%</small>'+xbtn('+','books.zoom(1)'))+'</div>':''}
-   <div class="paper ${view}" id=paper style="font-size:${font}px;filter:brightness(${brightness}%)">${mode===3?partsForPage().map((v,i)=>esc(v)+'<div class=dual>'+esc(roman(record.hindi[i]||''))+'</div>').join(''):esc(textNow())}</div>
-   ${xrow(xbtn('Listen','books.speak()',true),xbtn('Stop','books.quiet()'),xbtn(book.read.includes(book.p)?'✓ Read':'Mark read','books.read()'))}
-   ${look}
-   <details class=shelf15><summary>Notes &amp; recall ${record.note?'· Saved':''}</summary><textarea rows=3 placeholder="Write what you learned…" oninput="books.note(this.value)">${esc(record.note)}</textarea>
-   ${xbtn('Recall quiz','books.quiz()')}</details>
-   ${book.p<book.pages?xrow(xbtn('Next page →','books.go('+(book.p+1)+')')):''}`
-
+   <form hidden id=jump18 onsubmit="event.preventDefault();books.go(+xel('page14').value)">
+    <input type=number inputmode=numeric enterkeyhint=go required min=1 max=${pages} id=page14 aria-label="Page" value=${p} onkeydown="if(event.key==='Escape')books.jump(false)">
+    <button>Go</button><button type=button aria-label="Cancel page jump" onclick="books.jump(false)">×</button>
+   </form>
+   <button id=hing18 aria-pressed="${!!mode}" onclick="books.toggle()"><span aria-hidden=true>${mode?'✓':'✦'}</span>Hinglish</button>
+  </div>
+  <small role=status id=status14></small>
+  <div id=pack16></div>
+  <div id=scan14 class=pdf17 aria-busy=true></div>
+  <div class=zoom18>
+   <button aria-label="Zoom out" onclick="books.zoom(-1)" ${zoom===1?'disabled':''}>−</button>
+   <button aria-label="Reset zoom" id=z17 onclick="books.zoom(0)">${zoom*100}%</button>
+   <button aria-label="Zoom in" onclick="books.zoom(1)" ${zoom===3?'disabled':''}>+</button>
+  </div>
+  <details class=shelf15><summary>Notes &amp; recall ${record.note?'· Saved':''}</summary><textarea rows=3 placeholder="Write what you learned…" oninput="books.note(this.value)">${esc(record.note)}</textarea>
+   ${xbtn('Recall quiz','books.quiz()')}</details>`
   display()
  }
- async function speak(){
-  const original=!mode
-  const str=mode?record.hindi.join('\n'):record.text
-  if(!str)return toast("Scan OCR first")
-  const l=original?lang():'hi'
-  try{
-   if(window.AndroidBridge)await native('speak',l,str,speed)
-   else{quiet();const a=new SpeechSynthesisUtterance(str);a.lang=l+'-IN';a.rate=speed;speechSynthesis.speak(a)}
-  }catch(e){error(e)}
- }
  function quiz(){
+  if(!textNow().trim())return toast('Tap Hinglish to read this scanned page first.')
   const line=textNow().split(/[.!?।\n]/).map(x=>x.trim()).sort((a,b)=>b.length-a.length)[0]
   const key=line.split(/\s/).sort((a,b)=>b.length-a.length)[0]
   openModal(`<div class=x14><h2>What word is missing?</h2><p>${esc(line.replace(key,' ______ '))}</p><details><summary>Reveal</summary>${esc(key)}</details><h3>How would you use this idea today?</h3>${xbtn('Back to notes','closeModal()')}</div>`)
  }
- return {native,install,layout(){plain=!plain;draw()},zoom(d){
-  zoom=Math.max(1,Math.min(3,zoom+d*.5));xel('z17').textContent=(zoom*100)+'%'
-  const c=xel('scan14').querySelector('canvas');if(c)c.style.width=zoom*100+'%'
- },changeLang(v){
-  ++gen;translated=null;record.manual=({English:'en',Hindi:'hi',Marathi:'mr'})[v]||''
-  record.lang=langName(lang());delete record.hindi;mode=0;persist().catch(error);draw()
- },page,open,importFile:f=>f&&open(-1,1,f),leave(route){if(route!=='books'&&(book||loading))leave()},back,go,switchTo,scan,quiet,speak,quiz,
-  note(v){record.note=v;persist().catch(error)},speed(v){speed=v},style(i){view=['day','warm','dim'][i];xel('paper').className='paper '+view},
-  font(v){font=v;xel('paper').style.fontSize=v+'px'},brightness(v){brightness=v;xel('paper').style.filter='brightness('+v+'%)';const c=xel('scan14').querySelector('canvas');if(c)c.style.filter=xel('paper').style.filter},
-  read(){if(!book.read.includes(book.p)){book.read.push(book.p);daily().p.push(book.p);store().catch(error);draw();toast('Reading progress saved')}},
+ return {native,install,
+  jump(open){
+   xel('jump18').hidden=!open;xel('nav18').hidden=open
+   if(open){const field=xel('page14');field.value=book.p;field.focus();field.select()}
+  },
+  toggle(){
+   if(!record)return
+   const pending=xel('hing18').getAttribute('aria-busy')==='true'||xel('pack16').hasChildNodes()
+   switchTo(mode||pending?0:1)
+  },
+  zoom(d){
+   const area=xel('scan14'),c=area.querySelector('canvas'),old=zoom
+   zoom=d?Math.max(1,Math.min(3,zoom+d*.5)):1
+   xel('z17').textContent=(zoom*100)+'%'
+   xel('z17').previousElementSibling.disabled=zoom===1
+   xel('z17').nextElementSibling.disabled=zoom===3
+   if(c){
+    const mid=(area.scrollLeft+area.clientWidth/2)/old
+    c.style.width=zoom*100+'%';area.scrollLeft=mid*zoom-area.clientWidth/2
+   }
+  },
+  page,open,importFile:f=>f&&open(-1,1,f),leave(route){if(route!=='books'&&(book||loading))leave()},back,go,quiz,
+  note(v){record.note=v;persist().catch(error)},
   async remove(index){const b=shelf.splice(index,1)[0];await store();await vault('delete',b.id);for(const p of b.saved)await vault('delete',b.id+'-'+p);library()}
  }
 })()

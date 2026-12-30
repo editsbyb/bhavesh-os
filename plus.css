@@ -28,9 +28,7 @@
 @media(prefers-reduced-motion:reduce){.xsleep .breathe,.pose g{animation:none!important}.pose g:last-child{opacity:.35}}
 .x14 .compare{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:20px;background:#171717}
 .compare img{position:absolute;width:100%;height:100%;object-fit:contain;inset:0;background:#171717}
-.x14 .paper{white-space:pre-wrap;line-height:1.8;user-select:text;-webkit-user-select:text;padding:15px;border-radius:16px;overflow-wrap:anywhere;margin:12px 0;letter-spacing:normal}
-.x14 .paper mark{color:#271908;background:#ffda88}.x14 .dual{border-left:3px solid #ff8424;padding-left:12px;margin:6px 0 16px}
 .x14 canvas{max-width:100%;display:block;margin:auto}.x14 .dim{background:#000;color:#eee}.x14 .warm{background:#f7e8cf;color:#443320}.x14 .day{background:white;color:#151515}
 .x14 .readbar{position:sticky;top:68px;background:var(--bg);z-index:4;padding:4px 0}
-.x14 .readbar button{padding:7px 9px}.x14 details{margin:12px 0}.x14 summary{font-weight:750;padding:9px 0;cursor:pointer}
+.x14 details{margin:12px 0}.x14 summary{font-weight:750;padding:9px 0;cursor:pointer}
 .x14 [hidden]{display:none!important}.x14 .entry{border-top:1px solid var(--border-strong);padding:10px 0}
