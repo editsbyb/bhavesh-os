@@ -1,0 +1,96 @@
+/* One compact glass surface. The fade masks scrolling text under the controls. */
+html[data-theme]{
+  --dock-ink:#24201e;--dock-film:#ffffff80;--dock-edge:#ffffffec;--dock-low:#ae98833b;
+  --bubble-bg:linear-gradient(155deg,#464340,#151411 80%);--bubble-ink:#fff;
+  --sheet-glint:#ffffffbc;--glass-bloom:#ffc98f59;--run-fill:#09765b;
+}
+html[data-theme=dark]{
+  --dock-ink:#fff6ed;--dock-film:#352f2aa6;--dock-edge:#fff7de68;--dock-low:#0009;
+  --bubble-bg:linear-gradient(145deg,#fffefb,#f3dfca);--bubble-ink:#241811;
+  --sheet-glint:#fff6db2e;--glass-bloom:#ff86232b;--run-fill:#6ce4b4;
+}
+@media(max-width:989px){
+  .dock-wrap::before{
+    content:"";position:absolute;inset:-35px 0 0;pointer-events:none;
+    background:linear-gradient(to top,var(--bg) 0%,var(--bg) calc(100% - 37px),transparent);
+    z-index:-1;
+  }
+  .dock-wrap{isolation:isolate}
+  .dock-wrap::after{
+    content:"";z-index:-1;position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 60% 52% at 80% 55%,var(--glass-bloom),transparent);
+  }
+  main.app-shell{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+}
+nav.dock{
+  --pad:4px;
+  border:1px solid var(--dock-edge);
+  background:radial-gradient(ellipse 60% 60% at 80% 0%,var(--sheet-glint),transparent),
+    linear-gradient(170deg,var(--sheet-glint),transparent 38%,var(--glass-bloom) 78%,var(--sheet-glint)),var(--dock-film);
+  box-shadow:inset 0 1px 2px var(--dock-edge),inset 0 -2px 4px var(--dock-low),0 0 0 1px var(--border),0 7px 19px #2915091a;
+  backdrop-filter:blur(8px) saturate(145%);-webkit-backdrop-filter:blur(8px) saturate(145%);
+}
+nav.dock .dock-item{color:var(--dock-ink);font-weight:650}
+nav.dock.has-selection::before{
+  background:var(--bubble-bg);
+  box-shadow:inset 0 1.5px 2px #fff9,inset 0 -1.5px 2px #0002,0 2px 5px #130b001c;
+}
+nav.dock .dock-item.active{color:var(--bubble-ink)}
+#run-shortcut{
+  border:1px solid #fff8;background:radial-gradient(ellipse at 40% -5%,#ffe3a4,transparent 54%),linear-gradient(155deg,#ff9d31,#ef5404);
+  box-shadow:inset 0 2px 3px #fff9,inset 0 -3px 3px #b3420545,0 5px 14px #c4621e30;
+}
+#run-shortcut:active{box-shadow:inset 0 2px 7px #80260066}
+.workspace-content{grid-template-columns:minmax(0,1fr)}
+/* Challenge planner */
+.run-detail,.run-form{max-width:600px;margin:0 auto;gap:14px}
+.challenge-title{padding:4px 3px 0;overflow-wrap:anywhere}
+.challenge-title small{font-weight:750;color:var(--iris);font-size:13px}
+.challenge-title h2{font-size:clamp(26px,7vw,36px);font-weight:720;letter-spacing:-.055em;line-height:1.16;margin:5px 0 0}
+.challenge-title .cx-link{padding:0;background:none;min-height:28px;font-size:13px;color:var(--text-secondary);flex:none}
+.challenge-title>.cx-between>.ico{width:29px;height:29px;color:var(--iris)}
+.run-meta{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:10px;color:var(--text-secondary);font-weight:600;font-size:12px}
+.run-meta span+span{border-left:1px solid var(--border-strong);padding-left:12px}
+.day-browser>.cx-between{padding-inline:3px}
+.day-browser .day-strip{grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:0}
+.day-browser .day-strip button{background:var(--surface);box-shadow:0 1px 3px #3410000a;font-weight:660;font-size:16px;gap:3px}
+.day-browser .day-strip button small{font-weight:600;font-size:10px}
+.day-browser .day-strip .outside{opacity:.37}
+.day-browser .day-strip button[aria-pressed=true]{background:var(--btn-solid-bg);color:var(--btn-solid-fg)}
+.day-browser .day-strip .won{background:var(--fresh-bg);color:var(--fresh)}
+.day-browser .day-strip .won[aria-pressed=true]{color:white;background:#09765b;box-shadow:none}
+.day-browser .full-grid button{height:38px;border-radius:12px;font-size:13px}
+.day-score,.day-items,.rule-note,.start-note{
+  background:var(--surface);border:1px solid var(--border);box-shadow:0 3px 14px #35180005;border-radius:24px;
+}
+.day-score{padding:16px 18px 18px}
+.score-top,.score-main{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.score-top{font-size:13px;color:var(--text-secondary);font-weight:600}
+.score-top strong{color:var(--text)}
+.score-main{margin-top:14px}
+.score-main strong{font-size:clamp(50px,17vw,76px);font-weight:470;letter-spacing:-.085em;line-height:1}
+.score-main em{font-style:normal;font-size:.8em;padding-left:4px}
+.score-dots{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px;width:min(44%,calc(var(--cols)*30px))}
+.day-items button[aria-pressed=false] b svg{visibility:hidden}
+.score-dots i{aspect-ratio:1;border-radius:100%;background:var(--border-strong)}
+.score-dots i.filled{background:var(--run-fill)}
+.day-heading{padding:0 4px}
+.day-items{gap:0;overflow:hidden}
+.run-detail .day-items .cx-check{background:none;color:var(--text);font-size:clamp(17px,4.8vw,22px);padding:17px 18px;border-radius:0;min-height:82px;line-height:1.3;letter-spacing:-.035em;justify-content:space-between}
+.day-items .cx-check+.cx-check{border-top:1px solid var(--border)}
+.day-items .cx-check span{min-width:0}
+.day-items .cx-check small{display:block;margin-bottom:5px;font-size:11px;letter-spacing:.01em}
+.run-detail .day-items .cx-check b{width:42px;height:42px;flex:none;background:var(--surface-subtle);border:1.5px solid var(--border-strong);color:var(--text-secondary)}
+.day-items .cx-check b svg.ico{width:18px;height:18px;stroke-width:2}
+.run-detail .day-items .cx-check[aria-pressed=true] b{background:var(--run-fill);color:var(--surface);border:0}
+.run-detail .day-items .cx-check[aria-pressed=true] span{color:var(--run-fill)}
+.rule-note,.start-note{padding:16px}
+.rule-note p{line-height:1.5}
+.run-form .input{background:var(--surface);border:1px solid var(--border);border-radius:17px;box-shadow:none;padding:14px}
+.run-form .lengths button{padding:12px 1px;background:var(--surface);border:1px solid var(--border)}
+.run-form .lengths button[aria-pressed=true]{background:var(--btn-solid-bg);color:var(--btn-solid-fg)}
+@media(max-width:355px){
+ .run-meta{font-size:11px;gap:5px 6px}.run-meta span+span{padding-left:6px}
+ .score-main strong{font-size:48px}.day-score{padding:14px}
+ .day-browser .day-strip{gap:3px}.day-browser .day-strip button small{font-size:9px}
+}

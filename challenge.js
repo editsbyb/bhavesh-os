@@ -29,30 +29,26 @@ const challenges = (() => {
   const stampFormat = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short'});
   const stamp = iso => stampFormat.format(new Date(iso+'T12:00:00'));
   const weekday = new Intl.DateTimeFormat('en-GB',{weekday:'short'});
-  function banner() {
-    const c = runs()[0];
-    const s = c && status(c);
-    const green = c && (s.ended ? s.count===c.days : s.locked);
-    const badge = !c ? 'Daily challenge' : s.ended ? (green?'Challenge complete':'Challenge ended') :
-      'Day '+s.day+' of '+c.days+(s.locked?' · Done':'');
-    const progress = !c ? 'Set your own rules' : s.ended ? s.count+' of '+c.days+(c.days===1?' day done':' days done') :
-      s.locked ? 'Next day opens tomorrow' : (c.log[s.index]?.length || 0)+' of '+c.tasks.length+(c.tasks.length===1?' task done':' tasks done');
-    const pct=c?Math.round(100*s.count/c.days):0;
-    return `<button class="run-banner ${green?'achieved':''}" onclick="challenges.open()">
-      <span class="run-copy"><span class="run-tag">${green?ICONS.check:flag} ${badge}</span>
-      <strong>${c?esc(c.name):'Create your<br>own challenge'}</strong>
-      ${c?`<span class="run-progress"><i><b style="width:${pct}%"></b></i>${pct}%</span>`:''}</span>
-      ${s?.ended && green ? '<span class="date-art champion">'+trophy(true)+'</span>' : calendarArt()}
-      <span class="run-action"><span>${progress}</span><b>${!c?'Get started':s.ended?'Results':s.locked?'View day':'Open day'} ${glassIcons.arrow}</b></span>
-    </button>`;
+  function show(html){
+    if(document.querySelector('#modal-root .modal-sheet'))closeModal();
+    document.getElementById('app').innerHTML=html;
+  }
+  function dailyScore(count,total){
+    const pct=count===total?100:Math.min(99,Math.round(count*100/total));
+    const slots=Math.min(10,total);
+    const dots=Array.from({length:slots},(_,n)=>`<i class="${n<Math.floor(count*slots/total)?'filled':''}"></i>`).join('');
+    return `<div class="score-top"><span>Tasks complete</span><strong>${count} / ${total}</strong></div>
+      <div class="score-main"><strong>${pct}<em>%</em></strong><div class="score-dots" style="--cols:${slots<=5?slots:Math.ceil(slots/2)}" aria-hidden="true">${dots}</div></div>`;
   }
   function heading(label,back='closeModal()') {
     return `<header class="cx-between"><h2>${label}</h2><button type="button" class="dismiss" aria-label="Close" onclick="${back}">×</button></header>`;
   }
   function create() {
     if(runs()[0] && !status(runs()[0]).ended) return open();
-    openModal(`<form class="cx-form run-form" onsubmit="challenges.start(event)">
-      ${heading('New challenge')}
+    window.scrollTo(0,0);
+    show(`<form class="cx-form run-form" onsubmit="challenges.start(event)">
+      <div class="challenge-title"><small>${stamp(todayISO())} · Day 1</small>
+      <div class="cx-between"><h2>New challenge</h2>${runs().length?'<button type="button" class="cx-link" onclick="challenges.open()">Back</button>':flag}</div></div>
       <label>Challenge name<input name="title" class="input" required maxlength="72" placeholder="My editing comeback"></label>
       <div class="run-fields">
         <label>My role (optional)<input name="roleName" class="input" maxlength="70" placeholder="Video editor"></label>
@@ -73,7 +69,7 @@ const challenges = (() => {
     document.getElementById('run-dates').textContent=input.validity.valid?
       'Today → '+formatDateShort(offsetDateISO(n-1)) : 'Starts today';
   }
-  function commit(next,partial=false,award=null) {
+  function commit(next,award=null) {
     const previous=state.challenges;
     state.challenges=next;
     if(!saveState(award)) {
@@ -81,7 +77,7 @@ const challenges = (() => {
       toast('Could not save. Check device storage.');
       return false;
     }
-    refreshBanner(partial);
+
     return true;
   }
   function start(event) {
@@ -94,7 +90,7 @@ const challenges = (() => {
     if(!name || !tasks.length) return toast('Enter a name and at least one task.');
     if(!Number.isInteger(days)||days<1||days>3650) return toast('Choose 1 to 3,650 days.');
     const c={id:uid(),name,days,tasks,start:todayISO(),role:values.get('roleName').trim(),rules:values.get('rules').trim(),log:{}};
-    if(commit([c,...runs()])) open();
+    if(commit([c,...runs()])) {open();window.scrollTo(0,0);}
   }
   function open(pos=0,requested,expanded=false,page) {
     const c=runs()[pos];
@@ -110,45 +106,48 @@ const challenges = (() => {
     const from=expanded?(page??Math.floor(i/chunk))*chunk:Math.max(0,Math.min(i-3,range-7));
     const until=Math.min(range,from+(expanded?chunk:7));
     const stampDate=dateAt(c,i);
-    const strip=Array.from({length:until-from},(_,k)=>{
+    const strip=Array.from({length:expanded?until-from:7},(_,k)=>{
       const j=from+k;
+      const dayDate=new Date(dateAt(c,j)+'T12:00:00');
+      if(j>=range)return `<button disabled class="outside"><small>${weekday.format(dayDate)}</small><span>${dayDate.getDate()}</span></button>`;
       const completed=done(c,j);
       const missed=!completed && (j<s.index || s.ended);
       const dayText=weekday.format(new Date(dateAt(c,j)+'T12:00:00'));
       const label=completed?'complete':missed?'incomplete':j===s.index?'today':'upcoming';
       return `<button class="${completed?'won':missed?'missed':''}" aria-label="Day ${j+1}, ${label}" aria-pressed="${j===i}" ${j>current?'disabled':''} onclick="challenges.open(${pos},${j},${expanded})">
-        ${expanded?'':`<small>${dayText}</small>`}<span>${j+1}</span></button>`;
+        ${expanded?'':`<small>${dayText}</small>`}<span>${expanded?j+1:dayDate.getDate()}</span></button>`;
     }).join('');
-    const level=Math.round(100*s.count/c.days);
+    const level=s.count===c.days?100:Math.floor(100*s.count/c.days);
     const best=s.ended?bestStreak(c):streak(c,s.locked?s.index:s.index-1);
     const outcome=s.count===c.days?'Challenge complete':c.stopped?'Ended early':'Challenge ended';
-    const dayLabel=finished?'Day complete':live?checked.length+' / '+c.tasks.length+' done':i>s.index?'Upcoming':'Incomplete';
-    openModal(`<div class="run-detail" data-pos="${pos}">
-      ${heading(s.ended?outcome:'Daily challenge')}
-      <section class="run-summary">
-        <div><small>${esc(c.role || 'Daily challenge')} · ${stamp(c.start)} – ${stamp(dateAt(c,c.stopped?current:c.days-1))}</small>
-        <h3>${esc(c.name)}</h3></div>
-        <div class="journey-ring" style="--value:${level}%"><b>${level}%</b></div>
-        <div class="run-stats"><strong>${ICONS.check} ${s.count}/${c.days} ${c.days===1?'day':'days'}</strong><strong>${flag} ${best}-day ${s.ended?'best':'streak'}</strong></div>
-      </section>
+    const month=new Date(stampDate+'T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+    show(`<div class="run-detail" data-pos="${pos}">
+      <header class="challenge-title">
+        <div class="cx-between"><small>${s.ended?outcome:'Challenge'}${c.role?' · '+esc(c.role):''}</small>
+        ${runs().length>1?'<button class="cx-link" onclick="challenges.history()">History</button>':''}</div>
+        <h2>${esc(c.name)}</h2>
+        <div class="run-meta"><span>${s.count} / ${c.days} days</span><span>${level}% overall</span><span>${best}-day ${s.ended?'best':'streak'}</span></div>
+      </header>
       <div class="day-browser">
-        <div class="cx-between"><strong>${expanded?'Days '+(from+1)+'–'+until:'Daily progress'}</strong>
+        <div class="cx-between"><strong>${expanded?'Days '+(from+1)+'–'+until:month}</strong>
           ${range>7?`<button class="expand-days" aria-expanded="${expanded}" onclick="challenges.open(${pos},${i},${!expanded})">${expanded?'Show week':'All days'} ${glassIcons.right}</button>`:''}
         </div>
         <div class="day-strip ${expanded?'full-grid':''}">${strip}</div>
         ${expanded&&range>chunk?`<div class="cx-between"><button class="expand-days" ${from===0?'disabled':''} onclick="challenges.open(${pos},${i},true,${from/chunk-1})">Previous</button><button class="expand-days" ${until===range?'disabled':''} onclick="challenges.open(${pos},${i},true,${from/chunk+1})">Next</button></div>`:''}
       </div>
-      <div class="day-heading cx-between"><strong>Day ${i+1} · ${stamp(stampDate)}</strong><small class="${finished?'day-success':''}" aria-live="polite">${dayLabel}</small></div>
+      <section class="day-score" aria-live="polite">${dailyScore(checked.length,c.tasks.length)}</section>
+      <div class="day-heading cx-between"><strong>${i===s.index?'Today':stamp(stampDate)} · Day ${i+1}</strong>
+      <small class="${finished?'day-success':''}">${finished?'Complete':live?'Tick to finish':'Incomplete'}</small></div>
       <div class="day-items">${c.tasks.map((text,n)=>{
         const ok=checked.includes(n);
-        return `<button class="cx-check" ${live?'':'disabled'} aria-pressed="${ok}" onclick="challenges.tick(${n},'${stampDate}')"><b>${ok?ICONS.check:''}</b><span>${esc(text)}</span></button>`;
+        return `<button class="cx-check" ${live?'':'disabled'} aria-pressed="${ok}" onclick="challenges.tick(${n},'${stampDate}')"><span><small>Task ${String(n+1).padStart(2,'0')}</small>${esc(text)}</span><b>${ICONS.check}</b></button>`;
       }).join('')}</div>
       ${live?'<small>The last tick locks today’s list.</small>':finished&&!s.ended&&i===current?'<p class="day-success">Locked for today. The next list opens at midnight.</p>':''}
       ${c.rules?`<div class="rule-note"><strong>Rules</strong><p>${esc(c.rules)}</p></div>`:''}
       ${s.ended && s.count===c.days && pos===0?'<button class="replay-win" onclick="challenges.replay()">Replay celebration '+ICONS.play+'</button>':''}
       ${s.ended&&pos===0?'<button class="cx-primary" onclick="challenges.create()">New challenge</button>':''}
       ${!s.ended&&i!==current?'<button class="cx-primary" onclick="challenges.open()">Back to today</button>':''}
-      <div class="cx-between run-links">${runs().length>1?'<button onclick="challenges.history()">All challenges</button>':''}
+      <div class="cx-between run-links">${pos?'<button onclick="challenges.open()">Back to latest</button>':''}
       ${!s.ended?'<button onclick="challenges.stop()">End early</button>':''}</div>
     </div>`);
     if(expanded && from<=i && i<until) {
@@ -167,17 +166,14 @@ const challenges = (() => {
     const old=c.log[s.index]||[];
     const row=old.includes(n)?old.filter(item=>item!==n):[...old,n];
     const updated={...c,log:{...c.log,[s.index]:row}};
-    if(!commit([updated,...runs().slice(1)],true,row.includes(n)?ForestModel.step(c,s.index,n):null)) return;
+    if(!commit([updated,...runs().slice(1)],row.includes(n)?ForestModel.step(c,s.index,n):null)) return;
     if(row.includes(n))retro.progress();
     const item=document.querySelectorAll('.day-items button')[n];
     if(item) {
       const checked=row.includes(n);
       item.setAttribute('aria-pressed',checked);
-      item.querySelector('b').innerHTML=checked?ICONS.check:'';
       motion.task(item,checked);
-      const count=document.querySelector('.day-heading small');
-      count.textContent=row.length+' / '+c.tasks.length+' done';
-      motion.pop(count);
+      document.querySelector('.day-score').innerHTML=dailyScore(row.length,c.tasks.length);
     }
     if(done(updated,s.index)){
       const panel=document.querySelector('.run-detail');
@@ -185,6 +181,7 @@ const challenges = (() => {
       const show=()=>{
         if(!panel?.isConnected || panel.closest('.leaving'))return;
         const final=status(updated);
+        open();
         motion.award(updated,final,final.ended?bestStreak(updated):streak(updated,s.index));
       };
       if(motion.enabled())setTimeout(show,240);
@@ -203,19 +200,6 @@ const challenges = (() => {
   }
   function history(){
     openModal(`<div class="cx-form">${heading('All challenges')}${runs().map((c,i)=>`<button class="project-row" onclick="challenges.open(${i})"><span>${esc(c.name)}<small>${esc(c.start)} · ${status(c).count}/${c.days} days</small></span>${glassIcons.right}</button>`).join('')}</div>`);
-  }
-  function refreshBanner(partial){
-    const node=document.querySelector('.run-banner');
-    if(node) {
-      const next=runs()[0];
-      const result=status(next);
-      if(partial && !result.locked && !result.ended && node.querySelector('.run-progress')){
-        const n=next.log[result.index]?.length||0;
-        node.querySelector('.run-action span').textContent=n+' of '+next.tasks.length+(next.tasks.length===1?' task done':' tasks done');
-      } else {
-        node.outerHTML=banner();
-      }
-    }
   }
   let date='', timer;
   function rollover(){
@@ -237,35 +221,5 @@ const challenges = (() => {
   }
   window.addEventListener('pageshow',rollover);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover();});
-  return {status,banner,open,start,tick,plan,replay,stop,finish,create,history,flag};
+  return {status,open,start,tick,plan,replay,stop,finish,create,history,flag};
 })();
-
-
-// Compact vector illustration. No external images or animation loop.
-function calendarArt(){
-  return `<svg class="date-art" viewBox="0 0 190 156" aria-hidden="true">
-  <defs>
-    <linearGradient id="sheets" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ffe9ce"/></linearGradient>
-    <linearGradient id="binding" x2=".4" y2="1"><stop stop-color="#ffcf82"/><stop offset=".48" stop-color="#ff8a25"/><stop offset="1" stop-color="#ff6314"/></linearGradient>
-    <linearGradient id="metal" x2="1" y2=".35"><stop stop-color="#b85a28"/><stop offset=".26" stop-color="#fff5dd"/><stop offset=".55" stop-color="#fff"/><stop offset=".9" stop-color="#ab5227"/><stop offset="1" stop-color="#7a3515"/></linearGradient>
-    <linearGradient id="token" x2=".3" y2="1"><stop stop-color="#fff4cf"/><stop offset=".14" stop-color="#ffc361"/><stop offset=".6" stop-color="#ff8116"/><stop offset="1" stop-color="#ff5a00"/></linearGradient>
-    <radialGradient id="cast"><stop stop-color="#9c3000" stop-opacity=".38"/><stop offset="1" stop-color="#9c3000" stop-opacity="0"/></radialGradient>
-  </defs>
-  <ellipse cx="99" cy="132" rx="86" ry="19" fill="url(#cast)"/>
-  <g transform="rotate(10 96 80) skewX(-5)">
-    <rect x="46" y="31" width="116" height="99" rx="18" fill="#d45616"/>
-    <rect x="42" y="31" width="116" height="97" rx="16" fill="#ffae67"/>
-    <rect x="40" y="28" width="116" height="97" rx="16" fill="#ffe2ba" stroke="#ffeedd"/>
-    <rect x="38" y="26" width="116" height="95" rx="16" fill="url(#sheets)" stroke="#fff"/>
-    <path d="M38 57V42Q38 26 54 26H138Q154 26 154 42V57Z" fill="url(#binding)" stroke="#ffbe78"/>
-    ${[65,128].map(x=>`<circle cx="${x}" cy="40" r="7" fill="#b64009"/><path d="M${x} 40v-14q0-14 10-14q10 0 10 14" fill="none" stroke="url(#metal)" stroke-width="9" stroke-linecap="round"/>`).join('')}
-    ${Array.from({length:12},(_,i)=>`<rect x="${53+(i%4)*23}" y="${66+Math.floor(i/4)*16}" width="16" height="10" rx="3.6" fill="${[0,1,5,6].includes(i)?'#ff9961':'#f4d8c4'}"/>`).join('')}
-    <path d="m77 86 5 4 9-11" stroke="#ff6000" stroke-width="4" fill="none" stroke-linecap="round"/>
-  </g>
-  <circle cx="141" cy="110" r="31" fill="#d95815"/>
-  <circle cx="139" cy="107" r="31" fill="url(#token)" stroke="#ffcc88" stroke-width="2"/>
-  <path d="m126 107 10 10 17-20" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <path fill="#fff5d8" d="M25 38q0 11 10 12-10 1-10 12-1-11-11-12 10-1 11-12M166 14q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M15 91q0 6 6 7-6 0-6 7-1-7-7-7 6-1 7-7"/>
-  <path d="m167 60 10-6m-8 14 13 2M29 76l-12-6" stroke="#fff1d9" stroke-width="4" stroke-linecap="round"/>
-  </svg>`;
-}

@@ -1,12 +1,12 @@
-const CACHE_NAME = 'bhavesh-os-creator-v24';
+const CACHE_NAME = 'bhavesh-os-creator-v25';
 const ASSETS = [
-  "./forest.css?v=24","./forest-model.js?v=24","./forest.js?v=24","./island/world.mjs","./island/three.mjs",
-  "./daily.css?v=24","./daily.js?v=24",
-  "./studio15.css?v=24",
-  "./plus.css?v=24","./plus.js?v=24","./page-layout.js?v=24","./books.js?v=24","./reader/pdf.min.mjs","./reader/pdf.worker.min.mjs","./waves/brown.mp3",
+  "./glass.css?v=25","./forest.css?v=25","./forest-model.js?v=25","./forest.js?v=25","./island/world.mjs","./island/three.mjs",
+  "./daily.css?v=25","./daily.js?v=25",
+  "./studio15.css?v=25",
+  "./plus.css?v=25","./plus.js?v=25","./page-layout.js?v=25","./books.js?v=25","./reader/pdf.min.mjs","./reader/pdf.worker.min.mjs","./waves/brown.mp3",
   './',
-  './index.html', './creator.css?v=24', './creator.js?v=24', './manrope.woff2',
-  './features.css?v=24', './challenge.js?v=24', './waves.js?v=24', './motion.js?v=24', './motion.css?v=24',
+  './index.html', './creator.css?v=25', './creator.js?v=25', './manrope.woff2',
+  './features.css?v=25', './challenge.js?v=25', './waves.js?v=25', './motion.js?v=25', './motion.css?v=25',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -19,7 +19,7 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
   );
   event.waitUntil(caches.open(CACHE_NAME).then(cache =>
-    Promise.allSettled(['rain','forest','tide','night','thunder','creek'].map(id => cache.add('./waves/'+id+'.mp3')))));
+    Promise.allSettled(['orbit','sprout','canopy','grove','river','fauna','rain','forest','tide','night','thunder','creek'].map(id => cache.add('./waves/'+id+'.mp3')))));
   self.skipWaiting();
 });
 

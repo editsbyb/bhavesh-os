@@ -108,6 +108,9 @@ const forest=(()=>{
       });
     }
     prevXP=s.xp;
+    const title='Forest sound · '+track(s.xp)[1];
+    el('life-sound').title=title;
+    el('life-sound').setAttribute('aria-label',title);
     el('life-sound').innerHTML=icon(audio&&!audio.paused?'sound':'silent');
     el('life-sound').setAttribute('aria-pressed',String(!!audio&&!audio.paused));
     el('life-sound').disabled=!modeLive;
@@ -181,9 +184,10 @@ const forest=(()=>{
       host.hidden=true;
       host.innerHTML=card();
       document.body.append(host);
+      expand(true);
       mount();
+      if(data().ambience&&!busy())sound();
     }
-    expand(true);
   }
   function expand(on){
     if(on===full)return;
@@ -211,11 +215,40 @@ const forest=(()=>{
     if(!modeLive)live();else expand(false);
     return true;
   }
+  // Pre-mixed, crossfaded loops keep playback to one decoder even on a large island.
+  function track(xp){
+    if(xp>=20000)return ['fauna','Woodland wildlife'];
+    if(xp>=5000)return ['river','Birds & stream'];
+    if(xp>=2500)return ['grove','Forest breeze'];
+    if(xp>=500)return ['canopy','Rustling leaves'];
+    if(xp>=100)return ['sprout','First leaves'];
+    return ['orbit','Deep space'];
+  }
+  function busy(){return activeTicker==='meditation'||!!document.querySelector('#phase.breathe')}
   function sound(){
-    if(!audio){audio=new Audio('waves/forest.mp3');audio.loop=true;audio.volume=.28}
-    if(!audio.paused){audio.pause();fill();return;}
-    if(activeTicker==='meditation')return toast('Finish meditation before starting forest sounds.');
-    audio.play().then(fill).catch(()=>toast('Nature sound unavailable. Try again.'));
+    if(!modeLive||!full)return;
+    if(audio&&!audio.paused){audio.pause();data().ambience=false;saveState();fill();return;}
+    if(busy())return toast('Close Sleep or meditation before starting forest sounds.');
+    const [key,name]=track(stats.xp);
+    if(audio?.dataset.scene!==key){
+      audio=new Audio('waves/'+key+'.mp3');
+      audio.dataset.scene=key;
+      audio.loop=true;
+    }
+    const playing=audio;
+    playing.volume=.02;
+    playing.play().then(()=>{
+      if(playing!==audio||!full||document.hidden||playing.paused){playing.pause();return}
+      if(!data().ambience){data().ambience=true;saveState()}
+      fill();toast(name);
+      const start=performance.now();
+      requestAnimationFrame(function fade(now){
+        if(playing.paused||playing!==audio)return;
+        const p=Math.min(1,(now-start)/950);
+        playing.volume=.02+.38*p;
+        if(p<1)requestAnimationFrame(fade);
+      });
+    }).catch(e=>{if(e.name!=='AbortError')toast('Sound unavailable. Try again.')});
   }
   function history(){
     if(!engine)return;

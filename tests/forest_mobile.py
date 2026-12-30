@@ -40,7 +40,7 @@ def exercise(browser, previous, current):
     js("addTodoItem('Edit the reel')")
     apk = current
     page.reload()
-    page.wait_for_function("!!forest.info()")
+    assert js("!forest.info() && !document.querySelector('#life, .run-banner')")
     assert js("state.todos[0].text === 'Edit the reel' && !state.forest.log.length")
     page.select_option("#home-kind", "client")
     page.fill("#todo-input", "Brand film")
@@ -50,14 +50,36 @@ def exercise(browser, previous, current):
     assert js("state.forest.log.at(-1).xp") == 60
     js("toggleTodo(state.todos[0].id);toggleTodo(state.todos[0].id);toggleTodo(state.todos[1].id)")
     page.reload()
-    page.wait_for_function("!!forest.info()")
+    assert js("!forest.info() && !document.querySelector('#life, .run-banner')")
     assert js("state.forest.log.at(-1).xp") == 180
     assert js("care[1]-care[0]") == 86400000
 
+    page.locator("#dock button").nth(3).click()
+    assert js("currentRoute==='challenge' && !document.querySelector('.modal-sheet')")
+    page.fill('[name="title"]', "My editing comeback")
+    page.get_by_text("14 days", exact=True).click()
+    page.fill('[name="tasks"]', "Pick a sound\nMake a rough cut\nAdd captions\nExport a reel\nPost the edit")
+    page.get_by_text("Start challenge", exact=True).click()
+    for i in (0, 2):
+        page.locator(".day-items button").nth(i).click()
+    assert page.locator(".score-main strong").inner_text()=="40%"
+    assert page.locator(".filled").count()==2
+    page.locator(".day-items button").nth(2).click()
+    page.locator(".day-items button").nth(2).click()
+    assert js("state.forest.log.length===4")
+    page.reload()
+    page.locator("#dock button").nth(3).click()
+    assert page.locator(".filled").count()==2
+    for i in (1, 3, 4):
+        page.locator(".day-items button").nth(i).click()
+    page.wait_for_selector(".day-items button:disabled")
+    assert page.locator(".score-main strong").inner_text()=="100%"
+    print("Challenge page, ticks, persistence, duplicate protection and daily lock passed.")
+    page.locator("#dock button").first.click()
     # Reach the mature forest without waiting months. This state exists only in this test profile.
     js("""ForestModel.append(state.forest, {id:'test',name:'Milestone',type:'skill',points:50000},
-          Date.now()); forest.refresh(); forest.expand(true)""")
-    page.wait_for_function("forest.info().targets.length > 50")
+          Date.now()); forest.explore()""")
+    page.wait_for_function("forest.info()?.targets.length > 50")
     canvas = page.locator("#forest-stage canvas")
     rect = canvas.bounding_box()
     cx, cy = rect["x"] + rect["width"]/2, rect["y"] + rect["height"]/2
@@ -93,8 +115,7 @@ def exercise(browser, previous, current):
         page.set_viewport_size({"width":width,"height":800})
         assert js("Array.from(document.querySelectorAll('#dock button')).every(b=>b.scrollWidth<=b.clientWidth+1)")
     page.locator("#dock button").nth(3).click()
-    page.wait_for_selector("#modal-root button")
-    js("closeModal()")
+    page.wait_for_selector("#app .day-score")
     page.wait_for_timeout(450)
     page.locator("#dock button").last.click()
     assert js("currentRoute==='money'")
@@ -106,14 +127,14 @@ def exercise(browser, previous, current):
     page.locator("#run-shortcut").click()
     page.wait_for_selector(".exploring canvas")
     page.locator("#life-close").click()
-    assert js("!!document.querySelector('#forest-home canvas')")
+    assert js("!document.querySelector('#forest-home canvas')")
     assert not errors, errors
     print("Upgrade, XP, warning times, pinch, JPEG, picking, timelapse and pause passed.")
 
 
 if __name__ == "__main__":
-    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v23.apk") as old, \
-            ZipFile(DOWNLOADS / "Bhavesh-v24.apk") as new:
+    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v24.apk") as old, \
+            ZipFile(DOWNLOADS / "Bhavesh-v25.apk") as new:
         chromium = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),
                                       args=["--enable-unsafe-swiftshader"])
         try:
