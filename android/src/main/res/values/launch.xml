@@ -1,0 +1,11 @@
+<resources>
+    <color name="launch_bg">#faf8f6</color>
+    <style name="LaunchBase" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/launch_bg</item>
+        <item name="android:statusBarColor">@color/launch_bg</item>
+        <item name="android:navigationBarColor">@color/launch_bg</item>
+    </style>
+    <style name="BhaveshLaunch" parent="LaunchBase">
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+</resources>

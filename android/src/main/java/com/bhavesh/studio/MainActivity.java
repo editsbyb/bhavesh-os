@@ -35,9 +35,14 @@ public class MainActivity extends Activity {
  private final Handler timer=new Handler(Looper.getMainLooper());
  protected void onCreate(Bundle b){
   super.onCreate(b);
+  if(Build.VERSION.SDK_INT>=31)getSplashScreen().setOnExitAnimationListener(view->view.remove());
+  int bg=getSharedPreferences("appearance",MODE_PRIVATE).getInt("background",getColor(R.color.launch_bg));
+  getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bg));
   web=new WebView(this);
+  web.setBackgroundColor(bg);
   WindowCompat.setDecorFitsSystemWindows(getWindow(),false);
   FrameLayout root=new FrameLayout(this);
+  root.setBackgroundColor(bg);
   root.addView(web,new FrameLayout.LayoutParams(-1,-1));
   ViewCompat.setOnApplyWindowInsetsListener(root,(v,w)->{
    int mask=WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime();
@@ -192,6 +197,7 @@ public class MainActivity extends Activity {
   }
   @JavascriptInterface public void setNativeTheme(boolean dark){runOnUiThread(()->{
    int color=Color.parseColor(dark?"#161513":"#faf8f6");web.setBackgroundColor(color);
+   getSharedPreferences("appearance",MODE_PRIVATE).edit().putInt("background",color).apply();
    getWindow().setStatusBarColor(color);getWindow().setNavigationBarColor(color);
    ((View)web.getParent()).setBackgroundColor(color);
    WindowInsetsControllerCompat bars=WindowCompat.getInsetsController(getWindow(),web);

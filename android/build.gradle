@@ -11,6 +11,19 @@ def syncWebAssets = tasks.register('syncWebAssets', Sync) {
         include 'icons/**', 'reader/**', 'waves/**'
     }
     into bundledAssets
+    // Android serves the first screen in one WebView request. Keep lazy PDF
+    // modules and media separate, and leave GitHub Pages files unchanged.
+    doLast {
+        def entry = new File(destinationDir, 'index.html')
+        def html = entry.getText('UTF-8')
+        html = html.replaceAll(/<link rel="stylesheet" href="\.\/([\w-]+\.css)\?v=\d+">/) { tag, name ->
+            "<style>\n" + new File(destinationDir, name).getText('UTF-8') + "\n</style>"
+        }
+        html = html.replaceAll(/<script src="\.\/([\w-]+\.js)\?v=\d+"><\/script>/) { tag, name ->
+            "<script>\n" + new File(destinationDir, name).getText('UTF-8') + "\n</script>"
+        }
+        entry.setText(html, 'UTF-8')
+    }
 }
 
 def keystorePath = providers.environmentVariable('BHAVESH_KEYSTORE').orNull
@@ -27,8 +40,8 @@ android {
         applicationId 'com.bhavesh.studio'
         minSdk 24
         targetSdk 35
-        versionCode 1900
-        versionName '19.0'
+        versionCode 2000
+        versionName '20.0'
     }
     sourceSets.main.assets.srcDirs = [bundledAssets]
     if (keystorePath) {

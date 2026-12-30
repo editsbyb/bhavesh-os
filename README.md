@@ -1,12 +1,12 @@
 # Bhavesh
 
-[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v19 for Android](https://editsbyb.github.io/bhavesh-os/v19.html)
+[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v20 for Android](https://editsbyb.github.io/bhavesh-os/v20.html)
 
 Bhavesh is a personal workspace for tasks, notes, income and expenses, daily challenges, focus sessions, home workouts, reading and sleep.
 
 ## Android
 
-The signed v19 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v19.apk) on your phone. Choose **Update**.
+The signed v20 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v20.apk) on your phone. Choose **Update**.
 
 - **Workout** saves each completed session by date. Attach photos and tap a past workout to review them.
 - **Books** opens the original PDF. Tap the page number to jump, then use Hinglish to translate that page. On single-column prose pages the translation wraps within equal margins. Use − and + to adjust the saved reading size or zoom the original PDF. Tap the size to reset. Tap Hinglish again to see the original. Hindi text can be romanized directly. Android supports scans and a one-time language download for English and Marathi translation. Layout and translation quality can vary, especially on scans.
