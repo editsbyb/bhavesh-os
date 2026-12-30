@@ -20,6 +20,7 @@ function creatorHome() {
   return `<div class="studio-shell">
     ${plus14.shortcuts()}
     <div class="workspace-content">
+      ${challenges.banner()}
       <div class="today-pane">${creatorToday()}${boundaries.card(todayISO())}</div>
     </div>
     <footer class="studio-foot"><button onclick="navigate('overview')">Workspace overview ${glassIcons.arrow}</button></footer>

@@ -41,10 +41,10 @@ test('recent completions keep the screen clean and a clock rollback is safe',()=
   }
   assert.equal(at(s,2,'return').damage,0);
 });
-test('only dated three-rule lists are imported, with boolean ticks',()=>{
+test('dated rule lists of different lengths are imported, with boolean ticks',()=>{
   const list=[{text:'No reels',kept:true},{text:'No junk',kept:'false'},{text:'No phone in bed'}];
-  const result=normalize({'2026-03-01':list,'2026-03-02':list.slice(0,2),bad:list});
-  assert.deepEqual(Object.keys(result),['2026-03-01']);
+  const result=normalize({'2026-03-01':list,'2026-03-02':list.slice(0,2),'2026-03-03':list.slice(0,1),'2026-03-04':[...list,{text:'Read first'}],'2026-03-05':[],bad:list});
+  assert.deepEqual(Object.keys(result),['2026-03-01','2026-03-02','2026-03-03','2026-03-04']);
   assert.equal(result['2026-03-01'][0].kept,true);
   assert.equal(result['2026-03-01'][1].kept,false);
   assert.equal(Object.keys(normalize(undefined)).length,0);

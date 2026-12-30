@@ -5,7 +5,7 @@ const forest=(()=>{
   const paths={
     expand:'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',
     share:'M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2',
-    sound:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+    sound:'M2 9h4l5-5v16l-5-5H2zM15 8q4 4 0 8m3-11q7 7 0 14',
     silent:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6',
     tune:'M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M9 14v6',
     back:'M6 6l12 12M6 18 18 6', leaf:'M20 3Q21 21 6 18Q-1 5 20 3ZM3 21l12-12',

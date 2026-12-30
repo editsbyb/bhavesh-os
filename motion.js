@@ -12,6 +12,17 @@ const motion = (() => {
     play(el,[{transform:'scale(.68)'},{transform:'scale(1.14)',offset:.54},{transform:'scale(1)'}],330);
   }
   function page(){document.documentElement.classList.toggle('still',!!state.prefs.reduceMotion);}
+  function tab(){
+    if(!enabled())return;
+    const item=document.querySelector('#dock .active .ico');
+    play(item,[{transform:'scale(.83)'},{transform:'translateY(-2px) scale(1.14)',offset:.48},{transform:'none'}],310);
+    const panel=document.querySelector('#app > :first-child');
+    if(panel&&panel.offsetHeight<innerHeight*2){
+      play(panel,[{opacity:.72,transform:'translateY(8px) scale(.982)',transformOrigin:'50% 12%'},{opacity:1,transform:'none',transformOrigin:'50% 12%'}],265);
+    }
+    const cup=document.querySelector('.run-banner .cup');
+    if(cup)play(cup,[{transform:'scale(.82) rotate(-10deg)'},{transform:'scale(1.05) rotate(4deg)',offset:.55},{transform:'none'}],480);
+  }
   let returnTo;
   function sheet(html) {
     clearAward();
@@ -156,7 +167,7 @@ const motion = (() => {
       exit.onfinish=()=>award.remove();
     },3450);
   }
-  return {page,enabled,task,pop,meter,sheet,dismiss,award,clearAward};
+  return {page,tab,enabled,task,pop,meter,sheet,dismiss,award,clearAward};
 })();
 
 

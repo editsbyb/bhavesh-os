@@ -29,6 +29,23 @@ const challenges = (() => {
   const stampFormat = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short'});
   const stamp = iso => stampFormat.format(new Date(iso+'T12:00:00'));
   const weekday = new Intl.DateTimeFormat('en-GB',{weekday:'short'});
+  function banner() {
+    const c = runs()[0];
+    const s = c && status(c);
+    const green = c && (s.ended ? s.count===c.days : s.locked);
+    const badge = !c ? 'Daily challenge' : s.ended ? (green?'Challenge complete':'Challenge ended') :
+      'Day '+s.day+' of '+c.days+(s.locked?' · Done':'');
+    const progress = !c ? 'Set your own rules' : s.ended ? s.count+' of '+c.days+(c.days===1?' day done':' days done') :
+      s.locked ? 'Next day opens tomorrow' : (c.log[s.index]?.length || 0)+' of '+c.tasks.length+(c.tasks.length===1?' task done':' tasks done');
+    const pct=c?Math.floor(100*s.count/c.days):0;
+    return `<button class="run-banner ${green?'achieved':''}" onclick="selectDock('challenge')" >
+      <span class="run-copy"><span class="run-tag">${green?ICONS.check:flag} ${badge}</span>
+      <strong>${c?esc(c.name):'Create your<br>own challenge'}</strong>
+      ${c?`<span class="run-progress"><i><b style="width:${pct}%"></b></i>${pct}%</span>`:''}</span>
+      <span class="date-art champion">${trophy(true)}</span>
+      <span class="run-action"><span>${progress}</span><b>${!c?'Get started':s.ended?'Results':s.locked?'View day':'Open day'} ${glassIcons.arrow}</b></span>
+    </button>`;
+  }
   function show(html){
     if(document.querySelector('#modal-root .modal-sheet'))closeModal();
     document.getElementById('app').innerHTML=html;
@@ -124,7 +141,7 @@ const challenges = (() => {
     show(`<div class="run-detail" data-pos="${pos}">
       <header class="challenge-title">
         <div class="cx-between"><small>${s.ended?outcome:'Challenge'}${c.role?' · '+esc(c.role):''}</small>
-        ${runs().length>1?'<button class="cx-link" onclick="challenges.history()">History</button>':''}</div>
+        <button class="cx-link manage-runs" onclick="challenges.history()">Manage ${glassIcons.right}</button></div>
         <h2>${esc(c.name)}</h2>
         <div class="run-meta"><span>${s.count} / ${c.days} days</span><span>${level}% overall</span><span>${best}-day ${s.ended?'best':'streak'}</span></div>
       </header>
@@ -199,7 +216,34 @@ const challenges = (() => {
     if(!status(c).ended && commit([{...c,stopped:true,last:status(c).day-1},...runs().slice(1)])) open();
   }
   function history(){
-    openModal(`<div class="cx-form">${heading('All challenges')}${runs().map((c,i)=>`<button class="project-row" onclick="challenges.open(${i})"><span>${esc(c.name)}<small>${esc(c.start)} · ${status(c).count}/${c.days} days</small></span>${glassIcons.right}</button>`).join('')}</div>`);
+    openModal(`<div class="cx-form manage-list">${heading('All challenges')}
+      ${runs().map((c,i)=>`<div class="manage-row">
+        <button onclick="challenges.open(${i})"><strong>${esc(c.name)}</strong><small>${stamp(c.start)} · ${status(c).count}/${c.days} days</small></button>
+        <button class="delete-run" onclick="challenges.confirmDelete(${i})">Delete</button>
+      </div>`).join('')}
+      <button class="btn btn-danger" onclick="challenges.confirmDelete(-1)">Delete all challenges</button></div>`);
+  }
+  let pendingRemoval;
+  function confirmDelete(pos){
+    const list=runs(), all=pos===-1;
+    if(!list.length||(!all&&!list[pos]))return;
+    pendingRemoval={list,pos};
+    openModal(`<div class="cx-form">
+      <h2>${all?'Delete all challenges?':'Delete challenge?'}</h2>
+      <p>${all?'All challenges and their daily logs':esc(list[pos].name)+' and its daily log'} will be removed permanently. Your forest XP and regular tasks will stay.</p>
+      <button class="btn btn-danger" onclick="challenges.erase()">${all?'Delete all':'Delete challenge'}</button>
+      <button class="btn btn-secondary" onclick="challenges.history()">Cancel</button>
+    </div>`);
+  }
+  function erase(){
+    if(!pendingRemoval||runs()!==pendingRemoval.list)return;
+    const {list,pos}=pendingRemoval;
+    if(!commit(pos===-1?[]:list.filter((_,i)=>i!==pos)))return;
+    pendingRemoval=null;
+    closeModal();
+    open();
+    window.scrollTo(0,0);
+    toast(pos===-1?'All challenges deleted':'Challenge deleted');
   }
   let date='', timer;
   function rollover(){
@@ -221,5 +265,5 @@ const challenges = (() => {
   }
   window.addEventListener('pageshow',rollover);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover();});
-  return {status,open,start,tick,plan,replay,stop,finish,create,history,flag};
+  return {status,banner,confirmDelete,erase,open,start,tick,plan,replay,stop,finish,create,history,flag};
 })();

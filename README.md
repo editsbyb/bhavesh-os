@@ -1,12 +1,12 @@
 # Bhavesh
 
-[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v25 for Android](https://editsbyb.github.io/bhavesh-os/v25.html)
+[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v26 for Android](https://editsbyb.github.io/bhavesh-os/v26.html)
 
 Bhavesh is a personal workspace for tasks, notes, income and expenses, daily challenges, focus sessions, home workouts, reading and sleep.
 
 ## Challenge
 
-Open the dedicated Challenge tab between To-Do and Money. Create a challenge, pick a duration and enter one daily task per line. The date strip shows calendar dates and All days shows numbered challenge days. The progress card follows the selected day. Completing the final task locks that day. The Home screen keeps shortcuts, tasks and Anti-To-Do together.
+Tap the trophy card on Home or the Challenge tab between To-Do and Money. Create a challenge, pick a duration and enter one daily task per line. The date strip shows calendar dates and All days shows numbered challenge days. The progress card follows the selected day. Completing the final task locks that day. Open Manage to view history or delete one or all challenges. Confirming deletion permanently removes the selected challenge logs. Earned forest XP and the activity records used for tree history remain.
 
 ## My Life Forest
 
@@ -19,15 +19,15 @@ Tap the tree beside Money to explore from any tab. Only the tree shortcut opens 
 - A seed grows into a complete ecosystem by 50,000 XP. Every additional 10,000 XP opens a new layout cycling through cherry blossom, tropical, autumn, snow and bamboo. Time of day follows the device clock. Weather is simulated locally.
 - The Android bundle includes the renderer, Three.js and audio. Use a current Android System WebView with WebGL 2. Graphics default to Medium. Battery saver reduces scene detail and idle rendering to 10 fps. Rendering pauses when the forest is off screen or the app is hidden.
 
-Run `node tests/daily.test.cjs` and `node tests/forest.test.cjs` for the daily rules and productivity model. For an offline upgrade and touch test, install Python Playwright and Chromium, then run `python tests/forest_mobile.py` and `python tests/forest_sounds.py`. Set `CHROMIUM_PATH` to use a system Chromium executable. The test loads assets directly from the two signed APKs and simulates the Android bridge. Check notification delivery and the system share sheet separately on Android.
+Run `node tests/daily.test.cjs` and `node tests/forest.test.cjs` for the daily rules and productivity model. For an offline upgrade and touch test, install Python Playwright and Chromium, then run `python tests/forest_mobile.py`, `python tests/home_controls.py` and `python tests/forest_sounds.py`. Set `CHROMIUM_PATH` to use a system Chromium executable. The test loads assets directly from the two signed APKs and simulates the Android bridge. Check notification delivery and the system share sheet separately on Android.
 
 The renderer lives in `island/world.mjs` and uses the local Three.js r180 bundle under the included MIT license.
 
 ## Android
 
-The signed v25 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v25.apk) on your phone. Choose **Update**.
+The signed v26 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v26.apk) on your phone. Choose **Update**.
 
-- **Anti-To-Do** sits below the tasks on Home and To-Do. Set three rules per date, tick them at night and review them in daily history. Rules are included in JSON backups.
+- **Anti-To-Do** sits below the tasks on Home and To-Do. Use Add to save one rule at a time or set three together. Edit the list to change or remove rules. Tick them at night and review them in daily history. Rules are included in JSON backups.
 - **Retro glass** starts fading after 48 hours away or without completing tasks, rules, exercises, challenge steps or focus sessions. Returning or finishing something starts a two-day recovery. In Settings, preview the effect, turn it off or use Reset look without erasing progress. This clock stays on your device.
 - **Android notifications** include live countdowns for Focus, Meditation, Breathing, Workout and Sleep. Allow notifications and enable precise timers in Settings for timely alerts. Pending tasks, rules and challenges get one evening reminder. The 500 offline prompts combine 50 thoughts with 10 actions per topic. Choose daily, every three days, weekly or off.
 - **Workout** saves each completed session by date. Attach photos and tap a past workout to review them.

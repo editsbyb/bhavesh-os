@@ -6,7 +6,7 @@ const boundaries = (() => {
   function normalize(raw) {
     const days = {};
     for (const [day, entries] of Object.entries(raw || {})) {
-      if (!validDay(day) || !Array.isArray(entries) || entries.length !== 3) continue;
+      if (!validDay(day) || !Array.isArray(entries) || !entries.length) continue;
       if (entries.every(e => typeof e?.text === 'string' && e.text.trim())) {
         days[day] = entries.map(e => ({text:e.text.trim().slice(0,100), kept:e.kept===true}));
       }
@@ -18,17 +18,21 @@ const boundaries = (() => {
     const list = rules(day), count = list.filter(r=>r.kept).length;
     const future = day > todayISO();
     const icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6L18 18"/></svg>';
-    return `<section class="card boundaries ${count===3?'kept-all':''}" data-day="${day}">
+    return `<section class="card boundaries ${list.length&&count===list.length?'kept-all':''}" data-day="${day}">
       <div class="rule-head"><span class="no-sign">${icon}</span><h2>Anti-To-Do</h2>
       ${list.length?`<button onclick="boundaries.edit()">Edit</button>`:''}</div>
       ${list.length?`
-        <div class="rule-progress"><span aria-live="polite">${count===3?'All 3 promises kept':count+' of 3 kept'}</span>
-          <span aria-hidden="true">${list.map((r,i)=>`<i class="${i<count?'filled':''}"></i>`).join('')}</span></div>
+        <div class="rule-progress"><span aria-live="polite">${list.length&&count===list.length?'All '+count+' kept':count+' of '+list.length+' kept'}</span>
+          <span aria-hidden="true">${list.slice(0,6).map((r,i)=>`<i class="${i<Math.floor(count*Math.min(6,list.length)/list.length)?'filled':''}"></i>`).join('')}</span></div>
         ${list.map((r,i)=>`<button class="rule-row" aria-pressed="${r.kept}" onclick="boundaries.tick(${i})" ${future?'disabled':''}>
           <span>${esc(r.text)}</span><b>${r.kept?ICONS.check:''}</b></button>`).join('')}
         ${future?'<small>Check these on the day.</small>':''}`:`
-        <p>Choose 3 things to avoid. Tonight, tick the promises you kept.</p>
-        <button class="set-rules" onclick="boundaries.edit()">＋ Set 3 rules</button>`}
+        <p>What will you avoid today?</p>`}
+      <form class="rule-add" onsubmit="event.preventDefault();boundaries.add(this)">
+        <input aria-label="New Anti-To-Do rule" class="input" maxlength="100" required placeholder="No Reels before 8 PM">
+        <button type="submit" class="cx-primary">Add</button>
+      </form>
+      ${list.length?'':'<button class="rule-batch" onclick="boundaries.edit()">Set 3 rules together</button>'}
     </section>`;
   }
   function replace(day) {
@@ -39,7 +43,16 @@ const boundaries = (() => {
   }
   function summary(day) {
     const list=rules(day);
-    return list.length?'Anti-To-Do · '+list.filter(r=>r.kept).length+'/3 kept':'';
+    return list.length?'Anti-To-Do · '+list.filter(r=>r.kept).length+'/'+list.length+' kept':'';
+  }
+  function add(form){
+    const day=form.closest('.boundaries').dataset.day;
+    const input=form.querySelector('input'), text=input.value.trim();
+    const old=rules(day);
+    if(!text||old.some(r=>r.text.toLowerCase()===text.toLowerCase())){
+      input.focus();return toast(text?'Rule already added':'Write a rule first');
+    }
+    commit(day,[...old,{text,kept:false}]);
   }
   function edit() {
     const day=document.querySelector('.boundaries').dataset.day;
@@ -48,9 +61,10 @@ const boundaries = (() => {
     const reuse=day===todayISO() && yesterday.length && !list.length;
     openModal(`<form id="rule-form" class="stack" data-day="${day}" onsubmit="event.preventDefault();boundaries.submit(this)">
       <div class="eyebrow">${esc(formatDateNice(day))}</div>
-      <h2 class="section-title">Your 3 rules</h2>
-      ${examples.map((hint,i)=>`<label><span class="field-label">Rule ${i+1}</span>
-        <input class="input" placeholder="${hint}" maxlength="100" required value="${esc(list[i]?.text)}" enterkeyhint="${i===2?'done':'next'}"></label>`).join('')}
+      <h2 class="section-title">Your rules</h2>
+      ${list.length?'<small>Clear a field to remove that rule.</small>':''}
+      ${Array.from({length:list.length||Math.max(3,reuse?yesterday.length:0)},(_,i)=>`<label><span class="field-label">Rule ${i+1}</span>
+        <input class="input" placeholder="${examples[i]||'Rule'}" maxlength="100" value="${esc(list[i]?.text)}" enterkeyhint="${i===(list.length||3)-1?'done':'next'}"></label>`).join('')}
       <div class="rule-hint" role="status"></div>
       ${!list.length?`<button type="button" class="rule-copy" onclick="boundaries.fill(${!!reuse})">${reuse?'Use yesterday’s rules':'Use these examples'}</button>`:''}
       <div class="rule-buttons"><button class="btn btn-secondary" type="button" onclick="closeModal()">Cancel</button>
@@ -60,20 +74,20 @@ const boundaries = (() => {
   }
   function clearDay(){
     const day=document.getElementById('rule-form').dataset.day;
-    openModal(`<div class="stack"><h2 class="section-title">Clear all 3 rules?</h2>
+    openModal(`<div class="stack"><h2 class="section-title">Clear this day’s rules?</h2>
       <p style="margin:0">This removes the rules and ticks for ${esc(formatDateNice(day))} only.</p>
       <div class="rule-buttons"><button class="btn btn-secondary" onclick="boundaries.edit()">Cancel</button>
       <button class="btn btn-danger" onclick="boundaries.remove('${day}')">Clear rules</button></div></div>`);
   }
   function fill(reuse){
     const values=reuse?rules(offsetDateISO(-1)).map(r=>r.text):examples;
-    document.querySelectorAll('#rule-form input').forEach((input,i)=>input.value=values[i]);
+    document.querySelectorAll('#rule-form input').forEach((input,i)=>input.value=values[i]||'');
   }
   function submit(form){
     const day=form.dataset.day, old=rules(day);
-    const texts=[...form.querySelectorAll('input')].map(input=>input.value.trim());
-    if(texts.some(t=>!t)||new Set(texts.map(t=>t.toLowerCase())).size!==3){
-      form.querySelector('.rule-hint').textContent='Enter three different rules.';
+    const texts=[...form.querySelectorAll('input')].map(input=>input.value.trim()).filter(Boolean);
+    if(!texts.length||new Set(texts.map(t=>t.toLowerCase())).size!==texts.length){
+      form.querySelector('.rule-hint').textContent='Enter at least one rule and avoid duplicates.';
       return;
     }
     commit(day,texts.map(text=>({text,kept:old.some(r=>r.text===text && r.kept)})));
@@ -103,14 +117,16 @@ const boundaries = (() => {
     if(next[i].kept && day===todayISO())retro.progress();
     replace(day);
     motion.task(document.querySelectorAll('.rule-row')[i],next[i].kept);
-    if(next.every(r=>r.kept))toast('3 out of 3 · Promises kept!');
+    if(next.every(r=>r.kept))toast(next.length+' of '+next.length+' · Promises kept!');
   }
   function refreshTasks(){
     const draft=document.getElementById('todo-input')?.value;
     const tag=document.getElementById('todo-tag')?.value;
+    const kind=document.querySelector('#todo-kind,#home-kind')?.value;
     render();
     if(draft)document.getElementById('todo-input').value=draft;
     if(tag)document.getElementById('todo-tag').value=tag;
+    if(kind)document.querySelector('#todo-kind,#home-kind').value=kind;
   }
   let lastDay;
   function rollover(){
@@ -122,7 +138,7 @@ const boundaries = (() => {
     lastDay=day;
     if(currentRoute==='home'||(currentRoute==='todo'&&follow))refreshTasks();
   }
-  return {normalize,card,edit,submit,fill,clearDay,remove:day=>commit(day,[]),tick,summary,rollover};
+  return {normalize,card,add,edit,submit,fill,clearDay,remove:day=>commit(day,[]),tick,summary,rollover};
 })();
 
 // Wall-clock time survives Android process death. A return starts one recovery,

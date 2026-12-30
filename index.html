@@ -728,22 +728,22 @@
       font-size: 13px; font-weight: 550; box-shadow: var(--shadow-float);
     }
   </style>
-<link rel="stylesheet" href="./creator.css?v=25">
-<link rel="stylesheet" href="./features.css?v=25">
-<link rel="stylesheet" href="./motion.css?v=25">
-<script src="./motion.js?v=25"></script>
-<script src="./creator.js?v=25"></script>
-<script src="./challenge.js?v=25"></script>
-<script src="./waves.js?v=25"></script>
-<link rel="stylesheet" href="./plus.css?v=25"><script src="./plus.js?v=25"></script><script src="./page-layout.js?v=25"></script><script src="./books.js?v=25"></script>
-<link rel="stylesheet" href="./studio15.css?v=25">
+<link rel="stylesheet" href="./creator.css?v=26">
+<link rel="stylesheet" href="./features.css?v=26">
+<link rel="stylesheet" href="./motion.css?v=26">
+<script src="./motion.js?v=26"></script>
+<script src="./creator.js?v=26"></script>
+<script src="./challenge.js?v=26"></script>
+<script src="./waves.js?v=26"></script>
+<link rel="stylesheet" href="./plus.css?v=26"><script src="./plus.js?v=26"></script><script src="./page-layout.js?v=26"></script><script src="./books.js?v=26"></script>
+<link rel="stylesheet" href="./studio15.css?v=26">
 
-<link rel="stylesheet" href="./daily.css?v=25">
-<script src="./daily.js?v=25"></script>
-<link rel="stylesheet" href="./forest.css?v=25">
-<link rel="stylesheet" href="./glass.css?v=25">
-<script src="./forest-model.js?v=25"></script>
-<script src="./forest.js?v=25"></script>
+<link rel="stylesheet" href="./daily.css?v=26">
+<script src="./daily.js?v=26"></script>
+<link rel="stylesheet" href="./forest.css?v=26">
+<link rel="stylesheet" href="./glass.css?v=26">
+<script src="./forest-model.js?v=26"></script>
+<script src="./forest.js?v=26"></script>
 </head>
 <body>
   <header class="topbar">
@@ -1214,6 +1214,7 @@
         return;
       }
       navigate(route);
+      motion.tab();
     }
     function navigate(route) {
       plus14.leave(route); books.leave(route);
@@ -2273,7 +2274,7 @@
       }
       const tasks={};
       if(state.prefs.dailyAlerts!==false)for(const [day,d] of Object.entries(days)){
-        tasks[day]=[d.count?d.count+' pending task'+(d.count===1?'':'s'):'',d.challenge?'Challenge check-in pending':'',d.rules?'Review your 3 rules':''].filter(Boolean).join(' • ');
+        tasks[day]=[d.count?d.count+' pending task'+(d.count===1?'':'s'):'',d.challenge?'Challenge check-in pending':'',d.rules?'Review your Anti-To-Do rules':''].filter(Boolean).join(' • ');
       }
       const data=JSON.stringify(tasks),freq=state.prefs.thoughtDays??3;
       if(syncAlerts.last!==data+freq){
@@ -2374,7 +2375,7 @@
               ${deferredInstallPrompt
                 ? `<button class="btn btn-primary btn-sm" onclick="triggerInstallApp()">${ICONS.download}<span>Install App</span></button>`
                 : `<button class="btn btn-secondary btn-sm" onclick="showInstallHelp()">${ICONS.download}<span>Add to Home Screen</span></button>`}
-              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v25.apk" download="Bhavesh-v25.apk">${ICONS.download}<span>Download APK · v25</span></a>
+              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v26.apk" download="Bhavesh-v26.apk">${ICONS.download}<span>Download APK · v26</span></a>
             </div>
           </section>` : ''}
 

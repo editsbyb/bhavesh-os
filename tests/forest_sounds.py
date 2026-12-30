@@ -40,7 +40,7 @@ def exercise(browser, previous, current):
     js("addTodoItem('Edit the reel')")
     apk = current
     page.reload()
-    assert js("!forest.info() && !document.querySelector('#life, .run-banner')")
+    assert js("!forest.info() && !document.querySelector('#life') && !!document.querySelector('.run-banner')")
     assert js("state.todos[0].text === 'Edit the reel' && !state.forest.log.length")
     page.select_option("#home-kind", "client")
     page.fill("#todo-input", "Brand film")
@@ -50,7 +50,7 @@ def exercise(browser, previous, current):
     assert js("state.forest.log.at(-1).xp") == 60
     js("toggleTodo(state.todos[0].id);toggleTodo(state.todos[0].id);toggleTodo(state.todos[1].id)")
     page.reload()
-    assert js("!forest.info() && !document.querySelector('#life, .run-banner')")
+    assert js("!forest.info() && !document.querySelector('#life') && !!document.querySelector('.run-banner')")
     assert js("state.forest.log.at(-1).xp") == 180
     assert js("care[1]-care[0]") == 86400000
 
@@ -79,8 +79,8 @@ def exercise(browser, previous, current):
         print("Playback and stop passed", key)
     assert not errors,errors
 if __name__ == "__main__":
-    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v24.apk") as old, \
-            ZipFile(DOWNLOADS / "Bhavesh-v25.apk") as new:
+    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v25.apk") as old, \
+            ZipFile(DOWNLOADS / "Bhavesh-v26.apk") as new:
         chromium = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),
                                       args=["--enable-unsafe-swiftshader"])
         try:
