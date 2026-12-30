@@ -160,6 +160,8 @@ public class MainActivity extends Activity {
   TranslateRemoteModel m=new TranslateRemoteModel.Builder(language).build();
   return Tasks.await(RemoteModelManager.getInstance().isModelDownloaded(m),12,TimeUnit.SECONDS);
  }
+ private final Map<String,Translator> readers=new HashMap<>();
+ private final Map<String,com.google.android.gms.tasks.Task<Void>> models=new HashMap<>();
  public class Bridge{
   @JavascriptInterface public void workoutImage(int id,boolean capture){runOnUiThread(()->{
    if(photoRequest!=-1){reply(id,"Close the previous photo picker.",false);return;}
@@ -181,8 +183,7 @@ public class MainActivity extends Activity {
    if(!"en".equals(source)&&!"mr".equals(source)){reply(id,"Unsupported language",false);return;}
    files.execute(()->{
     try{
-     if(installed("hi")&&installed(source)){reply(id,"ready",true);return;}
-     if(!download){reply(id,"needed",true);return;}
+     if(!download){reply(id,installed("hi")&&installed(source)?"ready":"needed",true);return;}
      android.net.ConnectivityManager cm=(android.net.ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
      if(cm!=null&&cm.getActiveNetwork()==null){reply(id,"You’re offline. Turn on Wi-Fi or mobile data for this first download.",false);return;}
      Translator translator=Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage("hi").build());
@@ -206,9 +207,18 @@ public class MainActivity extends Activity {
     try{
      String src=TranslateLanguage.fromLanguageTag(lang);
      if(src==null){reply(id,"Language not supported",false);return;}
-     Translator t=Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(src).setTargetLanguage("hi").build());
-     t.translate(text)
-      .addOnSuccessListener(x->reply(id,x,true)).addOnFailureListener(e->reply(id,"Translation unavailable. Connect once for language downloads and retry.",false)).addOnCompleteListener(r->t.close());
+     if(!"en".equals(src)&&!"mr".equals(src)){reply(id,"Unsupported language",false);return;}
+     if(!readers.containsKey(src)){
+      Translator client=Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(src).setTargetLanguage("hi").build());
+      readers.put(src,client);
+      models.put(src,client.downloadModelIfNeeded(new DownloadConditions.Builder().build()));
+     }
+     Translator t=readers.get(src);
+     models.get(src).onSuccessTask(v->t.translate(text))
+      .addOnSuccessListener(x->reply(id,x,true)).addOnFailureListener(e->{
+       if(readers.get(src)==t){readers.remove(src);models.remove(src);t.close();}
+       reply(id,"Translation unavailable. Check your language files and retry.",false);
+      });
     }catch(Exception e){reply(id,"Could not start translation.",false);}
    });
   }
@@ -217,7 +227,16 @@ public class MainActivity extends Activity {
     byte[] raw=android.util.Base64.decode(jpeg,0);
     Bitmap b=BitmapFactory.decodeByteArray(raw,0,raw.length);
     TextRecognizer o="en".equals(lang)?TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS):TextRecognition.getClient(new DevanagariTextRecognizerOptions.Builder().build());
-    o.process(InputImage.fromBitmap(b,0)).addOnSuccessListener(t->reply(id,t.getText(),true))
+    o.process(InputImage.fromBitmap(b,0)).addOnSuccessListener(t->{
+       org.json.JSONArray boxes=new org.json.JSONArray();
+       for(com.google.mlkit.vision.text.Text.TextBlock block:t.getTextBlocks()){
+        for(com.google.mlkit.vision.text.Text.Line line:block.getLines()){
+         Rect r=line.getBoundingBox();
+         if(r!=null&&!r.isEmpty())boxes.put(new org.json.JSONArray().put(line.getText()).put(r.left).put(r.top).put(r.width()).put(r.height()));
+        }
+       }
+       reply(id,boxes.length()==0?t.getText():boxes.toString(),true);
+      })
       .addOnFailureListener(e->reply(id,"OCR failed. Try another page.",false)).addOnCompleteListener(t->{b.recycle();o.close();});
    }catch(Exception e){reply(id,"Cannot read this page.",false);}
   }
@@ -241,5 +260,5 @@ public class MainActivity extends Activity {
    if(seconds>0)timer.postDelayed(()->web.evaluateJavascript("plus14.endSleep()",null),seconds*1000L);
   }
  }
- protected void onDestroy(){files.shutdownNow();photoTimer.removeCallbacksAndMessages(null);previews.clear();timer.removeCallbacksAndMessages(null);speech.shutdown();web.destroy();super.onDestroy();}
+ protected void onDestroy(){for(Translator client:readers.values())client.close();readers.clear();models.clear();files.shutdownNow();photoTimer.removeCallbacksAndMessages(null);previews.clear();timer.removeCallbacksAndMessages(null);speech.shutdown();web.destroy();super.onDestroy();}
 }

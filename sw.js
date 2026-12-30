@@ -1,10 +1,10 @@
-const CACHE_NAME = 'bhavesh-os-creator-v16';
+const CACHE_NAME = 'bhavesh-os-creator-v17';
 const ASSETS = [
-  "./studio15.css?v=16",
-  "./plus.css?v=16","./plus.js?v=16","./books.js?v=16","./reader/pdf.min.mjs","./reader/pdf.worker.min.mjs","./waves/brown.mp3",
+  "./studio15.css?v=17",
+  "./plus.css?v=17","./plus.js?v=17","./page-layout.js?v=17","./books.js?v=17","./reader/pdf.min.mjs","./reader/pdf.worker.min.mjs","./waves/brown.mp3",
   './',
-  './index.html', './creator.css?v=16', './creator.js?v=16', './manrope.woff2',
-  './features.css?v=16', './challenge.js?v=16', './waves.js?v=16', './motion.js?v=16', './motion.css?v=16',
+  './index.html', './creator.css?v=17', './creator.js?v=17', './manrope.woff2',
+  './features.css?v=17', './challenge.js?v=17', './waves.js?v=17', './motion.js?v=17', './motion.css?v=17',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

@@ -89,3 +89,10 @@
 .old16 summary small{padding-right:14px}
 .x14 .old16 summary{font-size:14px}
 .x14 .old16 summary small{font-size:11px}
+.pdf17{margin:10px auto 0;overflow:auto;background:#fff;box-shadow:0 2px 10px #29251f12;max-width:100%;border-radius:3px}
+.pdf17:empty{min-height:16vh}
+.pdf17 canvas{height:auto;display:block}
+.x14 .pdfcontrols{justify-content:center}
+.x14 .pdfcontrols small{flex:0 0 44px;text-align:center}
+.x14 .pdfcontrols button{padding:6px 11px;min-width:42px}
+.x14 .pdfcontrols button:not(:first-child){font-size:20px;flex:0 0 44px}
