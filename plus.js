@@ -168,6 +168,7 @@ const plus14=(()=>{
    d.workouts.unshift({id:p.id,minutes:p.minutes,level:levels[p.level],day:p.day,exercises:routine.map(([k])=>drills[k][0]),durations:routine.map(([,m])=>m)})
   }
   if(!saveState()){p.checks=before;if(p.id){d.workouts.shift();delete p.id}return toast('Storage full. Could not save.')}
+  if(p.checks.includes(i))retro.progress()
   render();tick()
   if(p.id){window.scrollTo(0,0);toast('Workout saved ✓')}
  }

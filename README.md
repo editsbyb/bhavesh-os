@@ -1,14 +1,16 @@
 # Bhavesh
 
-[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v21 for Android](https://editsbyb.github.io/bhavesh-os/v21.html)
+[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v22 for Android](https://editsbyb.github.io/bhavesh-os/v22.html)
 
 Bhavesh is a personal workspace for tasks, notes, income and expenses, daily challenges, focus sessions, home workouts, reading and sleep.
 
 ## Android
 
-The signed v21 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v21.apk) on your phone. Choose **Update**.
+The signed v22 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v22.apk) on your phone. Choose **Update**.
 
-- **Android notifications** include live countdowns for Focus, Meditation, Breathing, Workout and Sleep. Allow notifications and enable precise timers in Settings for timely alerts. Pending tasks and challenges get one evening reminder. The 500 offline prompts combine 50 thoughts with 10 actions per topic. Choose daily, every three days, weekly or off.
+- **Anti-To-Do** sits below the tasks on Home and To-Do. Set three rules per date, tick them at night and review them in daily history. Rules are included in JSON backups.
+- **Retro glass** starts fading after 48 hours away or without completing tasks, rules, exercises, challenge steps or focus sessions. Returning or finishing something starts a two-day recovery. In Settings, preview the effect, turn it off or use Reset look without erasing progress. This clock stays on your device.
+- **Android notifications** include live countdowns for Focus, Meditation, Breathing, Workout and Sleep. Allow notifications and enable precise timers in Settings for timely alerts. Pending tasks, rules and challenges get one evening reminder. The 500 offline prompts combine 50 thoughts with 10 actions per topic. Choose daily, every three days, weekly or off.
 - **Workout** saves each completed session by date. Attach photos and tap a past workout to review them.
 - **Books** opens the original PDF. Tap the page number to jump, then use Hinglish to translate that page. On single-column prose pages the translation wraps within equal margins. Use − and + to adjust the saved reading size or zoom the original PDF. Tap the size to reset. Tap Hinglish again to see the original. Hindi text can be romanized directly. Android supports scans and a one-time language download for English and Marathi translation. Layout and translation quality can vary, especially on scans.
 - **Sleep** and **Focus → Meditation** include nature sounds and optional binaural beats. Use stereo headphones at low volume.

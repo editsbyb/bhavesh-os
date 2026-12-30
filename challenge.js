@@ -168,6 +168,7 @@ const challenges = (() => {
     const row=old.includes(n)?old.filter(item=>item!==n):[...old,n];
     const updated={...c,log:{...c.log,[s.index]:row}};
     if(!commit([updated,...runs().slice(1)],true)) return;
+    if(row.includes(n))retro.progress();
     const item=document.querySelectorAll('.day-items button')[n];
     if(item) {
       const checked=row.includes(n);

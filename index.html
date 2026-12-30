@@ -728,16 +728,18 @@
       font-size: 13px; font-weight: 550; box-shadow: var(--shadow-float);
     }
   </style>
-<link rel="stylesheet" href="./creator.css?v=21">
-<link rel="stylesheet" href="./features.css?v=21">
-<link rel="stylesheet" href="./motion.css?v=21">
-<script src="./motion.js?v=21"></script>
-<script src="./creator.js?v=21"></script>
-<script src="./challenge.js?v=21"></script>
-<script src="./waves.js?v=21"></script>
-<link rel="stylesheet" href="./plus.css?v=21"><script src="./plus.js?v=21"></script><script src="./page-layout.js?v=21"></script><script src="./books.js?v=21"></script>
-<link rel="stylesheet" href="./studio15.css?v=21">
+<link rel="stylesheet" href="./creator.css?v=22">
+<link rel="stylesheet" href="./features.css?v=22">
+<link rel="stylesheet" href="./motion.css?v=22">
+<script src="./motion.js?v=22"></script>
+<script src="./creator.js?v=22"></script>
+<script src="./challenge.js?v=22"></script>
+<script src="./waves.js?v=22"></script>
+<link rel="stylesheet" href="./plus.css?v=22"><script src="./plus.js?v=22"></script><script src="./page-layout.js?v=22"></script><script src="./books.js?v=22"></script>
+<link rel="stylesheet" href="./studio15.css?v=22">
 
+<link rel="stylesheet" href="./daily.css?v=22">
+<script src="./daily.js?v=22"></script>
 </head>
 <body>
   <header class="topbar">
@@ -758,6 +760,14 @@
     <button id="run-shortcut" aria-label="Daily challenge" title="Daily challenge" onclick="challenges.open()"></button>
   </div>
 
+  <div id="patina" aria-hidden="true">
+    <svg viewBox="0 0 170 244"><g id="glass-lines">
+      <path d="M170 30l-11 9-4 15-17 10-7 18-13 7-16 23-9 1-21 20-26 10-8 8-33 11M170 119l-12-16-17-4-10-17 18-5 11-12 10-3M131 82l-19-15-22-2-7-9-16-3-18-16-18-3L16 20M131 82l-8 53 5 11-13 40-5 5-7 32"/>
+      <path stroke-width=".58" d="M138 64l-7-15-22-12-2-20-7-14M159 39l-1-24M112 67l-4-12-15-7-4-13M93 113l-14-6-11 2-31-8M72 133l-4 10-15 17-15 4-21 25M115 186l21 11 8 19 16 9M141 99l5 26 18 12 6 13M170 160l-12-4-12-23-18 13M155 54l5 11 4 24-6 14M123 135l-21-23-8 20-22 1M118 89l-26-8-12 3-12-9-12-2"/>
+      <path fill="#ffd69c" stroke="none" opacity=".45" d="M131 82l7-18 3 6-8 10 10-1-11 5-5 16 2-16-11 5 10-7-16-15z"/>
+    </g></svg>
+    <svg viewBox="0 0 170 244"><use href="#glass-lines"/></svg>
+  </div>
   <div class="toast-wrap" id="toast-root"></div>
   <div id="modal-root"></div>
   <input type="file" id="import-file-input" accept=".json,application/json" hidden />
@@ -885,6 +895,7 @@
           }
         ],
         activeNoteId: noteId,
+        noRules: {},
         todos: [],
         transactions: [],
         monthlyRecords: {}, // { 'YYYY-MM': { month, earned, spent, saved, count, lockedAt, note } }
@@ -940,6 +951,7 @@
           accent: !p.prefs?.paletteVersion && p.prefs?.accent==='ocean' ? 'citrus' : p.prefs?.accent || 'citrus' },
         challenges: Array.isArray(p.challenges) ? p.challenges.filter(c => c && typeof c.name==='string' && c.log && Array.isArray(c.tasks) && c.tasks.length && Number.isInteger(c.days) && c.days>0 && c.days<=3650 && Number.isFinite(Date.parse(c.start+'T00:00:00Z'))) : [],
         notes,
+        noRules: boundaries.normalize(p.noRules),
         todos: Array.isArray(p.todos) ? p.todos : base.todos,
         transactions: Array.isArray(p.transactions) ? p.transactions : base.transactions,
         monthlyRecords: (p.monthlyRecords && typeof p.monthlyRecords === 'object') ? p.monthlyRecords : {},
@@ -1683,6 +1695,9 @@
         if (!allDatesMap.has(t.date)) allDatesMap.set(t.date, []);
         allDatesMap.get(t.date).push(t);
       });
+      for(const day of Object.keys(state.noRules)){
+        if(!allDatesMap.has(day))allDatesMap.set(day,[]);
+      }
       const dateHistory = Array.from(allDatesMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
       const history = pageOf('taskHistory',dateHistory,10);
 
@@ -1743,6 +1758,8 @@
                   </div>`).join('')}</div>`}
           </section>
 
+          ${boundaries.card(todoSelectedDate)}
+
           <!-- Saved Daily Log (Date-by-Date History of What You Did) -->
           <section class="section">
             <div class="section-head">
@@ -1765,9 +1782,10 @@
                           <div style="font-size:15.5px;font-weight:700">${formatDateNice(dateIso)}</div>
                           <div class="small muted tabular">${dateIso}</div>
                         </button>
-                        <span class="badge ${doneItems.length===items.length?'badge-green':'badge-accent'} tabular">${doneItems.length}/${items.length} done</span>
+                        ${items.length?`<span class="badge ${doneItems.length===items.length?'badge-green':'badge-accent'} tabular">${doneItems.length}/${items.length} done</span>`:''}
                       </div>
                       <div class="stack-sm">
+                        <span class="rule-log" id="rule-log-${esc(dateIso)}">${boundaries.summary(dateIso)}</span>
                         ${items.map(i => `
                           <div class="row-between" style="padding:7px 10px;border-radius:var(--r-xs);background:var(--surface-subtle)">
                             <span class="small" style="font-weight:550;${i.done?'':'color:var(--text-secondary)'}">${i.done ? '✓ ' : '○ '}${esc(i.text)}</span>
@@ -2226,6 +2244,9 @@
         const d=days[t.date] ||= {count:0};
         d.count++;
       }
+      for(const [day,rules] of Object.entries(state.noRules)){
+        if(day>=today && rules.some(r=>!r.kept))(days[day] ||= {count:0}).rules=true;
+      }
       for(const c of state.challenges||[]){
         if(c.stopped)continue;
         for(let i=0;i<Math.min(c.days,3660);i++){
@@ -2236,7 +2257,7 @@
       }
       const tasks={};
       if(state.prefs.dailyAlerts!==false)for(const [day,d] of Object.entries(days)){
-        tasks[day]=[d.count?d.count+' pending task'+(d.count===1?'':'s'):'',d.challenge?'Challenge check-in pending':''].filter(Boolean).join(' • ');
+        tasks[day]=[d.count?d.count+' pending task'+(d.count===1?'':'s'):'',d.challenge?'Challenge check-in pending':'',d.rules?'Review your 3 rules':''].filter(Boolean).join(' • ');
       }
       const data=JSON.stringify(tasks),freq=state.prefs.thoughtDays??3;
       if(syncAlerts.last!==data+freq){
@@ -2251,7 +2272,7 @@
         <div class="small muted">${on?'On · Live timers and completion alerts. Sleep alerts are silent.':'Allow notifications for timer alerts and reminders.'}</div>
         <button class="btn btn-primary" onclick="${on?'AndroidBridge.testAlert()':'AndroidBridge.askAlerts(true)'}">${on?'Send test notification':'Allow notifications'}</button>
         ${exact?'':'<button class="btn btn-secondary" onclick="AndroidBridge.exactSettings()">Allow precise timers</button><div class="small muted">Without Alarms &amp; reminders access, Android may delay timer alerts.</div>'}
-        <label><input type=checkbox ${state.prefs.dailyAlerts===false?'':'checked'} onchange="state.prefs.dailyAlerts=this.checked;saveState()"> Pending tasks &amp; challenges · 7 PM</label>
+        <label class="alert-choice"><input type=checkbox ${state.prefs.dailyAlerts===false?'':'checked'} onchange="state.prefs.dailyAlerts=this.checked;saveState()"> Tasks, rules &amp; challenges · 7 PM</label>
         <label class="field-label" for=thought21>Motivation · 500 thoughts · around 11 AM</label>
         <select id=thought21 class=input onchange="state.prefs.thoughtDays=+this.value;saveState()">
         ${[[3,'Every 3 days'],[1,'Daily'],[7,'Weekly'],[0,'Off']].map(([n,label])=>`<option value="${n}" ${n===(state.prefs.thoughtDays??3)?'selected':''}>${label}</option>`).join('')}</select>
@@ -2260,7 +2281,7 @@
     function refreshAlerts(){if(currentRoute==='settings')render()}
     function viewSettings() {
       return `
-        <div class="view-enter">
+        <div class="view-enter settings22">
           <div class="page-head">
             <div class="eyebrow">Preferences</div>
             <h1 class="title">Settings</h1>
@@ -2288,7 +2309,7 @@
             </div>
           </section>
 
-          <section class="card stack" style="margin-top:14px">
+          <section class="card stack">
             <h2 class="section-title">Appearance &amp; Sound</h2>
             <div class="row-between">
               <span class="small" style="font-weight:600">Theme</span>
@@ -2325,19 +2346,21 @@
             </div>
           </section>
 
+          ${retro.panel()}
+
           ${!window.AndroidBridge ? `
-          <section class="card stack" style="margin-top:14px">
+          <section class="card stack">
             <h2 class="section-title">Install App</h2>
             <p class="small muted" style="margin:0">Install Bhavesh on your phone or PC, or download the Android APK directly.</p>
             <div class="row-gap">
               ${deferredInstallPrompt
                 ? `<button class="btn btn-primary btn-sm" onclick="triggerInstallApp()">${ICONS.download}<span>Install App</span></button>`
                 : `<button class="btn btn-secondary btn-sm" onclick="showInstallHelp()">${ICONS.download}<span>Add to Home Screen</span></button>`}
-              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v21.apk" download="Bhavesh-v21.apk">${ICONS.download}<span>Download APK · v21</span></a>
+              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v22.apk" download="Bhavesh-v22.apk">${ICONS.download}<span>Download APK · v22</span></a>
             </div>
           </section>` : ''}
 
-          <section class="card stack" style="margin-top:14px">
+          <section class="card stack">
             <h2 class="section-title">Backup &amp; Restore</h2><p class="small muted">Photos, PDFs and reader data stay on this device and are not included in JSON backups.</p>
             <div class="row-gap">
               <button class="btn btn-secondary btn-sm" onclick="exportData()">${ICONS.download}<span>Export JSON</span></button>
@@ -2459,6 +2482,7 @@
         toast('Could not save. Check device storage.');
         return;
       }
+      if(t.done && t.date===todayISO())retro.progress();
       const pct=getTodoStats(t.date).pct;
       if(currentRoute==='home' && t.date===todayISO()){
         const row=document.querySelector('.home-tasks [data-todo="'+CSS.escape(id)+'"]');
@@ -2715,7 +2739,7 @@
       selectedFocusMonth = today.slice(0, 7);
       cfg.remainingSec = cfg.duration * 60;
       if (mode === 'breath') breathElapsedMs = 0;
-      playChime(528, 1.4, 0.09); saveState(); render();
+      playChime(528, 1.4, 0.09); if(saveState())retro.progress(); render();
       toast(`Logged ${mins}m ${mode} session`);
     }
     function deleteStudioSession(id) { state.studio.sessions = state.studio.sessions.filter(s => s.id !== id); saveState(); render(); }
@@ -2812,7 +2836,7 @@
     async function resetEverything() { await plus14.erase();
       stopAllTickers(); wavePlayer.stop(); localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem('bhavesh_os_clean_v2');
-      state = defaultState(); applyTheme(true); closeModal(); navigate('home'); toast('Reset complete');
+      state = defaultState(); retro.reset(false); syncAlerts(); applyTheme(true); closeModal(); navigate('home'); toast('Reset complete');
     }
     function openModal(html) { motion.sheet(html); }
     function closeModal() { motion.dismiss(); }
@@ -2825,13 +2849,13 @@
         const restored=normalizeLoadedState(parsed);
         stopAllTickers();wavePlayer.stop();
         state=restored;
-        applyTheme(true);
+        retro.paint();applyTheme(true);
         render();
         if(!saveState())throw Error();
         toast('Backup restored');
         return true;
       } catch {
-        if(state!==old){state=old;applyTheme(true);render();}
+        if(state!==old){state=old;retro.paint();applyTheme(true);render();}
         toast('Could not restore this backup');
         return false;
       }
@@ -2866,6 +2890,7 @@
       }
       if (currentRoute === 'focus' && activeTicker === 'breath') updateBreathVisuals();
       motion.page();
+      if(currentRoute==='settings')retro.paint();
     }
 
     window.handleNativeBack = function() {
@@ -2912,6 +2937,7 @@
       `);
     }
 
+    retro.start();
     const initialHash = location.hash.replace('#', '');
     if (['home', 'notes', 'todo', 'money', 'focus', 'settings'].includes(initialHash)) {
       currentRoute = initialHash;
