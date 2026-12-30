@@ -1,0 +1,24 @@
+# Local Android tooling and build output
+.gradle/
+.idea/
+*.iml
+local.properties
+/android/build/
+/android/src/main/assets/
+captures/
+*.apk.idsig
+# Keep app signing material off GitHub
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.pem
+*.key
+key.properties
+keystore.properties
+signing.properties
+.env
+.env.*
+/android/env
+pass
+.DS_Store

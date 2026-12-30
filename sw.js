@@ -1,7 +1,10 @@
-const CACHE_NAME = 'bhavesh-os-v15';
+const CACHE_NAME = 'bhavesh-os-creator-v16';
 const ASSETS = [
+  "./studio15.css?v=16",
+  "./plus.css?v=16","./plus.js?v=16","./books.js?v=16","./reader/pdf.min.mjs","./reader/pdf.worker.min.mjs","./waves/brown.mp3",
   './',
-  './index.html',
+  './index.html', './creator.css?v=16', './creator.js?v=16', './manrope.woff2',
+  './features.css?v=16', './challenge.js?v=16', './waves.js?v=16', './motion.js?v=16', './motion.css?v=16',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -13,34 +16,51 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
   );
+  event.waitUntil(caches.open(CACHE_NAME).then(cache =>
+    Promise.allSettled(['rain','forest','tide','night','thunder','creek'].map(id => cache.add('./waves/'+id+'.mp3')))));
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('bhavesh-os-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
 });
 
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.pathname.endsWith('.apk')) return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
-  );
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  const path = new URL(request.url).pathname;
+  if (path.endsWith('.apk')) return;
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).catch(() => caches.match('./index.html')));
+    return;
+  }
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const hit = await cache.match(request.url);
+    if (hit) {
+      const range = request.headers.get('range');
+      if (!range) return hit;
+      const bytes = /^bytes=(\d+)-(\d*)$/.exec(range);
+      if (!bytes) return fetch(request);
+      const buffer = await hit.arrayBuffer();
+      const length = buffer.byteLength;
+      const first = Number(bytes[1]);
+      const last = Math.min(Number(bytes[2] || length-1),length-1);
+      if (first > last) return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+length}});
+      return new Response(buffer.slice(first,last+1), {status:206, headers:{
+        'Content-Type':'audio/mpeg', 'Content-Length':String(last-first+1),
+        'Accept-Ranges':'bytes', 'Content-Range':'bytes '+first+'-'+last+'/'+length
+      }});
+    }
+    const res = await fetch(request);
+    if (res.status===200 && res.type==='basic' && !request.headers.has('range')) {
+      cache.put(request,res.clone()).catch(()=>{});
+    }
+    return res;
+  })());
 });

@@ -1,0 +1,245 @@
+package com.bhavesh.studio;
+
+import android.app.*;
+import android.media.ExifInterface;
+import com.google.mlkit.common.model.RemoteModelManager;
+import com.google.android.gms.tasks.Tasks;
+import android.widget.FrameLayout;
+import androidx.core.view.*;
+import java.util.concurrent.*;
+import android.content.*;
+import android.graphics.*;
+import android.net.Uri;
+import android.os.*;
+import android.provider.MediaStore;
+import android.speech.tts.TextToSpeech;
+import android.view.*;
+import android.webkit.*;
+import androidx.core.content.FileProvider;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.*;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+import com.google.mlkit.vision.text.devanagari.DevanagariTextRecognizerOptions;
+import com.google.mlkit.nl.translate.*;
+import com.google.mlkit.common.model.DownloadConditions;
+import org.json.JSONObject;
+import java.io.*;
+import java.util.*;
+
+public class MainActivity extends Activity {
+ private WebView web;
+ private TextToSpeech speech;
+ private boolean ready;
+ private ValueCallback<Uri[]> chooser;
+ private Uri camera;
+ private final Map<String,byte[]> previews=new ConcurrentHashMap<>();
+ private final String home="https://bhavesh.app/index.html";
+ private final Handler photoTimer=new Handler(Looper.getMainLooper());
+ private final Handler timer=new Handler(Looper.getMainLooper());
+ protected void onCreate(Bundle b){
+  super.onCreate(b);
+  web=new WebView(this);
+  WindowCompat.setDecorFitsSystemWindows(getWindow(),false);
+  FrameLayout root=new FrameLayout(this);
+  root.addView(web,new FrameLayout.LayoutParams(-1,-1));
+  ViewCompat.setOnApplyWindowInsetsListener(root,(v,w)->{
+   int mask=WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime();
+   androidx.core.graphics.Insets safe=w.getInsets(mask);
+   // Resize the child itself. WebView ignores content padding on many phones.
+   v.setPadding(safe.left,safe.top,safe.right,safe.bottom);
+   return WindowInsetsCompat.CONSUMED;
+  });
+  setContentView(root);
+  ViewCompat.requestApplyInsets(root);
+  WebSettings s=web.getSettings();
+  s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);
+  s.setAllowContentAccess(true);s.setMediaPlaybackRequiresUserGesture(false);
+  web.setWebViewClient(new WebViewClient(){
+   public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
+   public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
+    Uri u=r.getUrl();
+    String p=u.getPath();
+    if("https".equals(u.getScheme())&&"bhavesh.app".equals(u.getHost())&&p!=null&&!p.contains("..")){
+     if(p.startsWith("/chosen/")){
+      byte[] pixels=previews.remove(p);
+      if(pixels==null)return new WebResourceResponse("text/plain","UTF-8",null);
+      return new WebResourceResponse("image/jpeg",null,200,"OK",Collections.singletonMap("Cache-Control","no-store"),new ByteArrayInputStream(pixels));
+     }
+     String ext=p.substring(p.lastIndexOf('.')+1);
+     String type=ext.equals("js")||ext.equals("mjs")?"application/javascript":ext.equals("woff2")?"font/woff2":MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+     try{return new WebResourceResponse(type==null?"application/octet-stream":type,"UTF-8",getAssets().open(p.substring(1)));}catch(Exception ignored){}
+    }
+    return new WebResourceResponse("text/plain","UTF-8",null);
+   }
+  });
+  web.setWebChromeClient(new WebChromeClient(){
+   public boolean onShowFileChooser(WebView w,ValueCallback<Uri[]> cb,FileChooserParams params){
+    if(chooser!=null)chooser.onReceiveValue(null);
+    chooser=cb;camera=null;
+    try{
+     Intent intent;
+     if(params.isCaptureEnabled()){
+      File dir=new File(getCacheDir(),"shots");dir.mkdirs();
+      new File(dir,"photo.jpg").delete();camera=FileProvider.getUriForFile(MainActivity.this,getPackageName()+".files",new File(dir,"photo.jpg"));
+      intent=new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,camera)
+       .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_READ_URI_PERMISSION);
+     }else intent=params.createIntent();
+     startActivityForResult(intent,14);
+    }catch(Exception e){chooser=null;cb.onReceiveValue(null);android.widget.Toast.makeText(MainActivity.this,"Use Upload to choose a file.",0).show();}
+    return true;
+   }
+  });
+  speech=new TextToSpeech(this,x->ready=x==TextToSpeech.SUCCESS);
+  web.addJavascriptInterface(new Bridge(),"AndroidBridge");
+  web.loadUrl(home);
+ }
+ protected void onActivityResult(int code,int result,Intent data){
+  if(code==16){
+   int id=photoRequest;
+   photoRequest=-1;
+   Uri source=photoUri!=null?photoUri:(data==null?null:data.getData());
+   boolean captured=photoUri!=null;
+   photoUri=null;
+   if(result!=RESULT_OK||source==null){reply(id,"",true);return;}
+   if(!"content".equals(source.getScheme())||(!captured&&getPackageName().concat(".files").equals(source.getAuthority()))){reply(id,"Choose an image from Photos.",false);return;}
+   files.execute(()->{
+    try{reply(id,readPhoto(source),true);}
+    catch(Exception | OutOfMemoryError e){reply(id,"Could not read that photo. Choose a JPG or PNG from your phone.",false);}
+    finally{if(captured)new File(getCacheDir(),"shots/workout.jpg").delete();}
+   });
+   return;
+  }
+  if(code==14&&chooser!=null){
+   Uri[] list=result!=RESULT_OK?null:camera!=null?new Uri[]{camera}:WebChromeClient.FileChooserParams.parseResult(result,data);
+   if(list!=null)for(Uri u:list)if(!"content".equals(u.getScheme())){list=null;break;}
+   chooser.onReceiveValue(list);chooser=null;
+  }else super.onActivityResult(code,result,data);
+ }
+ public void onBackPressed(){
+  web.evaluateJavascript("!!(window.handleNativeBack && handleNativeBack())",v->{if(!"true".equals(v))moveTaskToBack(true);});
+ }
+ private void reply(int id,String text,boolean ok){
+  runOnUiThread(()->{if(!isDestroyed())web.evaluateJavascript("window.b14reply?.("+id+","+JSONObject.quote(text)+","+ok+")",null);});
+ }
+
+ private final ExecutorService files=Executors.newSingleThreadExecutor();
+ private int photoRequest=-1;
+ private Uri photoUri;
+ private String readPhoto(Uri uri) throws IOException {
+  BitmapFactory.Options opts=new BitmapFactory.Options();
+  opts.inJustDecodeBounds=true;
+  try(InputStream in=getContentResolver().openInputStream(uri)){BitmapFactory.decodeStream(in,null,opts);}
+  if(opts.outWidth<=0||opts.outHeight<=0)throw new IOException();
+  opts.inJustDecodeBounds=false;
+  opts.inSampleSize=1;
+  while(Math.max(opts.outHeight,opts.outWidth)/opts.inSampleSize>2000)opts.inSampleSize*=2;
+  int orientation=1;
+  try(InputStream in=getContentResolver().openInputStream(uri)){orientation=new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION,1);}catch(Exception ignored){}
+  Bitmap bmp;
+  try(InputStream in=getContentResolver().openInputStream(uri)){bmp=BitmapFactory.decodeStream(in,null,opts);}
+  if(bmp==null)throw new IOException();
+  Matrix transform=new Matrix();
+  float scale=Math.min(1f,1440f/Math.max(bmp.getWidth(),bmp.getHeight()));
+  transform.postScale(scale,scale);
+  if(orientation==3||orientation==4)transform.postRotate(180);
+  if(orientation==5||orientation==6)transform.postRotate(90);
+  if(orientation==7||orientation==8)transform.postRotate(270);
+  if(orientation==2||orientation==4||orientation==5||orientation==7)transform.postScale(-1,1);
+  Bitmap result=Bitmap.createBitmap(bmp,0,0,bmp.getWidth(),bmp.getHeight(),transform,true);
+  if(result!=bmp)bmp.recycle();
+  ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+  result.compress(Bitmap.CompressFormat.JPEG,85,bytes);result.recycle();
+  // Keep large photos out of the WebView's JavaScript message.
+  String path="/chosen/"+UUID.randomUUID()+".jpg";
+  previews.put(path,bytes.toByteArray());
+  photoTimer.postDelayed(()->previews.remove(path),120000L);
+  return path;
+ }
+ private boolean installed(String language)throws Exception{
+  if("en".equals(language))return true;
+  TranslateRemoteModel m=new TranslateRemoteModel.Builder(language).build();
+  return Tasks.await(RemoteModelManager.getInstance().isModelDownloaded(m),12,TimeUnit.SECONDS);
+ }
+ public class Bridge{
+  @JavascriptInterface public void workoutImage(int id,boolean capture){runOnUiThread(()->{
+   if(photoRequest!=-1){reply(id,"Close the previous photo picker.",false);return;}
+   photoRequest=id;
+   photoUri=null;
+   try{
+    Intent pick;
+    if(capture){
+     File dir=new File(getCacheDir(),"shots");dir.mkdirs();
+     File target=new File(dir,"workout.jpg");target.delete();
+     photoUri=FileProvider.getUriForFile(MainActivity.this,getPackageName()+".files",target);
+     pick=new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,photoUri)
+      .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    }else pick=new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    startActivityForResult(pick,16);
+   }catch(Exception e){photoRequest=-1;photoUri=null;reply(id,"Cannot open camera or photos. Try Files.",false);}
+  });}
+  @JavascriptInterface public void model(int id,String source,boolean download){
+   if(!"en".equals(source)&&!"mr".equals(source)){reply(id,"Unsupported language",false);return;}
+   files.execute(()->{
+    try{
+     if(installed("hi")&&installed(source)){reply(id,"ready",true);return;}
+     if(!download){reply(id,"needed",true);return;}
+     android.net.ConnectivityManager cm=(android.net.ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+     if(cm!=null&&cm.getActiveNetwork()==null){reply(id,"You’re offline. Turn on Wi-Fi or mobile data for this first download.",false);return;}
+     Translator translator=Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage("hi").build());
+     translator.downloadModelIfNeeded(new DownloadConditions.Builder().build())
+      .addOnSuccessListener(v->reply(id,"ready",true))
+      .addOnFailureListener(e->reply(id,"Download failed. Connect to the internet, check free storage and enable Android Download Manager.",false))
+      .addOnCompleteListener(v->translator.close());
+    }catch(Exception e){reply(id,"Cannot check language files. Check Google Play services and retry.",false);}
+   });
+  }
+  @JavascriptInterface public void setNativeTheme(boolean dark){runOnUiThread(()->{
+   int color=Color.parseColor(dark?"#161513":"#faf8f6");web.setBackgroundColor(color);
+   getWindow().setStatusBarColor(color);getWindow().setNavigationBarColor(color);
+   ((View)web.getParent()).setBackgroundColor(color);
+   WindowInsetsControllerCompat bars=WindowCompat.getInsetsController(getWindow(),web);
+   bars.setAppearanceLightStatusBars(!dark);
+   bars.setAppearanceLightNavigationBars(!dark);
+  });}
+  @JavascriptInterface public void translate(int id,String lang,String text){
+   runOnUiThread(()->{
+    try{
+     String src=TranslateLanguage.fromLanguageTag(lang);
+     if(src==null){reply(id,"Language not supported",false);return;}
+     Translator t=Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(src).setTargetLanguage("hi").build());
+     t.translate(text)
+      .addOnSuccessListener(x->reply(id,x,true)).addOnFailureListener(e->reply(id,"Translation unavailable. Connect once for language downloads and retry.",false)).addOnCompleteListener(r->t.close());
+    }catch(Exception e){reply(id,"Could not start translation.",false);}
+   });
+  }
+  @JavascriptInterface public void recognize(int id,String lang,String jpeg){
+   try{
+    byte[] raw=android.util.Base64.decode(jpeg,0);
+    Bitmap b=BitmapFactory.decodeByteArray(raw,0,raw.length);
+    TextRecognizer o="en".equals(lang)?TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS):TextRecognition.getClient(new DevanagariTextRecognizerOptions.Builder().build());
+    o.process(InputImage.fromBitmap(b,0)).addOnSuccessListener(t->reply(id,t.getText(),true))
+      .addOnFailureListener(e->reply(id,"OCR failed. Try another page.",false)).addOnCompleteListener(t->{b.recycle();o.close();});
+   }catch(Exception e){reply(id,"Cannot read this page.",false);}
+  }
+  @JavascriptInterface public void secure(boolean on){runOnUiThread(()->{if(on)getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);});}
+  @JavascriptInterface public void quiet(){runOnUiThread(()->speech.stop());}
+  @JavascriptInterface public void speak(int id,String language,String text,double rate){
+   runOnUiThread(()->{
+    if(!ready||speech.setLanguage(Locale.forLanguageTag(language+"-IN"))<0){reply(id,"Install the offline voice in Android text-to-speech settings.",false);return;}
+    speech.stop();speech.setSpeechRate((float)rate);
+    for(int i=0;i<text.length();){
+     int j=Math.min(i+3000,text.length());
+     if(j<text.length()&&text.lastIndexOf(' ',j)>i)j=text.lastIndexOf(' ',j);
+     if(speech.speak(text.substring(i,j),TextToSpeech.QUEUE_ADD,null,"page"+i)==TextToSpeech.ERROR){reply(id,"Voice not available",false);return;}
+     i=j;
+    }
+    reply(id,"",true);
+   });
+  }
+  @JavascriptInterface public void sleepTimer(int seconds){
+   timer.removeCallbacksAndMessages(null);
+   if(seconds>0)timer.postDelayed(()->web.evaluateJavascript("plus14.endSleep()",null),seconds*1000L);
+  }
+ }
+ protected void onDestroy(){files.shutdownNow();photoTimer.removeCallbacksAndMessages(null);previews.clear();timer.removeCallbacksAndMessages(null);speech.shutdown();web.destroy();super.onDestroy();}
+}

@@ -1,0 +1,91 @@
+.x14 summary{list-style:none;min-height:42px}
+.x14 summary::-webkit-details-marker{display:none}
+.x14 summary:after{content:'⌄';float:right;color:var(--text-secondary);font-size:17px;line-height:20px;margin-left:6px}
+.x14 details[open]>summary:after{transform:rotate(180deg)}
+.x14 .bookhead,.x14 .book15{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.x14 .info15 summary{font-size:13px;color:var(--text-secondary);padding:10px 6px}
+.x14 .training .xrow,.x14 .readbar .xrow{display:grid;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.x14 .training button,.x14 .readbar button{padding:5px 2px;font-size:12px}
+.x14 .training button{background:#ffffff70;color:#301705}
+.x14 .training button[aria-pressed=true]{background:#23160d;color:white}
+.bars15{display:flex;gap:5px;margin:16px 0 8px}
+.bars15 i{border-radius:6px;height:6px;flex:auto;background:#fffc}
+.bars15 i.hit{background:#0d693d}
+.exercise{display:flex;align-items:start;gap:8px;border-top:1px solid var(--border);padding:9px 0}
+.exercise details{margin:0;flex:1}
+.exercise summary{position:relative;padding:3px 23px 3px 0}
+.exercise summary:after{position:absolute;right:0;top:11px}
+.x14 .exercise .check15{min-height:42px;width:42px;padding:0;background:none;position:relative;box-shadow:none;color:transparent}
+.check15:before{content:'';border:1.6px solid var(--border-strong);border-radius:50%;display:grid;place-items:center;width:25px;height:25px;position:absolute}
+.x14 .check15[aria-pressed=true]:before{content:'✓';color:white;background:#168654;border-color:#168654;font-size:17px}
+.x14 .check15:disabled{opacity:1}
+.x14 #xtime{font-size:26px}
+.x14 .importBox,.x14 .shelf15,.x14 .book15{padding:14px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--lift);border-radius:22px;margin:12px 0}
+.x14 .importBox{padding:22px 14px;text-align:center;background:linear-gradient(170deg,#ff842a18,transparent 78%),var(--surface)}
+.x14 .importBox h2{margin:12px auto 5px}
+.x14 .importBox .xrow{margin:18px auto 12px;flex-wrap:nowrap}
+.x14 .importBox.compact{padding:11px;margin-bottom:24px}
+.x14 .compact .xrow{margin:0}
+.x14 .importBox .file14{background:var(--btn-solid-bg);color:var(--btn-solid-fg);min-height:48px;padding:8px}
+.x14 .importBox select{min-width:0;padding:8px;min-height:48px}
+.x14 .shelf15{padding:9px 16px}
+.x14 .shelf15 summary small{float:right;font-size:12px;margin-top:3px;font-weight:600}
+.x14 .shelf15 summary:after{float:left;margin:0 10px 0 0}
+.x14 .shelf15[open]{padding-bottom:16px}
+.x14 .shelf15 label{display:block;font-size:14px;margin:10px 0}
+.x14 .book15{padding:10px}
+.x14 .resume15{background:none;flex:1;min-width:0;text-align:left;justify-content:start;gap:12px;padding:2px;font-size:16px}
+.resume15>span:last-child{flex:1;min-width:0}
+.resume15 .spine{background:linear-gradient(125deg,#fb7922,#ffaf54);width:46px;height:62px;border-radius:5px 12px 12px 5px;display:grid;place-items:center;color:#49210d}
+.x14:has(#reader14)>h1{display:none}
+.bookhead strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bookhead button{flex:none}
+.x14 .readbar .paging15{grid-template-columns:42px minmax(50px,1fr) auto 48px 42px}
+.x14 .paging15 #page14{width:100%;text-align:center;padding:9px 0}
+.paging15 small{padding:0 6px}
+.x14 .paging15 button[aria-label]{font-size:24px}
+.x14 .readbar button:disabled{opacity:.45}
+#reader14 details,#paper{scroll-margin-top:190px}
+@media(max-height:550px){
+.x14 .readbar{position:static}
+}
+@media(max-width:350px){.x14 .training{padding:14px 10px}.x14 .training button,.x14 .readbar button{font-size:11px}.x14 .shelf15{padding-inline:10px}}
+.x14 .pose{color:var(--text)}
+.x14 .check15:before{border-color:var(--text-secondary)}
+.x14 .check15[aria-pressed=true]:before{border-color:#168654}
+.x14 .training .xrow{grid-template-columns:repeat(5,minmax(0,1fr))}
+.x14 .training button{font-size:clamp(11px,3.1vw,14px);white-space:nowrap}
+.x14 .dl16{padding:14px 16px;border-radius:20px;margin:12px 0;background:var(--surface);border:1px solid var(--border);box-shadow:var(--lift)}
+.dl16 small{margin:4px 0 10px}
+.x14 .dl16 button{width:100%;background:var(--btn-solid-bg);color:var(--btn-solid-fg)}
+#pack16>small{text-align:center}
+.x14 .log16{margin:5px 0 18px}
+.log16 div{display:flex;align-items:center;gap:9px;font-weight:600;padding:6px 0}
+.log16 span{color:#149960;font-size:16px}
+.log16 small{margin-left:auto}
+.old16 summary{position:relative}
+.old16 summary:after{position:absolute;right:1px;top:19px}
+.old16 .mini16{font-weight:750;color:var(--iris);padding-left:5px}
+.x14 .photos16{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
+.x14 .photos16 button:has(img){padding:0;border-radius:18px;flex:0 0 84%;overflow:hidden;scroll-snap-align:start;margin-bottom:9px}
+.x14 .photos16 button:only-child{flex-basis:100%}
+.photos16 img{width:100%;max-height:340px;aspect-ratio:4/5;object-fit:contain;background:#151412;display:block}
+.old16 .photos16 img{max-height:210px}
+#full16{position:fixed;inset:0;background:#090909;color:white;margin:0;padding:0;border:0;height:100%;width:100%;max-width:none;max-height:none;z-index:5000;touch-action:pinch-zoom}
+#full16 img{width:100%;height:100%;object-fit:contain}
+#full16 button{position:absolute;right:16px;top:16px;z-index:1;border:1px solid #ffffff55;color:white;background:#111b;font-size:26px;width:44px;height:44px;border-radius:50%}
+.x14 .sleep16 .xrow{flex-wrap:nowrap}
+.x14 .sleep16 h2{margin-top:16px}
+.x14 .sleep16 button{padding:7px 2px;font-size:12px}
+.x14 .sleep16 .sounds button{border-radius:16px;gap:6px;min-height:55px;color:var(--text);background:var(--track);border:1px solid transparent}
+.x14 .sleep16 .sounds button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--iris)}
+.sleep16 .sounds svg{flex-shrink:0}
+.x14 .sleep16 .beat-switch{width:100%;background:none;color:var(--text);padding:14px 0;margin:5px 0;display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:10px;box-shadow:none}
+.sleep16 .beat-switch small{font-size:11px}
+@media(max-width:350px){.sleep16 .sounds button,.sounds button{font-size:11px!important}.x14 .sleep16{padding:14px 10px}}
+
+.mini16 img{width:39px;height:39px;border-radius:10px;position:absolute;left:0;top:11px;object-fit:cover}
+.old16 summary:has(img){padding-left:48px}
+.old16 summary small{padding-right:14px}
+.x14 .old16 summary{font-size:14px}
+.x14 .old16 summary small{font-size:11px}

@@ -1,0 +1,62 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+
+// Build the WebView bundle from the same files that GitHub Pages serves.
+def webRoot = rootDir.parentFile
+def bundledAssets = layout.buildDirectory.dir('generated/bhavesh/assets')
+def syncWebAssets = tasks.register('syncWebAssets', Sync) {
+    from(webRoot) {
+        include 'index.html', '*.css', '*.js', '*.woff2', '*-LICENSE.txt', 'manifest.webmanifest'
+        include 'icons/**', 'reader/**', 'waves/**'
+    }
+    into bundledAssets
+}
+
+def keystorePath = providers.environmentVariable('BHAVESH_KEYSTORE').orNull
+def storeSecret = providers.environmentVariable('BHAVESH_STORE_PASSWORD').orNull
+def keySecret = providers.environmentVariable('BHAVESH_KEY_PASSWORD').getOrElse(storeSecret ?: '')
+def signingAlias = providers.environmentVariable('BHAVESH_KEY_ALIAS').getOrElse('studio')
+
+android {
+    namespace 'com.bhavesh.studio'
+    compileSdk 36
+    packaging { jniLibs { useLegacyPackaging = true } }
+    defaultConfig {
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+        applicationId 'com.bhavesh.studio'
+        minSdk 24
+        targetSdk 35
+        versionCode 1600
+        versionName '16.0'
+    }
+    sourceSets.main.assets.srcDirs = [bundledAssets]
+    if (keystorePath) {
+        signingConfigs {
+            studio {
+                storeFile file(keystorePath)
+                storePassword storeSecret
+                keyAlias signingAlias
+                keyPassword keySecret
+            }
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release {
+            if (keystorePath) signingConfig signingConfigs.studio
+            minifyEnabled false
+        }
+    }
+    lint { checkReleaseBuilds false }
+}
+
+tasks.named('preBuild').configure { dependsOn syncWebAssets }
+
+dependencies {
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:2.0.21')
+    implementation 'com.google.mlkit:translate:17.0.3'
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    implementation 'com.google.mlkit:text-recognition-devanagari:16.0.1'
+    implementation 'androidx.core:core:1.13.1'
+}

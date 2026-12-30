@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="a" x1=".25" y1="0" x2=".8" y2="1">
+      <stop stop-color="#ffa133"/><stop offset=".56" stop-color="#ff6c0b"/><stop offset="1" stop-color="#ed4601"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#a)"/>
+  <g transform="translate(40 0) skewX(-9)" fill="#fff">
+    <path fill-rule="evenodd" d="M149 142Q149 125 166 125H270C322 125 351 146 351 189Q351 229 313 248Q361 260 361 307C361 360 320 387 263 387H165Q149 387 149 371V273L209 238V335H265C288 335 301 324 301 304S287 275 265 275H209L209 230H260C281 230 292 219 292 202Q292 177 259 177H209V211L149 246Z"/>
+  </g>
+  <path transform="translate(12 -5)" fill="white" d="M365 87Q372 124 402 127Q370 130 365 167Q359 130 328 127Q359 124 365 87"/>
+</svg>

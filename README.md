@@ -1,11 +1,34 @@
-# Bhavesh OS
+# Bhavesh
 
-Clean, Apple-inspired personal workspace with mobile-first layout and instant flicker-free Light/Dark theme switching:
+[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v16 for Android](https://editsbyb.github.io/bhavesh-os/v16.html)
 
-1. **Home** — Quick overview of Monthly Money, Today's To-Do, Focus Studio, and Quick Actions (with Notes placed cleanly at the bottom).
-2. **Notes** — Apple Notes-style workspace with dedicated pad icon, folders (`Personal`, `Work`, `Ideas`), pinning, search, and interactive checklists.
-3. **To-Do List** — Daily tasks by date with **Voice Command** task entry (`SpeechRecognition`) and a **Saved Daily Record** grouped by date showing completed & pending tasks with timestamps.
-4. **Money & Kharcha** — Track both **Earned (Kamai)** and **Spent (Kharcha)** with Net Saved calculation, monthly budget progress bar, category breakdown, and a **Saved Monthly Ledger** storing every month's totals.
-5. **Focus Studio** — Dedicated **Focus**, **Meditation**, and animated **Deep Breath** timers with gentle Web Audio chimes.
+Bhavesh is a personal workspace for tasks, notes, income and expenses, daily challenges, focus sessions, home workouts, reading and sleep.
 
-All data persists locally in `localStorage` with 5 accent presets and JSON backup/restore.
+## Android
+
+The signed v16 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v16.apk) on your phone. Choose **Update**.
+
+- **Workout** saves each completed session by date. Attach photos and tap a past workout to review them.
+- **Books** converts one selected page to Hindi or Hinglish. Hindi text can be romanized directly. On Android, download language files once for translation from English or Marathi. OCR and translation can make mistakes.
+- **Sleep** and **Focus → Meditation** include nature sounds and optional binaural beats. Use stereo headphones at low volume.
+
+Data stays in the current app or browser profile. The web and Android versions use separate storage. JSON backups exclude workout photos, PDFs and reader data. The gallery PIN controls access in the app.
+
+## Web development
+
+Run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root. Open [localhost](http://127.0.0.1:8000/). GitHub Pages serves the root of `main`. Update the service worker cache version and asset URLs when publishing changed web assets.
+
+## Building Android
+
+Use JDK 17 or 21, Android SDK platform 36 and the included Gradle 8.9 wrapper. Set `ANDROID_HOME` or configure `android/local.properties`.
+
+```sh
+cd android
+./gradlew assembleDebug
+```
+
+The Gradle task `syncWebAssets` copies the web app, icons, PDF reader and audio from the repository root. Debug builds install separately from the signed app. APKs are generated under `android/build/outputs/apk/`.
+
+For a release, run `./gradlew assembleRelease`. Without signing credentials this produces an unsigned APK. To update existing installations, use the original signing key and set `BHAVESH_KEYSTORE` to its private file path and `BHAVESH_STORE_PASSWORD` to the store password. The optional `BHAVESH_KEY_ALIAS` and `BHAVESH_KEY_PASSWORD` default to `studio` and the store password. Keep signing files and credentials outside the repository.
+
+For future updates, increment the Android version code and name, build and verify the signed APK, and update the versioned file in `downloads/` and its download links. Pushing a web change updates GitHub Pages. Installed Android apps need a new signed APK.
