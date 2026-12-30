@@ -166,6 +166,26 @@ public class MainActivity extends Activity {
  private final Map<String,com.google.android.gms.tasks.Task<Void>> models=new HashMap<>();
  public void onRequestPermissionsResult(int code,String[] names,int[] results){super.onRequestPermissionsResult(code,names,results);if(code==21){Alerts.refresh(this);web.evaluateJavascript("window.refreshAlerts?.()",null);}}
  public class Bridge{
+  @JavascriptInterface public void forestWarnings(long first,long second){runOnUiThread(()->{
+   Alerts.forest(MainActivity.this,6,first);Alerts.forest(MainActivity.this,7,second);
+   if(first==0||first>System.currentTimeMillis())getSystemService(NotificationManager.class).cancel(26);
+  });}
+  @JavascriptInterface public void shareForest(String image){
+   if(image==null||image.length()>6000000)return;
+   files.execute(()->{
+    try{
+     byte[] jpeg=android.util.Base64.decode(image,android.util.Base64.DEFAULT);
+     if(jpeg.length<4||jpeg[0]!=(byte)255||jpeg[1]!=(byte)216)return;
+     File dir=new File(getCacheDir(),"shots");dir.mkdirs();
+     File out=new File(dir,"My-Life-Forest.jpg");
+     try(FileOutputStream stream=new FileOutputStream(out)){stream.write(jpeg);}
+     Uri uri=FileProvider.getUriForFile(MainActivity.this,getPackageName()+".files",out);
+     Intent send=new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM,uri)
+      .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+     runOnUiThread(()->{if(!isDestroyed())startActivity(Intent.createChooser(send,"Share My Life Forest"));});
+    }catch(Exception e){runOnUiThread(()->android.widget.Toast.makeText(MainActivity.this,"Could not share the forest.",0).show());}
+   });
+  }
   @JavascriptInterface public boolean alertsOn(){return Alerts.enabled(MainActivity.this);}
   @JavascriptInterface public boolean precise(){return Alerts.exact(MainActivity.this);}
   @JavascriptInterface public void askAlerts(boolean manual){runOnUiThread(()->{

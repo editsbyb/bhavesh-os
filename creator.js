@@ -10,6 +10,7 @@ function creatorToday() {
     <small>${tasks.total ? tasks.done+' of '+tasks.total+' completed' : 'No tasks for today yet'}</small>
     <form onsubmit="event.preventDefault();todoSelectedDate=todayISO();todoFilter='ALL';addTodoFromInput()">
       <input class="input" id="todo-input" aria-label="New task" placeholder="Add a task for today…" required>
+      ${forest.choices('home-kind')}
       <button class="cx-primary">Add</button>
     </form>
     ${tasks.list.map(t=>`<button class="cx-check" data-todo="${esc(t.id)}" aria-pressed="${t.done}" onclick="toggleTodo('${t.id}')"><span>${esc(t.text)}</span><b>${t.done?ICONS.check:''}</b></button>`).join('')}
@@ -17,6 +18,7 @@ function creatorToday() {
 }
 function creatorHome() {
   return `<div class="studio-shell">
+    ${forest.card()}
     ${plus14.shortcuts()}
     <div class="workspace-content">
       ${challenges.banner()}

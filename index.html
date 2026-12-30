@@ -728,18 +728,21 @@
       font-size: 13px; font-weight: 550; box-shadow: var(--shadow-float);
     }
   </style>
-<link rel="stylesheet" href="./creator.css?v=22">
-<link rel="stylesheet" href="./features.css?v=22">
-<link rel="stylesheet" href="./motion.css?v=22">
-<script src="./motion.js?v=22"></script>
-<script src="./creator.js?v=22"></script>
-<script src="./challenge.js?v=22"></script>
-<script src="./waves.js?v=22"></script>
-<link rel="stylesheet" href="./plus.css?v=22"><script src="./plus.js?v=22"></script><script src="./page-layout.js?v=22"></script><script src="./books.js?v=22"></script>
-<link rel="stylesheet" href="./studio15.css?v=22">
+<link rel="stylesheet" href="./creator.css?v=23">
+<link rel="stylesheet" href="./features.css?v=23">
+<link rel="stylesheet" href="./motion.css?v=23">
+<script src="./motion.js?v=23"></script>
+<script src="./creator.js?v=23"></script>
+<script src="./challenge.js?v=23"></script>
+<script src="./waves.js?v=23"></script>
+<link rel="stylesheet" href="./plus.css?v=23"><script src="./plus.js?v=23"></script><script src="./page-layout.js?v=23"></script><script src="./books.js?v=23"></script>
+<link rel="stylesheet" href="./studio15.css?v=23">
 
-<link rel="stylesheet" href="./daily.css?v=22">
-<script src="./daily.js?v=22"></script>
+<link rel="stylesheet" href="./daily.css?v=23">
+<script src="./daily.js?v=23"></script>
+<link rel="stylesheet" href="./forest.css?v=23">
+<script src="./forest-model.js?v=23"></script>
+<script src="./forest.js?v=23"></script>
 </head>
 <body>
   <header class="topbar">
@@ -984,15 +987,20 @@
     function flushSave() { if (pendingSave) saveState(); }
     window.addEventListener('pagehide', flushSave);
     document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); });
-    function saveState() {
+    function saveState(contribution=null) {
       clearTimeout(pendingSave);
       pendingSave = null;
       syncMonthlyRecords();
+      let award;
       try {
+        if(contribution?.id)award=forest.earn(contribution);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        try{syncAlerts()}catch(e){console.warn(e)}
-        return true;
-      } catch { return false; }
+      } catch (e) {
+        if(award)state.forest.log.pop();
+        console.warn(e);return false;
+      }
+      try{syncAlerts();if(award)forest.celebration(award)}catch(e){console.warn(e)}
+      return true;
     }
 
     function syncMonthlyRecords() {
@@ -1732,6 +1740,7 @@
 
             <div class="row-gap" style="flex-wrap:wrap">
               <input id="todo-input" class="input" style="flex:1;min-width:190px" placeholder="Add a task for ${esc(formatDateNice(todoSelectedDate))}…" onkeydown="if(event.key==='Enter')addTodoFromInput()" />
+              ${forest.choices("todo-kind")}
               <select id="todo-tag" class="select" style="width:auto;min-width:110px">
                 ${['Morning', 'Afternoon', 'Evening', 'Anytime'].map(g => `<option value="${g}">${g}</option>`).join('')}
               </select>
@@ -1747,7 +1756,7 @@
                       <div style="min-width:0">
                         <div class="todo-text ${t.done?'done':''}">${esc(t.text)}</div>
                         <div class="small muted tabular">
-                          ${esc(t.tag || 'Anytime')}${t.viaVoice ? ' · Voice' : ''}${t.done && t.completedAt ? ' · Done ' + esc(t.completedAt) : ' · Added ' + esc(t.createdAt || '')}
+                          ${esc(t.tag || 'Anytime')}${t.kind && t.kind!=='task'?' · '+esc(ForestModel.kinds[t.kind]?.[0]):''}${t.viaVoice ? ' · Voice' : ''}${t.done && t.completedAt ? ' · Done ' + esc(t.completedAt) : ' · Added ' + esc(t.createdAt || '')}
                         </div>
                       </div>
                     </div>
@@ -2346,6 +2355,8 @@
             </div>
           </section>
 
+          <section class="card stack"><h2 class="section-title">My Life Forest</h2>
+            <button class="btn btn-secondary" onclick="forest.settings()">Graphics, rest &amp; vacation</button></section>
           ${retro.panel()}
 
           ${!window.AndroidBridge ? `
@@ -2356,7 +2367,7 @@
               ${deferredInstallPrompt
                 ? `<button class="btn btn-primary btn-sm" onclick="triggerInstallApp()">${ICONS.download}<span>Install App</span></button>`
                 : `<button class="btn btn-secondary btn-sm" onclick="showInstallHelp()">${ICONS.download}<span>Add to Home Screen</span></button>`}
-              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v22.apk" download="Bhavesh-v22.apk">${ICONS.download}<span>Download APK · v22</span></a>
+              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v23.apk" download="Bhavesh-v23.apk">${ICONS.download}<span>Download APK · v23</span></a>
             </div>
           </section>` : ''}
 
@@ -2444,15 +2455,15 @@
       const tag = document.getElementById('todo-tag')?.value || 'Anytime';
       const val = inp?.value.trim();
       if (!val) { toast('Write a task first'); inp?.focus(); return; }
-      addTodoItem(val, tag, false);
+      addTodoItem(val, tag, false,document.getElementById('todo-kind')?.value||document.getElementById('home-kind')?.value||'task');
     }
-    function addTodoItem(text, tag = 'Anytime', viaVoice = false) {
+    function addTodoItem(text, tag = 'Anytime', viaVoice = false,kind='task') {
       const prevMeter = document.querySelector('.home-tasks .task-meter i,.progress-fill')?.style.width;
       state.todos.unshift({
         id: uid(),
         text: text.trim(),
         date: todoSelectedDate,
-        tag,
+        tag,kind,
         done: false,
         createdAt: nowTime(),
         completedAt: null,
@@ -2476,7 +2487,7 @@
       const oldTime=t.completedAt;
       t.done = !t.done;
       t.completedAt = t.done ? nowTime() : null;
-      if (!saveState()) {
+      if (!saveState(t.done?ForestModel.task(t):null)) {
         t.done=!t.done;
         t.completedAt=oldTime;
         toast('Could not save. Check device storage.');
@@ -2511,6 +2522,7 @@
         <h3 style="margin:0 0 14px;font-size:19px;font-weight:700">Edit task</h3>
         <div class="stack" style="gap:12px">
           <div><label class="field-label">Task</label><input id="e-todo-text" class="input" value="${esc(t.text)}" /></div>
+          <div><label class="field-label">Activity type</label>${forest.choices("edit-kind",t.kind)}</div>
           <div class="grid-2" style="gap:10px">
             <div><label class="field-label">Date</label><input id="e-todo-date" type="date" class="input" value="${esc(t.date)}" /></div>
             <div><label class="field-label">Time slot</label>
@@ -2533,6 +2545,7 @@
       t.text = val;
       t.date = document.getElementById('e-todo-date').value || t.date;
       t.tag = document.getElementById('e-todo-tag').value;
+      t.kind=document.getElementById('edit-kind').value;
       saveState(); closeModal(); render(); toast('Task updated');
     }
 
@@ -2686,20 +2699,28 @@
       if (state.prefs.soundChime) playChime(528, 0.7);
     }
     function stopAllTickers() {
+      if(activeTicker==='focus'&&state.studio.focus.inProgress){
+        delete state.studio.focus.inProgress;
+        saveState();
+      }
       if(activeTicker)window.AndroidBridge?.alarm?.(1,0,"");
       if (activeTicker === 'meditation') wavePlayer.stop();
       if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
       if (breathAnimRaf) { cancelAnimationFrame(breathAnimRaf); breathAnimRaf = null; }
       activeTicker = null; lastBreathPhaseIdx = -1;
     }
-    function toggleStudioTicker(mode) {
+    function toggleStudioTicker(mode,resumed=null) {
       if (activeTicker === mode) { stopAllTickers(); saveState(); render(); return; }
       stopAllTickers(); activeTicker = mode;
       if (mode === 'meditation') wavePlayer.begin();
-      playChime(mode === 'meditation' ? 432 : mode === 'breath' ? 528 : 660, 0.9, 0.06);
+      if(!resumed)playChime(mode === 'meditation' ? 432 : mode === 'breath' ? 528 : 660, 0.9, 0.06);
       if (mode === 'breath' && breathElapsedMs === 0) lastBreathPhaseIdx = 0;
       render();
-      const endsAt = Date.now() + state.studio[mode].remainingSec * 1000;
+      const endsAt = resumed?.end || Date.now() + state.studio[mode].remainingSec * 1000;
+      if(mode==='focus'){
+        state.studio.focus.inProgress=resumed||{id:uid(),end:endsAt};
+        saveState();
+      }
       window.AndroidBridge?.alarm?.(1,endsAt,({focus:"Focus",meditation:"Meditation",breath:"Breathing"})[mode]);
       tickInterval = setInterval(() => {
         if (!activeTicker) return;
@@ -2730,16 +2751,21 @@
       saveState(); render();
     }
     function completeStudioSession(mode, manual) {
+      const running=state.studio[mode].inProgress;
+      const ended=running&&!manual?running.end:Date.now();
+      if(running)delete state.studio[mode].inProgress;
       stopAllTickers();
       const cfg = state.studio[mode];
-      const mins = manual ? Math.max(1, Math.round((cfg.duration * 60 - cfg.remainingSec) / 60)) : cfg.duration;
+      const mins = manual ? Math.max(1, Math.floor((cfg.duration * 60 - cfg.remainingSec) / 60)) : cfg.duration;
       const label = mode === 'focus' ? (cfg.label || 'Deep work') : mode === 'meditation' ? cfg.anchor : (BREATH_PATTERNS[cfg.pattern]?.name || 'Deep breath');
-      const today = todayISO();
-      state.studio.sessions.unshift({ id: uid(), mode, label, minutes: mins, time: nowTime(), date: today });
+      const today = ForestModel.day(ended);
+      state.studio.sessions.unshift({ id: running?.id||uid(), mode, label, minutes: mins, time: timeFormat.format(ended), date: today });
       selectedFocusMonth = today.slice(0, 7);
       cfg.remainingSec = cfg.duration * 60;
       if (mode === 'breath') breathElapsedMs = 0;
-      playChime(528, 1.4, 0.09); if(saveState())retro.progress(); render();
+      const award=ForestModel.focus(state.studio.sessions[0]);
+      if(award)award.at=ended;
+      playChime(528, 1.4, 0.09); if(saveState(award))retro.progress(); render();
       toast(`Logged ${mins}m ${mode} session`);
     }
     function deleteStudioSession(id) { state.studio.sessions = state.studio.sessions.filter(s => s.id !== id); saveState(); render(); }
@@ -2836,7 +2862,7 @@
     async function resetEverything() { await plus14.erase();
       stopAllTickers(); wavePlayer.stop(); localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem('bhavesh_os_clean_v2');
-      state = defaultState(); retro.reset(false); syncAlerts(); applyTheme(true); closeModal(); navigate('home'); toast('Reset complete');
+      state = forest.prepare(defaultState()); forest.schedule();retro.reset(false); syncAlerts(); applyTheme(true); closeModal(); navigate('home'); toast('Reset complete');
     }
     function openModal(html) { motion.sheet(html); }
     function closeModal() { motion.dismiss(); }
@@ -2846,13 +2872,14 @@
       try {
         const parsed=JSON.parse(source);
         if(!Array.isArray(parsed.notes)||!Array.isArray(parsed.todos)||!Array.isArray(parsed.transactions)) throw Error();
-        const restored=normalizeLoadedState(parsed);
+        const restored=forest.prepare(normalizeLoadedState(parsed));
+        delete restored.studio.focus.inProgress;
         stopAllTickers();wavePlayer.stop();
         state=restored;
         retro.paint();applyTheme(true);
         render();
         if(!saveState())throw Error();
-        toast('Backup restored');
+        forest.schedule();toast('Backup restored');
         return true;
       } catch {
         if(state!==old){state=old;retro.paint();applyTheme(true);render();}
@@ -2874,6 +2901,7 @@
        RENDER ROOT
        ===================================================================== */
     function render() {
+      if(document.body.classList.contains('life-open'))forest.expand(false);
       document.body.classList.toggle("creator-home", currentRoute === "home");
       applyTheme(false);
       renderChrome();
@@ -2889,12 +2917,12 @@
         default: app.innerHTML = creatorHome();
       }
       if (currentRoute === 'focus' && activeTicker === 'breath') updateBreathVisuals();
-      motion.page();
+      motion.page();forest.mount();
       if(currentRoute==='settings')retro.paint();
     }
 
     window.handleNativeBack = function() {
-      if(!document.getElementById("modal-root").childElementCount && (books.back()||plus14.back()))return true;
+      if(!document.getElementById("modal-root").childElementCount && (forest.close()||books.back()||plus14.back()))return true;
       const modalRoot = document.getElementById('modal-root');
       if (modalRoot?.childElementCount) {
         closeModal();
@@ -2937,6 +2965,7 @@
       `);
     }
 
+    forest.launch();
     retro.start();
     const initialHash = location.hash.replace('#', '');
     if (['home', 'notes', 'todo', 'money', 'focus', 'settings'].includes(initialHash)) {

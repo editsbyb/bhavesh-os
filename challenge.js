@@ -73,10 +73,10 @@ const challenges = (() => {
     document.getElementById('run-dates').textContent=input.validity.valid?
       'Today → '+formatDateShort(offsetDateISO(n-1)) : 'Starts today';
   }
-  function commit(next,partial=false) {
+  function commit(next,partial=false,award=null) {
     const previous=state.challenges;
     state.challenges=next;
-    if(!saveState()) {
+    if(!saveState(award)) {
       state.challenges=previous;
       toast('Could not save. Check device storage.');
       return false;
@@ -93,7 +93,7 @@ const challenges = (() => {
     const days=Number(values.get('duration'));
     if(!name || !tasks.length) return toast('Enter a name and at least one task.');
     if(!Number.isInteger(days)||days<1||days>3650) return toast('Choose 1 to 3,650 days.');
-    const c={name,days,tasks,start:todayISO(),role:values.get('roleName').trim(),rules:values.get('rules').trim(),log:{}};
+    const c={id:uid(),name,days,tasks,start:todayISO(),role:values.get('roleName').trim(),rules:values.get('rules').trim(),log:{}};
     if(commit([c,...runs()])) open();
   }
   function open(pos=0,requested,expanded=false,page) {
@@ -167,7 +167,7 @@ const challenges = (() => {
     const old=c.log[s.index]||[];
     const row=old.includes(n)?old.filter(item=>item!==n):[...old,n];
     const updated={...c,log:{...c.log,[s.index]:row}};
-    if(!commit([updated,...runs().slice(1)],true)) return;
+    if(!commit([updated,...runs().slice(1)],true,row.includes(n)?ForestModel.step(c,s.index,n):null)) return;
     if(row.includes(n))retro.progress();
     const item=document.querySelectorAll('.day-items button')[n];
     if(item) {

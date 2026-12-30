@@ -8,7 +8,7 @@ def bundledAssets = layout.buildDirectory.dir('generated/bhavesh/assets')
 def syncWebAssets = tasks.register('syncWebAssets', Sync) {
     from(webRoot) {
         include 'index.html', '*.css', '*.js', '*.woff2', '*-LICENSE.txt', 'manifest.webmanifest'
-        include 'icons/**', 'reader/**', 'waves/**'
+        include 'island/**', 'icons/**', 'reader/**', 'waves/**'
     }
     into bundledAssets
     // Android serves the first screen in one WebView request. Keep lazy PDF
@@ -40,8 +40,8 @@ android {
         applicationId 'com.bhavesh.studio'
         minSdk 24
         targetSdk 35
-        versionCode 2200
-        versionName '22.0'
+        versionCode 2300
+        versionName '23.0'
     }
     sourceSets.main.assets.srcDirs = [bundledAssets]
     if (keystorePath) {

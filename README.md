@@ -1,12 +1,26 @@
 # Bhavesh
 
-[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v22 for Android](https://editsbyb.github.io/bhavesh-os/v22.html)
+[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v23 for Android](https://editsbyb.github.io/bhavesh-os/v23.html)
 
 Bhavesh is a personal workspace for tasks, notes, income and expenses, daily challenges, focus sessions, home workouts, reading and sleep.
 
+## My Life Forest
+
+Home displays an interactive floating island rendered with Three.js and WebGL 2. Drag to orbit, pinch to zoom and use two fingers to pan. Explore opens a full-screen view. Tap a tree to see its origin or use Timelapse to replay growth. Open the journal for counts, XP history, milestones and the unlock estimate based on up to seven days including idle days.
+
+- A completed task or challenge step earns 20 XP, a skill or workout 40, client work 60 and an upload 80. Pick the task type before checking it off. Focus sessions of at least 15 minutes earn one XP per full minute. Completing today's scheduled tasks and challenge steps adds 100 once. Each seven-day streak milestone adds 300 and turns a tree gold. The first activity in a new week reveals a crystal.
+- Adding or rechecking an item never earns XP. The first launch imports available completed activities. Older entries without a time use local noon, capped at import time. The activity log, island seed, graphics preferences and breaks are included in app data backups.
+- Health drops after 24 and 48 inactive hours, then at 3, 5, 7 and 15 days. Each new productive event restores up to 12 health points. A planned rest day or vacation pauses decay and protects streaks. Forest settings control these breaks, graphics, battery saver and Android care reminders. Allow notifications for the two inactivity warnings.
+- A seed grows into a complete ecosystem by 50,000 XP. Every additional 10,000 XP opens a new layout cycling through cherry blossom, tropical, autumn, snow and bamboo. Time of day follows the device clock. Weather is simulated locally.
+- The Android bundle includes the renderer, Three.js and audio. Use a current Android System WebView with WebGL 2. Graphics default to Medium. Battery saver reduces scene detail and idle rendering to 10 fps. Rendering pauses when the forest is off screen or the app is hidden.
+
+Run `node tests/daily.test.cjs` and `node tests/forest.test.cjs` for the daily rules and productivity model. For an offline upgrade and touch test, install Python Playwright and Chromium, then run `python tests/forest_mobile.py`. Set `CHROMIUM_PATH` to use a system Chromium executable. The test loads assets directly from the two signed APKs and simulates the Android bridge. Check notification delivery and the system share sheet separately on Android.
+
+The renderer lives in `island/world.mjs` and uses the local Three.js r180 bundle under the included MIT license.
+
 ## Android
 
-The signed v22 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v22.apk) on your phone. Choose **Update**.
+The signed v23 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v23.apk) on your phone. Choose **Update**.
 
 - **Anti-To-Do** sits below the tasks on Home and To-Do. Set three rules per date, tick them at night and review them in daily history. Rules are included in JSON backups.
 - **Retro glass** starts fading after 48 hours away or without completing tasks, rules, exercises, challenge steps or focus sessions. Returning or finishing something starts a two-day recovery. In Settings, preview the effect, turn it off or use Reset look without erasing progress. This clock stays on your device.

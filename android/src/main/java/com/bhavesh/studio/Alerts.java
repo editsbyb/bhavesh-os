@@ -9,8 +9,8 @@ import org.json.JSONObject;
 
 public class Alerts extends BroadcastReceiver {
  static final int SDK=Build.VERSION.SDK_INT;
- static final String[] channels={"running","timers","daily","thoughts","rest"};
- static final String[] labels={"Live countdown","Timer complete","Daily reminders","Motivation","Sleep timer"};
+ static final String[] channels={"running","timers","daily","thoughts","rest","forest"};
+ static final String[] labels={"Live countdown","Timer complete","Daily reminders","Motivation","Sleep timer","Forest care"};
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("alerts",0);}
  static boolean exact(Context c){return SDK<31||c.getSystemService(AlarmManager.class).canScheduleExactAlarms();}
  static boolean enabled(Context c){return c.getSystemService(NotificationManager.class).areNotificationsEnabled();}
@@ -72,6 +72,18 @@ public class Alerts extends BroadcastReceiver {
   while(day.getTimeInMillis()<=System.currentTimeMillis())day.add(Calendar.DATE,1);
   schedule(c,id,day.getTimeInMillis());
  }
+ static void forest(Context c,int id,long at){
+  long now=System.currentTimeMillis();
+  if(at<=now){schedule(c,id,0);return;}
+  Calendar time=Calendar.getInstance();time.setTimeInMillis(at);
+  int hour=time.get(Calendar.HOUR_OF_DAY);
+  if(hour>=21||hour<9){
+   if(hour>=21)time.add(Calendar.DATE,1);
+   time.set(Calendar.HOUR_OF_DAY,9);time.set(Calendar.MINUTE,15);
+  }
+  long target=time.getTimeInMillis();
+  if(prefs(c).getLong("at"+id,0)!=target)schedule(c,id,target);
+ }
  static void refresh(Context c){
   setup(c);
   for(int i=1;i<=3;i++){
@@ -79,6 +91,10 @@ public class Alerts extends BroadcastReceiver {
    if(at>0)timer(c,i,at>System.currentTimeMillis()?at:0,prefs(c).getString("name"+i,"Timer"));
   }
   daily(c,4);daily(c,5);
+  for(int id=6;id<=7;id++){
+   long at=prefs(c).getLong("at"+id,0);
+   if(at>System.currentTimeMillis())schedule(c,id,at);
+  }
  }
  public void onReceive(Context c,Intent intent){
   int id=intent.getIntExtra("id",0);
@@ -93,6 +109,13 @@ public class Alerts extends BroadcastReceiver {
    return;
   }
   int hour=Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+  if(id==6||id==7){
+   p.edit().remove("at"+id).apply();
+   if(hour>=9&&hour<21&&now-at<6*3600000)
+    post(c,26,5,id==6?"Your forest needs you":"Your trees are starting to dry",
+     "Complete a task or focus for 15 minutes to help your island recover.",0);
+   return;
+  }
   if(hour>=9&&hour<21&&now-at<7200000){
    if(id==4){
     try{
