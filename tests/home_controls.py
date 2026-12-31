@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 import os
 import mimetypes
 
-apk_path = Path(__file__).resolve().parents[1] / 'downloads' / 'Bhavesh-v26.apk'
+apk_path = Path(__file__).resolve().parents[1] / 'downloads' / 'Bhavesh-v27.apk'
 
 with sync_playwright() as pw, ZipFile(apk_path) as apk:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))

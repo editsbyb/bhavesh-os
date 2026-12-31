@@ -30,7 +30,7 @@ const boundaries = (() => {
         <p>What will you avoid today?</p>`}
       <form class="rule-add" onsubmit="event.preventDefault();boundaries.add(this)">
         <input aria-label="New Anti-To-Do rule" class="input" maxlength="100" required placeholder="No Reels before 8 PM">
-        <button type="submit" class="cx-primary">Add</button>
+        <button type="submit" class="cx-primary add-entry">${ICONS.plus}<span>Add</span></button>
       </form>
       ${list.length?'':'<button class="rule-batch" onclick="boundaries.edit()">Set 3 rules together</button>'}
     </section>`;

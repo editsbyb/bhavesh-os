@@ -1,6 +1,6 @@
 # Bhavesh
 
-[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v26 for Android](https://editsbyb.github.io/bhavesh-os/v26.html)
+[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v27 for Android](https://editsbyb.github.io/bhavesh-os/v27.html)
 
 Bhavesh is a personal workspace for tasks, notes, income and expenses, daily challenges, focus sessions, home workouts, reading and sleep.
 
@@ -25,7 +25,7 @@ The renderer lives in `island/world.mjs` and uses the local Three.js r180 bundle
 
 ## Android
 
-The signed v26 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v26.apk) on your phone. Choose **Update**.
+The signed v27 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v27.apk) on your phone. Choose **Update**.
 
 - **Anti-To-Do** sits below the tasks on Home and To-Do. Use Add to save one rule at a time or set three together. Edit the list to change or remove rules. Tick them at night and review them in daily history. Rules are included in JSON backups.
 - **Retro glass** starts fading after 48 hours away or without completing tasks, rules, exercises, challenge steps or focus sessions. Returning or finishing something starts a two-day recovery. In Settings, preview the effect, turn it off or use Reset look without erasing progress. This clock stays on your device.

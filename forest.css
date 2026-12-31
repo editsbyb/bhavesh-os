@@ -70,9 +70,20 @@ body.life-open{overflow:hidden}
 #forest-earned{position:fixed;inset:max(18px,env(safe-area-inset-top)) auto auto 50%;transform:translateX(-50%);z-index:105;pointer-events:none;display:flex;align-items:center;gap:10px;border:1px solid #d4a66188;background:#24201b;color:white;border-radius:100px;padding:12px 18px;box-shadow:0 5px 24px #2e230c3b;font-size:13px;font-weight:650;white-space:nowrap}
 #forest-earned strong,#forest-earned svg{color:#ffca60}
 #forest-earned i{position:absolute;left:75%;width:5px;height:5px;border-radius:50%;background:#ffbd47;box-shadow:0 0 7px #ffd450;opacity:0}
-.home-tasks form:has(#home-kind){display:grid;grid-template-columns:1fr auto;gap:0;border-radius:23px;padding:6px 8px}
-.home-tasks form #todo-input{grid-column:1/3;width:100%;min-height:44px}
-.home-tasks .forest-kind{border:0;box-shadow:none;font-size:13px;width:100%;color:var(--text-secondary);padding:8px;background-color:transparent}
+.home-tasks form:has(#home-kind){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  gap:6px 12px;border-radius:23px;padding:5px 12px 12px;
+}
+.home-tasks form #todo-input{grid-column:1/-1;width:100%;min-height:44px;padding-inline:5px}
+.home-tasks .forest-kind{
+  min-width:0;width:auto;max-width:100%;justify-self:start;min-height:44px;
+  appearance:none;border:1px solid var(--border);border-radius:24px;box-shadow:none;
+  font-size:13px;font-weight:650;color:var(--text-secondary);padding:8px 31px 8px 13px;
+  background:var(--surface-subtle) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23978779' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;
+}
+@media(max-width:350px){
+  .home-tasks .forest-kind{font-size:12px;padding-inline:10px 26px;background-position:right 8px center}
+}
 .home-tasks .forest-kind option{background:var(--surface);color:var(--text)}
 @media(max-width:375px){.life h2{font-size:17px}.life header{padding:13px 11px 0}.life-meta{font-size:11px}.life .forest-tools button{width:34px;height:34px}.life footer{padding:10px 12px}#life-time{flex-direction:column;justify-content:center;gap:2px;font-size:11px}.life-vitals{padding-inline:12px}}
 @media(max-height:510px){.life.exploring header,.life.exploring footer{position:absolute;z-index:4;background:var(--surface);border-radius:18px;left:9px;padding:10px}.life.exploring header{top:8px}.life.exploring footer{bottom:9px}.life.exploring #life-top{left:auto}.life.exploring .life-vitals,.life.exploring.replay footer,.life.exploring.replay #life-zoom{display:none}#life-card{bottom:87px}}

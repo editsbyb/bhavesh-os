@@ -79,8 +79,8 @@ def exercise(browser, previous, current):
         print("Playback and stop passed", key)
     assert not errors,errors
 if __name__ == "__main__":
-    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v25.apk") as old, \
-            ZipFile(DOWNLOADS / "Bhavesh-v26.apk") as new:
+    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v26.apk") as old, \
+            ZipFile(DOWNLOADS / "Bhavesh-v27.apk") as new:
         chromium = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),
                                       args=["--enable-unsafe-swiftshader"])
         try:

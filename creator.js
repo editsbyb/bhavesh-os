@@ -11,7 +11,7 @@ function creatorToday() {
     <form onsubmit="event.preventDefault();todoSelectedDate=todayISO();todoFilter='ALL';addTodoFromInput()">
       <input class="input" id="todo-input" aria-label="New task" placeholder="Add a task for today…" required>
       ${forest.choices('home-kind')}
-      <button class="cx-primary">Add</button>
+      <button class="cx-primary add-entry">${ICONS.plus}<span>Add</span></button>
     </form>
     ${tasks.list.map(t=>`<button class="cx-check" data-todo="${esc(t.id)}" aria-pressed="${t.done}" onclick="toggleTodo('${t.id}')"><span>${esc(t.text)}</span><b>${t.done?ICONS.check:''}</b></button>`).join('')}
   </section>`;

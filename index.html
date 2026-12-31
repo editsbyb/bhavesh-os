@@ -728,22 +728,22 @@
       font-size: 13px; font-weight: 550; box-shadow: var(--shadow-float);
     }
   </style>
-<link rel="stylesheet" href="./creator.css?v=26">
-<link rel="stylesheet" href="./features.css?v=26">
-<link rel="stylesheet" href="./motion.css?v=26">
-<script src="./motion.js?v=26"></script>
-<script src="./creator.js?v=26"></script>
-<script src="./challenge.js?v=26"></script>
-<script src="./waves.js?v=26"></script>
-<link rel="stylesheet" href="./plus.css?v=26"><script src="./plus.js?v=26"></script><script src="./page-layout.js?v=26"></script><script src="./books.js?v=26"></script>
-<link rel="stylesheet" href="./studio15.css?v=26">
+<link rel="stylesheet" href="./creator.css?v=27">
+<link rel="stylesheet" href="./features.css?v=27">
+<link rel="stylesheet" href="./motion.css?v=27">
+<script src="./motion.js?v=27"></script>
+<script src="./creator.js?v=27"></script>
+<script src="./challenge.js?v=27"></script>
+<script src="./waves.js?v=27"></script>
+<link rel="stylesheet" href="./plus.css?v=27"><script src="./plus.js?v=27"></script><script src="./page-layout.js?v=27"></script><script src="./books.js?v=27"></script>
+<link rel="stylesheet" href="./studio15.css?v=27">
 
-<link rel="stylesheet" href="./daily.css?v=26">
-<script src="./daily.js?v=26"></script>
-<link rel="stylesheet" href="./forest.css?v=26">
-<link rel="stylesheet" href="./glass.css?v=26">
-<script src="./forest-model.js?v=26"></script>
-<script src="./forest.js?v=26"></script>
+<link rel="stylesheet" href="./daily.css?v=27">
+<script src="./daily.js?v=27"></script>
+<link rel="stylesheet" href="./forest.css?v=27">
+<link rel="stylesheet" href="./glass.css?v=27">
+<script src="./forest-model.js?v=27"></script>
+<script src="./forest.js?v=27"></script>
 </head>
 <body>
   <header class="topbar">
@@ -1746,13 +1746,13 @@
 
             <div class="progress-track"><div class="progress-fill" style="width:${stats.pct}%"></div></div>
 
-            <div class="row-gap" style="flex-wrap:wrap">
+            <div class="row-gap task-entry">
               <input id="todo-input" class="input" style="flex:1;min-width:190px" placeholder="Add a task for ${esc(formatDateNice(todoSelectedDate))}…" onkeydown="if(event.key==='Enter')addTodoFromInput()" />
               ${forest.choices("todo-kind")}
               <select id="todo-tag" class="select" style="width:auto;min-width:110px">
                 ${['Morning', 'Afternoon', 'Evening', 'Anytime'].map(g => `<option value="${g}">${g}</option>`).join('')}
               </select>
-              <button class="btn btn-primary btn-sm" onclick="addTodoFromInput()">${ICONS.plus}<span>Add</span></button>
+              <button class="btn btn-primary btn-sm add-entry" onclick="addTodoFromInput()">${ICONS.plus}<span>Add</span></button>
             </div>
 
             ${visible.length === 0
@@ -2375,7 +2375,7 @@
               ${deferredInstallPrompt
                 ? `<button class="btn btn-primary btn-sm" onclick="triggerInstallApp()">${ICONS.download}<span>Install App</span></button>`
                 : `<button class="btn btn-secondary btn-sm" onclick="showInstallHelp()">${ICONS.download}<span>Add to Home Screen</span></button>`}
-              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v26.apk" download="Bhavesh-v26.apk">${ICONS.download}<span>Download APK · v26</span></a>
+              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v27.apk" download="Bhavesh-v27.apk">${ICONS.download}<span>Download APK · v27</span></a>
             </div>
           </section>` : ''}
 
