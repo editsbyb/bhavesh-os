@@ -137,7 +137,7 @@ def exercise(browser, previous, current):
 
 if __name__ == "__main__":
     with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v29.apk") as old, \
-            ZipFile(DOWNLOADS / "Bhavesh-v30.apk") as new:
+            ZipFile(DOWNLOADS / "Bhavesh-v31.apk") as new:
         chromium = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),
                                       args=["--enable-unsafe-swiftshader"])
         try:

@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 import os
 import mimetypes
 
-apk_path = Path(__file__).resolve().parents[1] / 'downloads' / 'Bhavesh-v30.apk'
+apk_path = Path(__file__).resolve().parents[1] / 'downloads' / 'Bhavesh-v31.apk'
 
 with sync_playwright() as pw, ZipFile(apk_path) as apk:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
@@ -142,7 +142,7 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     assert 'Reading' in page.inner_text('#moment28') and 'Page 2' in page.inner_text('#moment28')
     page.reload()
     js("navigate('books')")
-    assert 'Page 2 of 2' in page.inner_text('.resume15')
+    assert 'Page 2 / 2' in page.inner_text('.resume15')
     print('PDF persisted at page 2, quick exit ignored, reading thought on return passed')
     assert not errors, errors
     browser.close()

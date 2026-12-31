@@ -46,7 +46,7 @@ const books=(()=>{
  const downloads=new Map(),available=new Set()
  const pack=src=>'Hinglish files'
  function button(src,next=0,again=false){
-  return xbtn(again?'Retry download':'Download for Hinglish','books.install(\''+src+'\','+next+')',true)
+  return xbtn(again?'Phir download karo':'Hinglish ke liye download karo','books.install(\''+src+'\','+next+')',true)
  }
  async function modelReady(src){
   if(src==='hi'||available.has(src))return true
@@ -57,43 +57,43 @@ const books=(()=>{
  }
  function showPack(src,next,msg='',again=false){
   const box=xel('pack16');if(!box)return
-  if(!window.AndroidBridge?.model){box.innerHTML='<div class=dl16>For this page, open the PDF in the Android app.<br><a href="./v19.html">Get Bhavesh for Android</a></div>';return}
+  if(!window.AndroidBridge?.model){box.innerHTML='<div class=dl16>Yeh PDF Android app mein kholo.<br><a href="./v31.html">Android app lo</a></div>';return}
   const waiting=downloads.has(src)
-  box.innerHTML=`<div class=dl16><b>${waiting?'Downloading '+pack(src)+'…':'Offline Hinglish'}</b><small>${esc(msg||(waiting?'Keep the app open.':'One-time download · '+(src==='mr'?'about 60 MB':'about 30 MB')+'. Your PDF stays on this phone.'))}</small>${waiting?'<progress aria-label="Downloading"></progress>':button(src,next,again)}</div>`
+  box.innerHTML=`<div class=dl16><b>${waiting?'Downloading '+pack(src)+'…':'Offline Hinglish'}</b><small>${esc(msg||(waiting?'App khula rakho.':'Ek baar download · '+(src==='mr'?'kareeb 60 MB':'kareeb 30 MB')+'. PDF isi phone mein rahegi.'))}</small>${waiting?'<progress aria-label="Downloading"></progress>':button(src,next,again)}</div>`
  }
  async function install(src,next){
   const token=gen
   try{
    if(!downloads.has(src))downloads.set(src,native('model',src,true).then(result=>{
-    if(result!=='ready')throw Error('Language file unavailable.')
+    if(result!=='ready')throw Error('Language ki file nahi mili.')
     available.add(src)
    }).finally(()=>downloads.delete(src)))
    showPack(src,next)
    await downloads.get(src)
    if(token!==gen)return
-   if(xel('pack16'))xel('pack16').innerHTML='<small>✓ '+pack(src)+' ready offline</small>'
+   if(xel('pack16'))xel('pack16').innerHTML='<small>✓ '+pack(src)+' offline taiyaar hai</small>'
    if(next&&book&&record)await switchTo(next)
   }catch(e){if(token===gen)showPack(src,next,e.message,true)}
  }
  const store=()=>vault('put','shelf',shelf)
  const error=e=>{if(xel('status14'))xel('status14').textContent=e.message;else toast(e.message)}
  function page(){
-  if(!book){setTimeout(()=>library().catch(error),0);return '<div id=library14>Loading library…</div>'}
-  setTimeout(()=>{if(record)draw()},0);return `<div id=reader14><small>Opening book…</small></div>`
+  if(!book){setTimeout(()=>library().catch(error),0);return '<div id=library14>Kitaabein khul rahi hain…</div>'}
+  setTimeout(()=>{if(record)draw()},0);return `<div id=reader14><small>Kitaab khul rahi hai…</small></div>`
  }
  async function library(){
   const box=xel('library14');if(!box)return
-  try{shelf=await vault('get','shelf')||[]}catch(e){box.innerHTML='<p>PDF storage unavailable. Please check device storage.</p>'+guides.shelf();return}
-  const importPDF=`<label class="file14 import15">＋ Choose PDF<input hidden type=file accept="application/pdf" onchange="books.importFile(this.files[0]);this.value=''"></label>`
-  box.innerHTML=`<section class="importBox compact">
+  try{shelf=await vault('get','shelf')||[]}catch(e){box.innerHTML='<p>PDF nahi khul rahi. Phone ki storage check karo.</p>'+guides.shelf();return}
+  const importPDF=`<label class="file14 import15">＋ Apni PDF jodo<input hidden type=file accept="application/pdf" onchange="books.importFile(this.files[0]);this.value=''"></label>`
+  box.innerHTML=`${guides.shelf()}<section class="importBox compact">
    ${xrow(importPDF)}
    <small id=status14></small>
   </section>
-  ${shelf.length?'<h2>Continue reading</h2>':''}
+  ${shelf.length?'<h2>Meri PDF</h2>':''}
   ${shelf.map((b,i)=>`<div class=book15>
-    <button class=resume15 onclick="books.open(${i})"><span class=spine>${xicons[3]}</span><span><strong>${esc(b.title)}</strong><small>Page ${b.p} of ${b.pages}</small><progress aria-label="Last page opened" value="${b.p}" max="${b.pages}"></progress></span></button>
-    <button aria-label="Remove book" onclick="xconfirm('Remove book and its notes?','books.remove(${i})')">×</button></div>`).join('')}
-  <details class=info15><summary>How it works</summary><p>Tap the page number to jump. Tap Hinglish to convert just that page, then tap it again to see the original. The Android app can scan images and may need a one-time download. Your files stay on this device, outside text backups.</p></details>${guides.shelf()}`
+    <button class=resume15 onclick="books.open(${i})"><span class=spine>${xicons[3]}</span><span><strong>${esc(b.title)}</strong><small>Page ${b.p} / ${b.pages}</small><progress aria-label="Last page opened" value="${b.p}" max="${b.pages}"></progress></span></button>
+    <button aria-label="Remove book" onclick="xconfirm('Kitaab aur uske notes hata dein?','books.remove(${i})')">×</button></div>`).join('')}
+  <details class=info15><summary>PDF kaise padhein?</summary><p>Page number dabakar kahin bhi jao. Hinglish dabane par sirf wahi page badlega. Phir dabao toh asli page dikhega. Android par pehli baar language pack download ho sakta hai. PDF isi phone mein rehti hai.</p></details>`
  }
  async function load(file){
   const pdf=await import('./reader/pdf.min.mjs')
@@ -111,7 +111,7 @@ const books=(()=>{
   const token=++gen
   try{
    const language='Auto'
-   xel('status14').textContent='Opening…'
+   xel('status14').textContent='Khul rahi hai…'
    const item=shelf[index],blob=file||await vault('get',item.id)
    const pdf=await load(blob)
    if(token!==gen){pdf.destroy();return}
@@ -122,7 +122,7 @@ const books=(()=>{
    if(token!==gen){pdf.destroy();return}
    book=file?shelf[0]:item;doc=pdf;document.body.classList.add('in-book')
    render();await go(p||book.p)
-  }catch(e){error(Error('Unable to open PDF. Use an unlocked file under 120 MB, check storage and update Android System WebView. '+e.message))}
+  }catch(e){error(Error('PDF nahi khuli. Bina password ki 120 MB se chhoti file lo. Storage aur Android System WebView check karo. '+e.message))}
   finally{loading=false}
  }
  // Only time spent on a loaded, visible page counts. Celebrate on exit, never over the PDF.
@@ -174,7 +174,7 @@ const books=(()=>{
   const token=++gen
   book.p=p
   const panel=xel('reader14')
-  panel.innerHTML=xbtn('‹ Books','books.back()')+'<p id=status14>Reading page…</p>'
+  panel.innerHTML=xbtn('‹ Kitaabein','books.back()')+'<p id=status14>Page khul raha hai…</p>'
   try{
    const [page,r]=await Promise.all([doc.getPage(p),vault('get',book.id+'-'+p),store()])
    if(token!==gen)return
@@ -212,11 +212,11 @@ const books=(()=>{
  async function scan(){
   const token=gen
   try{
-   xel('status14').textContent='Reading this page…'
+   xel('status14').textContent='Page padh rahe hain…'
    const img=await picture();if(token!==gen)return
     let result=await native('recognize','hi',img.toDataURL('image/jpeg',.92).split(',')[1])
     if(token!==gen)return
-    if(!result.trim())throw Error('No text found. Try a clearer scan.')
+    if(!result.trim())throw Error('Text nahi mila. Saaf scan try karo.')
     if(result.startsWith('[[')){
      const ratio=source.getViewport({scale:1}).width/img.width
      rows=JSON.parse(result).map(([text,x,y,w,h])=>({text,x:x*ratio,y:(y+h*.84)*ratio,w:w*ratio,h:h*ratio}))
@@ -271,8 +271,8 @@ const books=(()=>{
    box.setAttribute('aria-label',textNow().slice(0,2000)||'PDF page')
   }catch(e){
    if(id!==renderID)return
-   if(mode){mode=0;draw();error(Error('Cannot overlay this page. Showing the original.'))}
-   else error(Error('Cannot render this PDF page. Try another page.'))
+   if(mode){mode=0;draw();error(Error('Hinglish nahi lag paayi. Asli page dikha rahe hain.'))}
+   else error(Error('Yeh page nahi khula. Doosra page try karo.'))
   }
  }
  async function switchTo(i){
@@ -296,26 +296,26 @@ const books=(()=>{
      mode=i;draw();return
     }
     src=lang();st=xel('status14')
-    st.textContent='Checking offline files…'
+    st.textContent='Offline files dekh rahe hain…'
     const ok=await modelReady(src)
     if(token!==gen)return
     if(!ok){st.textContent='';showPack(src,i);if(downloads.has(src))install(src,i);return}
     const hi=[],parts=partsForPage()
     for(const part of parts){
-     st.textContent=`Translating page ${book.p} · ${hi.length+1}/${parts.length}`
+     st.textContent=`Hinglish ban rahi hai · Page ${book.p} · ${hi.length+1}/${parts.length}`
      const result=src==='hi'||!/[a-zA-Zऀ-ॿ]/.test(part)?part:await native('translate',src,part)
      if(token!==gen)return
-     if(!result.trim())throw Error('Could not translate this line. Try again.')
+     if(!result.trim())throw Error('Is line ko phir try karo.')
      hi.push(result)
     }
     record.hindi=hi;record.layoutVersion=version;record.lang=langName(src)
-    await persist().catch(()=>toast('Translated. Low storage prevented saving.'))
+    await persist().catch(()=>toast('Hinglish ban gayi par storage kam hai. Save nahi hua.'))
    }
    if(token===gen){mode=i;draw();window.scrollTo(0,0)}
   }catch(e){
    if(token!==gen)return
    available.delete(src)
-   st.textContent='Could not translate this page.'
+   st.textContent='Is page ki Hinglish nahi ban paayi.'
    if(src!=='hi')showPack(src,i,e.message,true)
   }finally{
    if(token===gen)xel('hing18')?.setAttribute('aria-busy','false')
@@ -332,7 +332,7 @@ const books=(()=>{
   const box=xel('reader14');if(!box||!record)return
   const {p,pages}=book
   box.innerHTML=`<div class=bookhead>
-   <button onclick="books.back()" aria-label="Back to Books">‹ Books</button><strong>${esc(book.title)}</strong>
+   <button onclick="books.back()" aria-label="Back to Books">‹ Kitaabein</button><strong>${esc(book.title)}</strong>
    <div class=zoom18>
     <button aria-label="${reading()?'Smaller text':'Zoom out'}" onclick="books.zoom(-1)">−</button>
     <button aria-label="${reading()?'Reset text size':'Reset zoom'}" id=z17 onclick="books.zoom(0)"></button>
@@ -355,15 +355,15 @@ const books=(()=>{
   <small role=status id=status14></small>
   <div id=pack16></div>
   <div class=leaf19><div id=scan14 class=pdf17 aria-busy=true></div></div>
-  <details class=shelf15><summary>Notes &amp; recall ${record.note?'· Saved':''}</summary><textarea rows=3 placeholder="Write what you learned…" oninput="books.note(this.value)">${esc(record.note)}</textarea>
-   ${xbtn('Recall quiz','books.quiz()')}</details></div>`
+  <details class=shelf15><summary>Notes aur sawaal ${record.note?'· Saved':''}</summary><textarea rows=3 placeholder="Kya samjha? Yahan likho…" oninput="books.note(this.value)">${esc(record.note)}</textarea>
+   ${xbtn('Yaad hai?','books.quiz()')}</details></div>`
   sizeButtons();display()
  }
  function quiz(){
-  if(!textNow().trim())return toast('Tap Hinglish to read this scanned page first.')
+  if(!textNow().trim())return toast('Pehle Hinglish dabao.')
   const line=textNow().split(/[.!?।\n]/).map(x=>x.trim()).sort((a,b)=>b.length-a.length)[0]
   const key=line.split(/\s/).sort((a,b)=>b.length-a.length)[0]
-  openModal(`<div class=x14><h2>What word is missing?</h2><p>${esc(line.replace(key,' ______ '))}</p><details><summary>Reveal</summary>${esc(key)}</details><h3>How would you use this idea today?</h3>${xbtn('Back to notes','closeModal()')}</div>`)
+  openModal(`<div class=x14><h2>Kaunsa shabd chhoota?</h2><p>${esc(line.replace(key,' ______ '))}</p><details><summary>Jawaab dekho</summary>${esc(key)}</details><h3>Is baat ka matlab kya hai?</h3>${xbtn('Notes par lauto','closeModal()')}</div>`)
  }
  return {native,install,
   jump(open){
@@ -398,7 +398,7 @@ const books=(()=>{
     scroller.scrollTop=area.offsetTop+zoom*y-scroller.clientHeight/2
    }
   },
-  page,open,importFile:f=>f&&open(-1,1,f),leave(route){if(route!=='books'&&(book||loading))leave()},back,go,quiz,
+  page,open,importFile:f=>f&&open(-1,1,f),leave(route){if(route!=='books'){guides.close();if(book||loading)leave()}},back,go,quiz,
   note(v){record.note=v;persist().catch(error)},
   async remove(index){const b=shelf.splice(index,1)[0];await store();await vault('delete',b.id);for(const p of b.saved)await vault('delete',b.id+'-'+p);library()}
  }

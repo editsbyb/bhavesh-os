@@ -8,6 +8,7 @@ def bundledAssets = layout.buildDirectory.dir('generated/bhavesh/assets')
 def syncWebAssets = tasks.register('syncWebAssets', Sync) {
     from(webRoot) {
         include 'index.html', '*.css', '*.js', '*.woff2', '*-LICENSE.txt', 'manifest.webmanifest'
+        exclude 'reader/scenes.png'
         include 'island/**', 'icons/**', 'reader/**', 'waves/**'
     }
     into bundledAssets
@@ -40,8 +41,8 @@ android {
         applicationId 'com.bhavesh.studio'
         minSdk 24
         targetSdk 35
-        versionCode 3000
-        versionName '30.0'
+        versionCode 3100
+        versionName '31.0'
     }
     sourceSets.main.assets.srcDirs = [bundledAssets]
     if (keystorePath) {

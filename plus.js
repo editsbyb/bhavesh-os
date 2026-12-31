@@ -22,13 +22,13 @@ async function vault(op,key,value){
  })
 }
 const plus14=(()=>{
- const modules=['focus','body','sleep','books'],labels=['Focus','Workout','Sleep','Books']
+ const modules=['focus','body','sleep','books'],labels=['Focus','Workout','Sleep','Kitaabein']
  const levels=['Beginner','Intermediate','Advanced'],mins=[10,15,20,30,40]
  const data=()=>state.personal ||= {habits:[],workouts:[]}
  const shortcuts=()=>`<div class="xlinks">${modules.map((m,i)=>`<button onclick="navigate('${m}')">${i===0?ICONS.focus:xicons[i]}${labels[i]}</button>`).join('')}</div>`
  function page(route){
   const i=modules.indexOf(route)
-  return `<section class="x14"><h1>${['Focus','Home workout','Guided sleep','Books'][i]}</h1>${[null,workout,sleep,books.page][i]()}</section>`
+  return `<section class="x14"><h1>${['Focus','Home workout','Guided sleep','Kitaabein'][i]}</h1>${[null,workout,sleep,books.page][i]()}</section>`
  }
  const drills=[
  ['March','Stand tall. Lift one knee, lower it, then switch sides.', 'M80 44V86L60 138M80 86L104 138M51 78L80 55L110 79','M80 44V86L60 138M80 86L112 86L112 120M52 40L80 55L107 81'],

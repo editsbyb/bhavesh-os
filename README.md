@@ -1,6 +1,6 @@
 # Bhavesh
 
-[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v30 for Android](https://editsbyb.github.io/bhavesh-os/v30.html)
+[Open the web app](https://editsbyb.github.io/bhavesh-os/) · [Download Bhavesh v31 for Android](https://editsbyb.github.io/bhavesh-os/v31.html)
 
 Bhavesh is a personal workspace for tasks, notes, income and expenses, daily challenges, focus sessions, home workouts, reading and sleep.
 
@@ -20,7 +20,8 @@ Tap the tree beside Money to explore from any tab. Tap **Preview** above the can
 
 **Growth follows 365 productive days.** The first XP-earning activity on each distinct local date advances growth once. Additional completions still earn XP. Earlier saved days count and previously unlocked scenery and islands are retained. Each 24 hours without completed work reduces growth by one day to a minimum of zero, when the tree dries out. Complete work on consecutive dates to restore a temporary deduction. Planned rest and vacations pause decay. History records the reasons and recovery dates. Completed gaps before the update are protected. The current gap counts.
 
-**Books** includes 47 original two-page Hinglish guides with 12 shared offline scenes. Scroll to the end and press Done to earn 10 XP and 5 coins once per page. Each completion is recorded in the forest ledger, including in JSON backups. PDF import is separate. Run tests/guides_mobile.py and tests/forest_decay.py against the packaged APK with Playwright.
+**Kitaabein** includes an illustrated offline Bhagavad Gita. Sanskrit and Roman readings are adapted from [gita/gita verse.json](https://github.com/gita/gita/blob/main/data/verse.json) ([Unlicense](reader/gita-LICENSE.txt)). Chapter 13 presents the opening question separately and numbers the remaining 34 verses from 1. Each of the 700 verses has a concise original Hinglish explanation. Illustrations are shared per chapter and examples per passage. This is a reading aid, not a critical edition. Search with 2.47 or a phrase, then scroll to Padh liya. Rewards persist in the Forest ledger. The old sample guides have been retired. Imported PDFs stay on the device. Run node tests/gita.test.cjs and python tests/guides_mobile.py.
+
 
 | Productive day | Growth |
 | --- | --- |
@@ -49,7 +50,7 @@ The renderer lives in `island/world.mjs` and uses the local Three.js r180 bundle
 
 ## Android
 
-The signed v30 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v30.apk) on your phone. Choose **Update**.
+The signed v31 APK supports ARM phones running Android 7 or later. To update a compatible installation, keep the app installed, export a backup in Settings and open the [APK](downloads/Bhavesh-v31.apk) on your phone. Choose **Update**.
 
 - **Anti-To-Do** sits below the tasks on Home and To-Do. Use Add to save one rule at a time or set three together. Edit the list to change or remove rules. Tick them at night and review them in daily history. Rules are included in JSON backups.
 - **Retro glass** starts fading after 48 hours away or without completing tasks, rules, exercises, challenge steps or focus sessions. Returning or finishing something starts a two-day recovery. In Settings, preview the effect, turn it off or use Reset look without erasing progress. This clock stays on your device.
