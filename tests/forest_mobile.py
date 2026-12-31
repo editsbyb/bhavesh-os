@@ -77,8 +77,11 @@ def exercise(browser, previous, current):
     print("Challenge page, ticks, persistence, duplicate protection and daily lock passed.")
     page.locator("#dock button").first.click()
     # Reach the mature forest without waiting months. This state exists only in this test profile.
-    js("""ForestModel.append(state.forest, {id:'test',name:'Milestone',type:'skill',points:50000},
-          Date.now()); forest.explore()""")
+    js("""const f=state.forest=ForestModel.migrate({todos:[],studio:{sessions:[]}},Date.now());
+          f.since=Date.now()-364*ForestModel.DAY;
+          for(let i=0;i<365;i++)ForestModel.append(f,{id:'test'+i,name:'Milestone',type:'skill',points:40},
+            f.since+i*ForestModel.DAY);
+          forest.explore()""")
     page.wait_for_function("forest.info()?.targets.length > 50")
     canvas = page.locator("#forest-stage canvas")
     rect = canvas.bounding_box()
@@ -133,8 +136,8 @@ def exercise(browser, previous, current):
 
 
 if __name__ == "__main__":
-    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v27.apk") as old, \
-            ZipFile(DOWNLOADS / "Bhavesh-v28.apk") as new:
+    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v28.apk") as old, \
+            ZipFile(DOWNLOADS / "Bhavesh-v29.apk") as new:
         chromium = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),
                                       args=["--enable-unsafe-swiftshader"])
         try:

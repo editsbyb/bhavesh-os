@@ -1,15 +1,32 @@
 // The log is append-only. Geometry, health and history are derived, never stored as screenshots.
 const ForestModel=(()=>{
-  const DAY=86400000, UNIT=10000, MAX=50000;
+  const DAY=86400000, UNIT=10000, MAX=50000, YEAR=365;
   const kinds={task:['Task',20],skill:['Skill learning',40],client:['Client work',60],upload:['Content upload',80]};
-  const milestones=[[0,'Golden seed'],[100,'Green shoot'],[500,'First tree'],[1000,'Wildflower meadow'],[2500,'Butterfly grove'],[5000,'River & wooden bridge'],[10000,'Peaks & waterfall'],[20000,'Wildlife & dense forest'],[50000,'Magical ecosystem']];
+  // Productive days, label and renderer stage. Stages reuse the existing mesh thresholds.
+  const milestones=[[0,'Golden seed',0],[1,'Green shoot',100],[14,'First tree',500],
+    [30,'Wildflower meadow',1000],[60,'Butterfly grove',2500],[100,'River & wooden bridge',5000],
+    [160,'Peaks & waterfall',10000],[240,'Wildlife & dense forest',20000],[YEAR,'Magical ecosystem',MAX]];
+  function growth(days){
+    if(days>=YEAR)return MAX;
+    const i=milestones.findIndex(([d])=>d>days);
+    const [a,,lo]=milestones[i-1],[b,,hi]=milestones[i];
+    return lo+Math.floor((days-a)*(hi-lo)/(b-a));
+  }
+  // v28 islands already earned stay available. Capture the floor once, never on preview.
+  function upgrade(f){
+    if(f.legacyXP===undefined)f.legacyXP=f.log.at(-1)?.xp||0;
+    if(!Number.isFinite(f.legacyXP)||f.legacyXP<0||f.legacyXP>(f.log.at(-1)?.xp||0))throw Error('Invalid legacy XP');
+  }
+  function stageAt(f,days,xp){
+    return Math.max(growth(days),Math.min(xp,f.legacyXP||0));
+  }
   const themes=['Evergreen','Cherry blossom','Tropical forest','Autumn woods','Snow peaks','Bamboo forest'];
   const relics=['Sunstone','Moon quartz','Sea glass','Amethyst','Rose crystal','Jade'];
   const day=t=>{const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
   const serial=d=>Math.round(Date.parse(d+'T00:00:00Z')/DAY);
   const shift=(d,n)=>new Date((serial(d)+n)*DAY).toISOString().slice(0,10);
   const local=d=>Date.parse(d+'T00:00:00');
-  const fresh=now=>({version:1,since:now,log:[],breaks:[],quality:1,battery:false,warnings:true,seed:Math.floor(Math.random()*1e6)});
+  const fresh=now=>({version:1,legacyXP:0,since:now,log:[],breaks:[],quality:1,battery:false,warnings:true,seed:Math.floor(Math.random()*1e6)});
   function task(t){return {id:'t:'+t.id,name:t.text,points:kinds[t.kind]?.[1]||20,type:t.kind||'task'};}
   function focus(s){return s.mode==='focus'&&s.minutes>=15?{id:'f:'+s.id,name:s.label+' · '+s.minutes+' min',points:Math.floor(s.minutes),type:'focus'}:null}
   const workout=w=>({id:'w:'+w.id,name:'Home workout · '+w.minutes+' min',points:40,type:'workout'});
@@ -124,25 +141,43 @@ const ForestModel=(()=>{
   function snapshot(f,at=Date.now()){
     const last=lastAt(f,at),xp=last?.xp||0,date=day(at);
     const streak=last&&(date===last.date||continuation(f,last.date,date))?last.streak:0;
-    const amount=islands(xp);
-    const next=milestones.find(([target])=>target>xp)||[MAX+UNIT*amount,'Island '+(amount+1)+' · '+themes[theme(amount)]];
+    const active=new Set(),relicsSeen=new Set();
+    let gold=0;
+    for(const a of f.log){
+      if(a.at>at)break;
+      active.add(a.date);
+      if(a.weekly)gold++;
+      if(a.relic>=0)relicsSeen.add(a.relic);
+    }
+    const days=Math.min(YEAR,active.size),stage=stageAt(f,days,xp);
+    const amount=islands(days===YEAR?xp:Math.min(xp,f.legacyXP||0));
+    const next=milestones.find(([,,threshold])=>threshold>stage);
+    const islandTarget=MAX+UNIT*amount;
     const windowStart=Math.max(serial(day(f.since)),serial(date)-6);
     const start=local(shift(date,windowStart-serial(date)));
     const pace=(xp-(lastAt(f,start-1)?.xp||0))/Math.max(1,serial(date)-windowStart+1);
+    const eta=pace>0?Math.ceil(Math.max(0,islandTarget-xp)/pace):null;
     const vitality=health(f,at,last),damage=100-vitality;
-    const trees=count(xp),dead=damage>=62?Math.ceil(trees*Math.min(.92,.22+(damage-62)*.02)):0;
+    const trees=stage>=MAX?64:count(stage),dead=damage>=62?Math.ceil(trees*Math.min(.92,.22+(damage-62)*.02)):0;
     const total=trees*amount;
-    const relicsSeen=new Set();
-    let gold=0;
-    for(const a of f.log){if(a.at>at)break;if(a.weekly)gold++;if(a.relic>=0)relicsSeen.add(a.relic);}
-    return {at,xp,level:1+Math.floor(Math.sqrt(xp/25)),streak,amount,next,
-      eta:pace>0?Math.ceil((next[0]-xp)/pace):null,health:Math.round(vitality),damage,
+    return {at,xp,level:1+Math.floor(Math.sqrt(xp/25)),streak,amount,next,days,stage,islandTarget,eta,
+      health:Math.round(vitality),damage,
       total,trees,dead,living:total-dead*amount,gold,relics:[...relicsSeen],
       rest:f.breaks.find(r=>r.from<=at&&r.to>at),rain:!!(last?.healed&&at-last.at<120000),last};
   }
-  function origin(f,i,island){
-    const threshold=island?MAX+island*UNIT:Math.max(500+i*250,(i-8)*500,(i-29)*1500);
-    return f.log.find(e=>e.xp>=threshold);
+  // Read-only projection. Never add an activity, earn a reward or change the saved weather.
+  function preview(s){
+    return {...s,preview:true,stage:MAX,days:YEAR,trees:64,dead:0,damage:0,health:100,
+      living:64*s.amount,total:64*s.amount,rain:false,next:undefined};
   }
-  return {DAY,kinds,milestones,themes,relics,day,serial,shift,local,plan,append,migrate,task,focus,step,workout,goals,snapshot,origin,due,theme};
+  function origin(f,i,island){
+    const seen=new Set();
+    for(const event of f.log){
+      seen.add(event.date);
+      const stage=stageAt(f,seen.size,event.xp);
+      const opened=islands(seen.size>=YEAR?event.xp:Math.min(event.xp,f.legacyXP||0));
+      if(island<opened && (i<0?stage>=100:(stage>=MAX?64:count(stage))>i))return event;
+    }
+  }
+  return {DAY,YEAR,upgrade,preview,kinds,milestones,themes,relics,day,serial,shift,local,plan,append,migrate,task,focus,step,workout,goals,snapshot,origin,due,theme};
 })();

@@ -57,18 +57,19 @@ def exercise(browser, previous, current):
     js("""window.sounds=[];const A=window.Audio;
         window.Audio=function(src){let a=new A(src);sounds.push(a);return a};
         window.base=JSON.stringify({...state.forest, log:[]});""")
-    for xp, key in [(0,'orbit'),(100,'sprout'),(500,'canopy'),(2500,'grove'),(5000,'river'),(20000,'fauna')]:
-        js("""xp=>{
+    for days, key in [(0,'orbit'),(1,'sprout'),(14,'canopy'),(60,'grove'),(100,'river'),(240,'fauna')]:
+        js("""days=>{
             const f=state.forest=JSON.parse(base);
-            f.ambience=xp>0;
-            if(xp)ForestModel.append(f,{id:'sound',type:'task',name:'Test',points:xp},Date.now());
-        }""",xp)
+            f.ambience=days>0;
+            f.since=Date.now()-Math.max(0,days-1)*ForestModel.DAY;
+            for(let n=0;n<days;n++)ForestModel.append(f,{id:'sound'+n,type:'task',name:'Test',points:20},f.since+n*ForestModel.DAY);
+        }""",days)
         page.locator('#run-shortcut').click()
-        if not xp:
+        if not days:
             assert js("sounds.length===0")
             page.locator("#life-sound").click()
         page.wait_for_function("sounds.at(-1)?.currentTime>.09 && !sounds.at(-1).paused")
-        assert js("sounds.at(-1).dataset.scene")==key, (xp,js('sounds.at(-1).src'))
+        assert js("sounds.at(-1).dataset.scene")==key, (days,js('sounds.at(-1).src'))
         assert js("sounds.filter(a=>!a.paused).length===1")
         assert js("state.forest.ambience")
         if key=='fauna':
@@ -79,8 +80,8 @@ def exercise(browser, previous, current):
         print("Playback and stop passed", key)
     assert not errors,errors
 if __name__ == "__main__":
-    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v27.apk") as old, \
-            ZipFile(DOWNLOADS / "Bhavesh-v28.apk") as new:
+    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v28.apk") as old, \
+            ZipFile(DOWNLOADS / "Bhavesh-v29.apk") as new:
         chromium = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),
                                       args=["--enable-unsafe-swiftshader"])
         try:

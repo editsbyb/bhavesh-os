@@ -103,3 +103,36 @@ body.life-open{overflow:hidden}
  .life-vitals{gap:8px;padding-inline:10px}
  #life-next strong{font-size:14px}
 }
+
+/* Annual growth meter. Preview uses the same interactive canvas and camera. */
+.life .life-vitals{gap:9px}
+.life .life-vitals button{min-height:44px;align-self:center;justify-content:center}
+.life .life-score{white-space:nowrap}
+.life #life-xp{font-variant-numeric:tabular-nums}
+.life #life-preview{
+  color:#2d1907;background:linear-gradient(135deg,#ffcb83,#ff8e34);
+  box-shadow:inset 0 1px 0 #fff5;border:1px solid #ffaa5652;gap:6px;
+  font-weight:780;line-height:1.2;padding:9px 15px
+}
+#life-preview:disabled{opacity:.48}
+#life-preview svg{width:19px;height:19px}
+.life.previewing :is(header,footer,.life-vitals,#life-top,#life-zoom){display:none}
+#life-future{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(20px,5vh,60px) 12px clamp(18px,4vh,44px);background:linear-gradient(#090d2847,transparent 25% 78%,#09122569)}
+.future-caption{color:white;text-align:center;text-shadow:0 2px 12px #081733a8}
+.future-caption span{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffe5b7;font-size:11px;font-weight:800;letter-spacing:2.4px}
+.future-caption strong{display:block;letter-spacing:-1.7px;font-size:clamp(29px,5vh,44px);line-height:1.18;margin-top:5px}
+#life-return{pointer-events:auto;display:flex;align-items:center;gap:8px;border:1px solid #ffffff50;box-shadow:0 5px 24px #04091a35,inset 0 1px #ffffff25;color:#fff;background:#0a192bbd;min-height:50px;border-radius:32px;padding:8px 12px 8px 18px;font-weight:730;font-size:14px}
+#life-countdown{color:#ffe3b8;background:#ffca7b21;border-radius:30px;min-width:42px;padding:5px 8px;font-size:12px;font-variant-numeric:tabular-nums}
+@media(max-width:375px){
+ .life .life-vitals{gap:7px}
+ .life .life-vitals button,.life #life-preview{font-size:12px;padding-inline:10px}
+}
+@media(max-height:510px){
+ .life.exploring:not(.previewing) .life-vitals{display:flex;position:absolute;z-index:3;right:12px;bottom:12px;padding:0}
+ .life.exploring .life-vitals :is(#life-progress,#life-health){display:none}
+ .life.exploring:not(.replay) #life-zoom{bottom:66px}
+ #life-future{flex-direction:row;align-items:flex-start;padding:12px}
+ #life-return{align-self:flex-end}
+ .future-caption strong{font-size:23px}
+ .future-caption span{font-size:10px}
+}

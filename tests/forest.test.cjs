@@ -51,6 +51,7 @@ test('24h through 15d decay, tree provenance and recovery after restarting',()=>
  const f=newForest();
  M.append(f,work(1,500),T);
  M.append(f,work(2,49500),T);
+ delete f.legacyXP;M.upgrade(f); // Previously matured v28 forest.
  assert.equal(M.origin(f,0,0).id,'t:1');assert.equal(M.origin(f,1,0).id,'t:2');
  for(const [days,h] of [[.99,100],[1,94],[2,83],[3,72],[5,55],[7,38],[15,4]]){
   const snap=M.snapshot(f,T+D*days);assert.equal(snap.health,h);
@@ -76,29 +77,74 @@ test('Planned rest and vacation protect health and streak, expire and never add 
  assert.equal(M.append(f,work(2),T+5*D).streak,2);
  assert.equal(M.snapshot(f,T+6*D).health,94);
 });
-test('Milestones, estimates and recurring islands',()=>{
- const f=newForest();let sum=0;
- assert.equal(M.snapshot(f,T).eta,null);
- for(const [n,xp] of [20,100,500,1000,2500,5000,10000,20000,50000,60000,110000,350000].entries()){
-  M.append(f,work(n,xp-sum),T+n);sum=xp;
-  const s=M.snapshot(f,T+n);
-  assert.ok(s.next[0]>xp);assert.equal(s.amount,Math.max(1,1+Math.floor((xp-50000)/10000)));
-  if(xp===20)assert.equal(s.eta,4);
-  if(xp>=500)assert.ok(M.origin(f,s.trees-1,s.amount-1));
+test('A new forest takes 365 productive local dates regardless of XP or idle time',()=>{
+ const f=newForest();
+ assert.equal(M.snapshot(f,T).days,0);
+ const first=M.append(f,work(0,60000),T);
+ M.append(f,work('extra'),T+1);
+ assert.equal(M.snapshot(f,T+D*100).days,1);
+ assert.equal(M.snapshot(f,T+D*100).amount,1);
+ assert.equal(M.snapshot(f,T+D*100).trees,0);
+ assert.equal(M.origin(f,-1,0),first);
+ const midnight=M.local(M.shift(M.day(T),1));
+ assert.equal(M.snapshot(f,midnight-1).days,1);
+ M.append(f,work(1),midnight);
+ assert.equal(M.snapshot(f,midnight).days,2);
+ for(let n=2;n<365;n++)M.append(f,work(n),T+n*D);
+ for(const [days,,stage] of M.milestones.slice(1)){
+  const s=M.snapshot(f,T+(days-1)*D);
+  assert.equal(s.days,days);
+  assert.equal(s.stage,stage);
+  assert.equal(s.amount,days<365?1:1+Math.floor((s.xp-50000)/10000));
  }
- assert.equal(M.snapshot(f,T+10*D).eta,null);
+ assert.ok(M.snapshot(f,T+363*D).stage<50000);
+ assert.equal(M.snapshot(f,T+364*D).next,undefined);
+ const reboot=JSON.parse(JSON.stringify(f));
+ M.upgrade(reboot);
+ assert.equal(M.snapshot(reboot,T+364*D).trees,64);
+ assert.equal(M.snapshot(reboot,T+364*D).days,365);
+ M.append(reboot,work(365,25000),T+365*D);
+ assert.equal(M.snapshot(reboot,T+365*D).days,365);
+ assert.ok(M.snapshot(reboot,T+365*D).amount>M.snapshot(f,T+364*D).amount);
 });
-test('Every tree points to the exact activity that first grew it at every growth rate',()=>{
+test('Low XP still reaches full growth, with tree provenance and island estimates',()=>{
  const f=newForest();
  let total=0;
- for(let n=1;n<=600;n++){
-  const entry=M.append(f,work(n,100),T+n);
-  const s=M.snapshot(f,T+n);
-  for(let k=total;k<s.total;k++){
-   const island=Math.floor(k/64),tree=k%64;
-   assert.equal(M.origin(f,tree,island),entry,'tree '+tree+' on island '+island);
-  }
-  total=s.total;
+ for(let n=0;n<365;n++){
+  const entry=M.append(f,work(n),T+n*D);
+  const s=M.snapshot(f,T+n*D);
+  assert.ok(s.trees>=total);
+  if(n<364)assert.ok(s.trees<64);
+  for(let k=total;k<s.trees;k++)assert.equal(M.origin(f,k,0),entry);
+  total=s.trees;
  }
- assert.equal(total,128);
+ const mature=M.snapshot(f,T+364*D);
+ assert.ok(mature.xp<50000);assert.equal(total,64);
+ assert.ok(mature.eta>0);
+ assert.equal(M.snapshot(f,T+375*D).eta,null);
+ const extra=M.append(f,work('next',60000-mature.xp),T+376*D);
+ assert.equal(M.snapshot(f,T+376*D).amount,2);
+ assert.equal(M.origin(f,63,1),extra);
+});
+test('Preview does not grant activity, heal, or change XP, history or camera preferences',()=>{
+ const f=newForest();M.append(f,work(1),T);
+ const s=M.snapshot(f,T+15*D),before=JSON.stringify([f,s]);
+ const full=M.preview(s);
+ assert.equal(full.days,365);assert.equal(full.health,100);assert.equal(full.dead,0);
+ assert.equal(full.xp,s.xp);assert.equal(full.trees,64);
+ assert.equal(JSON.stringify([f,s]),before);
+ assert.equal(M.snapshot(f,T+15*D).health,4);
+});
+test('Older saves retain XP unlocks and timestamps, extra tasks cannot raise their migration floor',()=>{
+ const f=newForest();delete f.legacyXP;
+ M.append(f,work(1,5000),T);
+ M.upgrade(f);
+ assert.equal(M.snapshot(f,T).stage,5000);
+ M.append(f,work(2,46000),T+1);M.upgrade(f);
+ assert.equal(M.snapshot(f,T+1).stage,5000);
+ assert.equal(M.snapshot(f,T+1).xp,51000);
+ const old=newForest();delete old.legacyXP;
+ M.append(old,work(1,80000),T);M.upgrade(old);
+ assert.equal(M.snapshot(old,T).amount,4);
+ assert.equal(M.origin(old,0,3).id,'t:1');
 });

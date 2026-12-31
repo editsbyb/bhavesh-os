@@ -378,6 +378,7 @@ export function createWorld(canvas,onPick){
 
  let world,config,stats,idx=0,quality=1,sceneSeed,theme;
  let anim=[],targets=[],theta=.32,phi=.365,zoom=1,pan=0,panY=0,base=0,amp=0;
+ let liveCamera,flyBy=0;
  let visible=false,loop=0,last=0,time=0,frames=0,width=0,height=0,burstStart=-10,burstPos;
  let reduced=false,weather,rain=false,worldKey='';
  const ray=new T.Raycaster(),pointer=new Map();
@@ -413,10 +414,10 @@ export function createWorld(canvas,onPick){
  }
  function rebuild(){
   cleanup();world=new T.Group();scene.add(world);
-  const {xp,damage}=stats,dry=clamp(damage/93),wither=clamp((damage-23)/56),yellow=clamp((damage-11)/45);
-  const snow=theme===4,trop=theme===2,bamboo=theme===5,magic=xp>=50000;
+  const {stage,damage}=stats,dry=clamp(damage/93),wither=clamp((damage-23)/56),yellow=clamp((damage-11)/45);
+  const snow=theme===4,trop=theme===2,bamboo=theme===5,magic=stage>=50000;
   const pal=themes[theme],random1=random(sceneSeed),r=random1;
-  const river=xp>=5000,falls=xp>=10000;
+  const river=stage>=5000,falls=stage>=10000;
   const shadows=new Batch(),uv=[],grove=new Batch();
   function shade(x,y,z,r){
    const d=1.23*r,h=y+.028;
@@ -626,11 +627,11 @@ export function createWorld(canvas,onPick){
    targets.push({i,center,w,h,alive,obj,start,end:grove.pos.length/9});
    shade(x,y,z,w*.94);
   }
-  if(xp<500){
+  if(stage<500){
    const seedling=new Batch();
    const y=ground(0,0);
-   const live=xp>=100;
-   const h=live?1.23+(xp-100)/510:.72+xp*.002;
+   const live=stage>=100;
+   const h=live?.69+(stage-100)/437:.72+stage*.002;
    for(let n=0;n<3;n++){
     const b=new Batch(),d=1.25+n*.29;
     for(let i=0;i<42;i++){
@@ -657,7 +658,7 @@ export function createWorld(canvas,onPick){
     const tipLight=C('#c7ee68').lerp(C('#d9a848'),yellow);
     for(let j=0;j<6;j++){
      const a=j*2.4+.23,cs=cos(a),sn=sin(a);
-     const base=stem(.31+.134*j),length=1.08-j*.068;
+     const base=stem(.31+.134*j),length=(1.08-j*.068)*(.56+clamp((stage-100)/400)*.44);
      const blade=(t,side)=>{
       const breadth=pow(Math.max(0,sin(t*PI)),.79)*length*.328;
       const out=length*t*(1-j*.051);
@@ -698,7 +699,10 @@ export function createWorld(canvas,onPick){
    const b=new Batch(),y=ground(x,z),u=random(3213+i*321+sceneSeed);
    const dead=i>=stats.trees-stats.dead,rare=i<stats.gold||magic&&i%17===0;
    const treeH=(i===0?3.66:1.12+u()*1.26)*(i>0&&x>1&&z>-.3?.69:z>1.5?.73:1)*(i>24?.75:1);
-   const H=treeH*(1-wither*.12),W=H*(i===0?.38:.34);
+   // Saplings thicken a little on each active day, even between unlocks.
+   const age=clamp((stats.days-14)/351);
+   const growth=magic?1:i===0?.51+.49*pow(age,.62):.78+.22*age;
+   const H=treeH*growth*(1-wither*.12),W=H*(i===0?.38:.34);
    const pine=(theme===4||theme===0&&i%3===1||theme===3&&i%4===3);
    const trunk=tint('#865334',.79+u()*.54);
    const leaf=(n,k=1)=>tint(C(rare?['#cb7418','#ffb428','#ffdf65'][n]:pal[2+n])
@@ -791,7 +795,7 @@ export function createWorld(canvas,onPick){
    if(rare&&!dead)glow(x,y+H*.76,z,W*2.25);
    grow(b,x,y,z,i,H,W,!dead);
   }
-  if(xp>=1000){
+  if(stage>=1000){
    const blades=[660,1590,2600][quality],rn=random(sceneSeed+17);
    for(let i=0;i<blades;i++){
     const x=rn()*8.9-4.45,z=rn()*7.6-3.8;
@@ -812,7 +816,7 @@ export function createWorld(canvas,onPick){
     }
    }
   }
-  if(xp>=20000&&damage<86){
+  if(stage>=20000&&damage<86){
    // Two foxes with articulated limbs on a short path along the front shore.
    for(let k=0;k<2;k++){
     const fox=new T.Group(),body=new Batch(),coat=snow?'#fffcf5':'#ed6726';
@@ -844,7 +848,7 @@ export function createWorld(canvas,onPick){
    }
   }
   if(damage<68){
-   for(let i=0;i<(river?11:xp>=2500?7:0);i++){
+   for(let i=0;i<(river?11:stage>=2500?7:0);i++){
     const bird=i>=7,sz=bird?.21:.102;
     const g=new T.Group();world.add(g);
     const b=new Batch();
@@ -916,19 +920,19 @@ export function createWorld(canvas,onPick){
       const tree=treeSpots[i%treeSpots.length];
       array[k]=tree[0]+.42*sin(s+t);array[k+1]=2.65-2.44*((b+t*.18)%1);array[k+2]=tree[1]+.51*cos(t+c*4);
      }else{
-      const d=xp<500?.57+1.29*b:1+3.99*b;
+      const d=stage<500?.57+1.29*b:1+3.99*b;
       array[k]=sin(s+t*.13)*d;array[k+1]=.56+2.05*c+.32*sin(2*t+17*b);array[k+2]=cos(s+t*.13)*d;
      }
     }
     g.attributes.position.needsUpdate=true;
    });
   }
-  if((weather.day<.58||xp<500||magic)&&damage<85)motes(xp<500?26:62,'#ffe762',.184,'fireflies');
+  if((weather.day<.58||stage<500||magic)&&damage<85)motes(stage<500?26:62,'#ffe762',.184,'fireflies');
   if(rain)motes(quality===0?130:320,'#c2f5ff',.052,'rain');
   if(treeSpots.length&&damage>=17&&damage<90)motes(29,'#ec9639',.074,'leaves');
   motes(72,'#ffd735',.32,'burst');
-  if(magic||xp<500)for(let i=0;i<6;i++){
-   const a=i*TAU/6,d=xp<500?1.41:4;
+  if(magic||stage<500)for(let i=0;i<6;i++){
+   const a=i*TAU/6,d=stage<500?1.41:4;
    const o=glow(0,0,0,.45);
    add(o,(o,t)=>o.position.set(d*cos(a+.18*t),1.24+.48*sin(t+a),d*sin(a+.18*t)));
   }
@@ -952,6 +956,7 @@ export function createWorld(canvas,onPick){
  }
  function frame(){
   if(!world||!width||!height||document.hidden||!canvas.isConnected)return;
+  if(flyBy)theta=.32+.155*sin((performance.now()-flyBy)*.00044);
   const dist=Math.max(19.3,19.4/camera.aspect)/zoom;
   const cx=pan*cos(theta),cz=-pan*sin(theta);
   camera.position.set(cx+dist*cos(phi)*sin(theta),base+panY+dist*sin(phi),cz+dist*cos(phi)*cos(theta));
@@ -979,11 +984,20 @@ export function createWorld(canvas,onPick){
   stats=data;config=options;reduced=options.reduced;quality=options.battery?0:options.quality;
   idx=island;theme=idx?1+(idx-1)%5:0;
   sceneSeed=826+idx*931;
-  weather=weatherAt(stats.at);
-  const key=[idx,quality,stats.trees,stats.dead,stats.gold,stats.relics.join(),stats.xp<500?stats.xp:stats.xp<1000?500:stats.xp<2500?1000:stats.xp<5000?2500:stats.xp<10000?5000:stats.xp<20000?10000:stats.xp<50000?20000:50000,
+  if(stats.preview&&!liveCamera){
+   liveCamera={theta,phi,zoom,pan,panY};
+   pointer.clear();theta=.32;phi=.365;pan=panY=0;zoom=1;
+   flyBy=reduced?0:performance.now();
+   burstStart=-10;
+  }else if(!stats.preview&&liveCamera){
+   ({theta,phi,zoom,pan,panY}=liveCamera);
+   pointer.clear();liveCamera=null;flyBy=0;
+  }
+  weather=stats.preview?{day:0,gold:0,hour:22,showers:false,misty:false}:weatherAt(stats.at);
+  const key=[idx,quality,stats.trees,stats.dead,stats.gold,stats.relics.join(),stats.days,stats.stage,
    Math.floor(stats.damage),stats.rain,weather.showers,weather.day<.58].join('/');
   const oldCount=targets.length;
-  base=stats.xp<500?.09:stats.xp<10000?.32:.53;
+  base=stats.stage<500?.09:stats.stage<10000?.32:.53;
   sunCycle();
   if(worldKey!==key){worldKey=key;rebuild()}
   if(burst&&!reduced){burstStart=time;amp=targets.length>oldCount?.92:.16}
@@ -1005,6 +1019,7 @@ export function createWorld(canvas,onPick){
  }
  let drag=0,pinch=0;
  canvas.onpointerdown=e=>{
+  flyBy=0;
   if(!pointer.size)drag=0;
   pointer.set(e.pointerId,[e.clientX,e.clientY]);
   if(pointer.size>1)drag=80;
@@ -1030,7 +1045,7 @@ export function createWorld(canvas,onPick){
  });
  const ro=new ResizeObserver(resize);ro.observe(canvas);
  return {show,active,resize,zoom(d){
-  if(!d){theta=.32;phi=.365;zoom=1;pan=panY=0}
+  if(!d){flyBy=0;theta=.32;phi=.365;zoom=1;pan=panY=0}
   else zoom=clamp(zoom*(d>0?1.3:1/1.3),.75,4.7);
   frame();
  },capture(){frame();return canvas.toDataURL('image/jpeg',.93)},
