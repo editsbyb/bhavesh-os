@@ -1,0 +1,28 @@
+.gr-shelf{margin:20px 0 32px}
+.gr-shelf p,.gr-shelf small,#gr-reader small{color:var(--muted,var(--text));font-size:13px;line-height:1.55;display:block;opacity:.84}
+.gr-shelf [hidden]{display:none!important}
+.gr-shelf input{width:100%;margin:0 0 12px;border-radius:16px;padding:14px;background:var(--surface);color:inherit;border:1px solid #9994}
+.gr-score{display:flex;justify-content:space-around;padding:15px 4px;text-align:center;font-size:12px;margin:16px 0;background:linear-gradient(125deg,#ff832524,#d6973512);border:1px solid #ef9c4530;border-radius:21px}
+.gr-score b{display:block;font-size:22px}
+#gr-list{display:grid;gap:9px}
+#gr-list button{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:11px;padding:11px;color:inherit;text-align:left;background:var(--surface);border-radius:18px;overflow-wrap:anywhere;line-height:1.4;white-space:normal;font-size:14px}
+#gr-list strong{font-size:12px;color:var(--accent)}
+.gr-art{display:block;width:100%;aspect-ratio:1.333;background-color:#524533;background-image:url('./reader/scenes.png');background-size:302% 403%;border-radius:15px;overflow:hidden}
+body.gr-open{overflow:hidden}
+#gr-reader{position:fixed;inset:0;z-index:510;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--surface);color:var(--text);isolation:isolate}
+#gr-reader header,#gr-reader footer div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#gr-reader header,#gr-reader footer{padding:10px 5%;font-size:14px;text-align:center}
+#gr-reader header{padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid #8882}
+#gr-reader footer{padding-bottom:max(12px,env(safe-area-inset-bottom));border-top:1px solid #8882}
+#gr-reader button{color:inherit;min-height:46px;border-radius:30px;background:var(--surface-subtle);padding:0 17px;font-weight:700}
+#gr-reader #gr-done{background:#ff872c;color:#281406;flex:1}
+#gr-reader #gr-done:disabled{background:var(--surface-subtle);color:inherit;opacity:.6}
+#gr-reader article{overflow-y:auto;overscroll-behavior:contain;outline:none;touch-action:pan-y pinch-zoom}
+#gr-reader article>div{max-width:548px;margin:auto;padding:18px 6% 32px;box-sizing:content-box}
+#gr-reader .gr-art{border-radius:22px;margin-bottom:22px}
+#gr-reader h2{font-size:clamp(26px,6vw,38px);letter-spacing:-.04em;line-height:1.15;margin:12px 0 18px}
+#gr-reader p{margin:0;font:normal 21px/1.65 Georgia,serif;letter-spacing:normal;color:inherit}
+#gr-reader aside{padding:20px;border-radius:18px;background:#f28a2215;margin:24px 0}
+#gr-reader aside p{line-height:1.7;font-family:inherit;font-size:17px;margin-top:8px}
+#gr-reader footer small{margin-bottom:8px}
+@media(max-height:460px){#gr-reader header,#gr-reader footer{padding:3px 5%}#gr-reader footer small{margin:0}}

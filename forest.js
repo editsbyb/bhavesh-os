@@ -99,7 +99,8 @@ const forest=(()=>{
         </div>
       </div>
       <footer><button id="life-next" onclick="forest.journal()"></button>
-       <button id="life-time" aria-label="Timelapse" onclick="forest.history()">${icon('clock')}<span>Timelapse</span></button>
+       <button id="life-history" onclick="forest.changes()">${icon('clock')} History</button>
+       <button id="life-time" aria-label="Timelapse" onclick="forest.history()">${icon('play')}<span>Timelapse</span></button>
       </footer>
     </section></div>`;
   }
@@ -116,6 +117,7 @@ const forest=(()=>{
     const left=(s.next?.[0]??M.YEAR)-s.days;
     const ahead=left>0?'Next · '+left+' active day'+(left>1?'s':'')+' left':num(s.islandTarget-s.xp)+' XP left'+(s.eta?' · ~'+num(s.eta)+'d':'');
     el('life-next').innerHTML=`<small>${ahead}</small><strong>${s.next?.[1]||(left?'365 active days':'Island '+(s.amount+1)+' · '+M.themes[M.theme(s.amount)])}</strong>`;
+    if(s.dormant)el('life-next').innerHTML='<small>No activity · Day 0</small><strong>Tree dried out</strong>';
     if(prevXP!=null&&prevXP<s.xp&&modeLive&&motion.enabled()){
       const before=prevXP,span=s.xp-before,element=el('life-xp'),start=performance.now();
       requestAnimationFrame(function count(now){
@@ -181,6 +183,10 @@ const forest=(()=>{
   }
   function pick(t){
     const spot=el('life-card');if(!spot||!stats||previewUntil)return;
+    if(stats.dormant){
+      spot.innerHTML='<strong>Tree dried out</strong><span>Growth reached zero after inactivity. Finish a task or focus for at least 15 minutes to grow a new shoot.</span>';
+      spot.hidden=false;return;
+    }
     const e=M.origin(data(),t.i,index);
     const title=t.i<0?stats.stage>=100?'Green shoot':'Golden seed':(t.alive?'':'Dormant · ')+(t.i<stats.gold||stats.stage>=50000&&t.i%17===0?'Golden tree ':'Tree ')+(t.i+1);
     spot.innerHTML='<strong>'+title+'</strong><span>'+(e?esc(e.name)+' · '+dates(e.date)+' · +'+e.reward+' XP':'Complete a task to begin growing.')+'</span>';
@@ -214,7 +220,7 @@ const forest=(()=>{
     if(engine)el('life-loading').hidden=true;
     refresh();
     if(!engine&&!loading){
-      loading=import('./island/world.mjs?v=29').then(mod=>{
+      loading=import('./island/world.mjs?v=30').then(mod=>{
         engine=mod.createWorld(canvas,pick);
         if(!el('forest-stage'))return;
         el('life-loading').hidden=true;
@@ -359,6 +365,27 @@ const forest=(()=>{
       <button class="btn btn-secondary" onclick="closeModal()">Close</button></div>`);
   }
   function visit(n){closeModal();index=n;engine?.zoom(0);refresh()}
+  function changes(page=0){
+    stop();
+    const s=stats,events=M.journey(data(),s.at,true).events.reverse();
+    const limit=20,rows=events.slice(page*limit,(page+1)*limit);
+    const status=s.dormant?'Your tree dried out':events[0]?.kind==='loss'?'Growth slowed':s.days<s.peak?'Growing back':'Forest growth';
+    openModal(`<div class="forest-sheet day-log">
+      <div class="eyebrow">My Life Forest</div><h2>Growth history</h2>
+      <div class="life-numbers"><div><strong>${s.days}</strong>Day now</div><div><strong>${s.peak}</strong>Best day</div><div><strong>${s.lost}</strong>Days lost</div></div>
+      <h3>${status}</h3>
+      <p>${s.dormant?'Complete one task to grow a new shoot. Your XP and history are safe. ':''}Each 24 hours without completed work costs one day. Rest and vacation pause the clock. Finish work on consecutive dates to keep both days.</p>
+      <div>${rows.map(e=>{
+        const down=e.to<e.from;
+        const title=({dried:'Tree dried out',loss:'Growth slowed',recovery:'Growing back',restored:'Day restored',growth:'Productive day'})[e.kind];
+        const time=new Date(e.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+        return `<div class="life-line ${down?'lost':'gained'}"><span><small>${dates(M.day(e.at))} · ${time}</small><strong>${title}</strong><small>${down?'24h without completed work':esc(e.name)}</small></span><b>Day ${e.from} → ${e.to}</b></div>`;
+      }).join('')||'<p>Complete your first task to start your history.</p>'}</div>
+      ${page?`<button class="btn btn-secondary" onclick="forest.changes(${page-1})">Newer</button>`:''}
+      ${events.length>(page+1)*limit?`<button class="btn btn-secondary" onclick="forest.changes(${page+1})">Older</button>`:''}
+      <button class="btn btn-primary" onclick="closeModal()">Done</button>
+    </div>`);
+  }
   function journal(){
     stop();
     const s=stats,f=data(),n=s.next;
@@ -367,9 +394,10 @@ const forest=(()=>{
       <div class="life-numbers">${[['Trees',s.total],['Living',s.living],['Dead',s.total-s.living]].map(([l,k])=>`<div><strong>${num(k)}</strong>${l}</div>`).join('')}</div>
       <p>Health ${s.health}% · ${s.streak} day streak · ${s.amount} island${s.amount>1?'s':''}</p>
       <h3>Day ${s.days} of ${M.YEAR}</h3>
-      <p>Each day you complete a task, challenge step, workout or 15+ minute focus session counts once. More activities earn XP. Missed days pause growth without resetting it.</p>
+      <p>Each day you complete a task, challenge step, workout or 15+ minute focus session counts once. More activities earn XP. Each 24 hours without completed work costs one growth day. Rest days and vacations pause the clock.</p>
       ${s.days<M.YEAR?`<p>${n?`${n[1]} · Day ${n[0]}. `:''}${M.YEAR-s.days} productive days to complete your year.</p>`:
         `<p>Year complete · ${num(s.islandTarget-s.xp)} XP until ${M.themes[M.theme(s.amount)]}${s.eta?' · ~'+num(s.eta)+' days at your recent pace':''}.</p>`}
+      <button class="btn btn-secondary" onclick="forest.changes()">Growth history</button>
       <button class="btn btn-secondary" onclick="forest.islands()">Explore islands</button>
       <p>Drag to orbit. Pinch to zoom and move two fingers to pan. Tap a tree to see what grew it.</p>
       <h3>Weekly mystery</h3>
@@ -452,6 +480,6 @@ const forest=(()=>{
     setInterval(()=>{if(!document.hidden&&(seen||full)&&modeLive&&el('forest-stage'))refresh()},60000);
     window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('modal-root').firstChild)close()});
   }
-  return {explore,preview,returnLive,launch,card,prepare,choices,mount,refresh,schedule,earn,celebration,expand,close,journal,settings,sound,history,play,live,share,visit,islands,plan,end,option,
+  return {explore,changes,preview,returnLive,launch,card,prepare,choices,mount,refresh,schedule,earn,celebration,expand,close,journal,settings,sound,history,play,live,share,visit,islands,plan,end,option,
     scrub(n){stop();plot(n)},zoom(d){engine?.zoom(d)},info:()=>engine?.info()};
 })();

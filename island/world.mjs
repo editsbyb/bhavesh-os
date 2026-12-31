@@ -627,7 +627,8 @@ export function createWorld(canvas,onPick){
    targets.push({i,center,w,h,alive,obj,start,end:grove.pos.length/9});
    shade(x,y,z,w*.94);
   }
-  if(stage<500){
+  if(stats.dormant)treeSpots[0]=[0,0];
+  if(stage<500&&!stats.dormant){
    const seedling=new Batch();
    const y=ground(0,0);
    const live=stage>=100;
@@ -701,7 +702,7 @@ export function createWorld(canvas,onPick){
    const treeH=(i===0?3.66:1.12+u()*1.26)*(i>0&&x>1&&z>-.3?.69:z>1.5?.73:1)*(i>24?.75:1);
    // Saplings thicken a little on each active day, even between unlocks.
    const age=clamp((stats.days-14)/351);
-   const growth=magic?1:i===0?.51+.49*pow(age,.62):.78+.22*age;
+   const growth=stats.dormant?.93:magic?1:i===0?.51+.49*pow(age,.62):.78+.22*age;
    const H=treeH*growth*(1-wither*.12),W=H*(i===0?.38:.34);
    const pine=(theme===4||theme===0&&i%3===1||theme===3&&i%4===3);
    const trunk=tint('#865334',.79+u()*.54);
@@ -931,7 +932,7 @@ export function createWorld(canvas,onPick){
   if(rain)motes(quality===0?130:320,'#c2f5ff',.052,'rain');
   if(treeSpots.length&&damage>=17&&damage<90)motes(29,'#ec9639',.074,'leaves');
   motes(72,'#ffd735',.32,'burst');
-  if(magic||stage<500)for(let i=0;i<6;i++){
+  if(!stats.dormant&&(magic||stage<500))for(let i=0;i<6;i++){
    const a=i*TAU/6,d=stage<500?1.41:4;
    const o=glow(0,0,0,.45);
    add(o,(o,t)=>o.position.set(d*cos(a+.18*t),1.24+.48*sin(t+a),d*sin(a+.18*t)));
@@ -994,7 +995,7 @@ export function createWorld(canvas,onPick){
    pointer.clear();liveCamera=null;flyBy=0;
   }
   weather=stats.preview?{day:0,gold:0,hour:22,showers:false,misty:false}:weatherAt(stats.at);
-  const key=[idx,quality,stats.trees,stats.dead,stats.gold,stats.relics.join(),stats.days,stats.stage,
+  const key=[idx,quality,stats.dormant,stats.trees,stats.dead,stats.gold,stats.relics.join(),stats.days,stats.stage,
    Math.floor(stats.damage),stats.rain,weather.showers,weather.day<.58].join('/');
   const oldCount=targets.length;
   base=stats.stage<500?.09:stats.stage<10000?.32:.53;

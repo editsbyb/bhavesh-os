@@ -136,3 +136,16 @@ body.life-open{overflow:hidden}
  .future-caption strong{font-size:23px}
  .future-caption span{font-size:10px}
 }
+.life footer #life-history,.life footer #life-time{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;color:var(--iris);font-size:12px;font-weight:750}
+.life footer #life-history{background:var(--track);border-radius:18px;padding:5px 12px}
+.day-log .life-line{gap:12px;padding:13px 0}
+.day-log .life-line strong{display:block;margin:3px 0}
+.day-log .lost b{color:#d86c30}
+.day-log .gained b{color:#12845c}
+html[data-theme=dark] .day-log .lost b{color:#ffab78}
+html[data-theme=dark] .day-log .gained b{color:#7bdeb3}
+@media(max-width:460px){
+ .life footer #life-history,.life footer #life-time{flex-direction:column;font-size:11px;gap:3px}
+ .life footer #life-next strong{font-size:13px}
+}
+@media(max-height:510px){.life.exploring footer{max-width:60vw}}

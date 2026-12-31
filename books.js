@@ -83,14 +83,9 @@ const books=(()=>{
  }
  async function library(){
   const box=xel('library14');if(!box)return
-  shelf=await vault('get','shelf')||[]
+  try{shelf=await vault('get','shelf')||[]}catch(e){box.innerHTML='<p>PDF storage unavailable. Please check device storage.</p>'+guides.shelf();return}
   const importPDF=`<label class="file14 import15">＋ Choose PDF<input hidden type=file accept="application/pdf" onchange="books.importFile(this.files[0]);this.value=''"></label>`
-  const cover=`<svg width="160" height="110" viewBox="0 0 160 110" aria-hidden="true">
-  <defs><linearGradient id="cover15" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb456"/><stop offset="1" stop-color="#f85708"/></linearGradient></defs>
-  <ellipse cx="80" cy="98" rx="60" ry="5" fill="#cb651a" opacity=".14"/>
-  <g transform="rotate(-12 80 60)"><rect x="42" y="15" width="77" height="84" rx="10" fill="#bd4d0e"/><rect x="45" y="16" width="74" height="79" rx="8" fill="#fff6e9"/><rect x="42" y="9" width="77" height="78" rx="9" fill="url(#cover15)"/><path d="M54 10V86" stroke="#a34415" opacity=".32" stroke-width="3"/><path d="M94 9h13v32l-6-6-7 6z" fill="#fff"/><path d="M66 56H99M66 66H85" stroke="white" stroke-width="4" stroke-linecap="round"/></g></svg>`
-  box.innerHTML=`<section class="importBox ${shelf.length?'compact':''}">
-   ${shelf.length?'':cover+'<h2>Read your first book</h2><p>Choose a PDF, then tap Hinglish on any page.</p>'}
+  box.innerHTML=`<section class="importBox compact">
    ${xrow(importPDF)}
    <small id=status14></small>
   </section>
@@ -98,7 +93,7 @@ const books=(()=>{
   ${shelf.map((b,i)=>`<div class=book15>
     <button class=resume15 onclick="books.open(${i})"><span class=spine>${xicons[3]}</span><span><strong>${esc(b.title)}</strong><small>Page ${b.p} of ${b.pages}</small><progress aria-label="Last page opened" value="${b.p}" max="${b.pages}"></progress></span></button>
     <button aria-label="Remove book" onclick="xconfirm('Remove book and its notes?','books.remove(${i})')">×</button></div>`).join('')}
-  <details class=info15><summary>How it works</summary><p>Tap the page number to jump. Tap Hinglish to convert just that page, then tap it again to see the original. The Android app can scan images and may need a one-time download. Your files stay on this device, outside text backups.</p></details>`
+  <details class=info15><summary>How it works</summary><p>Tap the page number to jump. Tap Hinglish to convert just that page, then tap it again to see the original. The Android app can scan images and may need a one-time download. Your files stay on this device, outside text backups.</p></details>${guides.shelf()}`
  }
  async function load(file){
   const pdf=await import('./reader/pdf.min.mjs')
@@ -138,14 +133,14 @@ const books=(()=>{
   readingSince=book&&record&&!document.hidden?now:null
  }
  document.addEventListener('visibilitychange',readingClock)
- function leave(){
+ function leave(){guides.close()
   readingClock()
   if(book&&readingMs>=30000)moments.show('reading','Reading · '+(readingMs<60000?'30+ sec':Math.floor(readingMs/60000)+' min')+' · Page '+book.p)
   readingSince=null;readingMs=0
   document.body.classList.remove('in-book')
   ++gen;doc?.destroy();doc=null;book=null;record=null;canvas=null;translated=null;rows=[];flow=undefined;renderID++;zoom=1
  }
- function back(){if(book){leave();render();return true}return false}
+ function back(){if(guides.back())return true;if(book){leave();render();return true}return false}
  async function persist(){
   if(!book||!record)return
   if(!book.saved.includes(book.p))book.saved.push(book.p)
