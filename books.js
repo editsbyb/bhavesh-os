@@ -130,7 +130,18 @@ const books=(()=>{
   }catch(e){error(Error('Unable to open PDF. Use an unlocked file under 120 MB, check storage and update Android System WebView. '+e.message))}
   finally{loading=false}
  }
+ // Only time spent on a loaded, visible page counts. Celebrate on exit, never over the PDF.
+ let readingSince=null,readingMs=0
+ function readingClock(){
+  const now=performance.now()
+  if(readingSince!==null)readingMs+=now-readingSince
+  readingSince=book&&record&&!document.hidden?now:null
+ }
+ document.addEventListener('visibilitychange',readingClock)
  function leave(){
+  readingClock()
+  if(book&&readingMs>=30000)moments.show('reading','Reading · '+(readingMs<60000?'30+ sec':Math.floor(readingMs/60000)+' min')+' · Page '+book.p)
+  readingSince=null;readingMs=0
   document.body.classList.remove('in-book')
   ++gen;doc?.destroy();doc=null;book=null;record=null;canvas=null;translated=null;rows=[];flow=undefined;renderID++;zoom=1
  }
@@ -163,6 +174,7 @@ const books=(()=>{
  }
  async function go(p){
   if(!book||!Number.isInteger(p)||p<1||p>book.pages)return
+  readingClock();readingSince=null
   mode=0;record=null;canvas=null;translated=null;rows=[];flow=undefined;renderID++;zoom=1
   const token=++gen
   book.p=p
@@ -187,7 +199,7 @@ const books=(()=>{
    record={note:"",...r,text:text.replace(/\u0000/g,''),textVersion:16}
    if(record.lang!==langName(lang()))delete record.hindi
    record.lang=langName(lang())
-   draw();window.scrollTo(0,0)
+   draw();readingClock();window.scrollTo(0,0)
    if(!text.trim()||bad||!rows.length)record.needsScan=true
   }catch(e){if(token===gen)error(e)}
  }

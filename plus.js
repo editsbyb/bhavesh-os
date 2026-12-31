@@ -170,7 +170,7 @@ const plus14=(()=>{
   if(!saveState(p.id?ForestModel.workout(d.workouts[0]):null)){p.checks=before;if(p.id){d.workouts.shift();delete p.id}return toast('Storage full. Could not save.')}
   if(p.checks.includes(i))retro.progress()
   render();tick()
-  if(p.id){window.scrollTo(0,0);toast('Workout saved ✓')}
+  if(p.id){window.scrollTo(0,0);if(!moments.active())toast('Workout saved ✓')}
  }
  function changePlan(index,levelOnly=false,confirmed=false){
   const p=plan()

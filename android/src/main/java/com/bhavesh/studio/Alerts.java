@@ -116,6 +116,7 @@ public class Alerts extends BroadcastReceiver {
      "Complete a task or focus for 15 minutes to help your island recover.",0);
    return;
   }
+  if(id==5&&p.getInt("frequency",3)==0)return;
   if(hour>=9&&hour<21&&now-at<7200000){
    if(id==4){
     try{

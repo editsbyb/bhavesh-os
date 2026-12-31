@@ -204,6 +204,7 @@ public class MainActivity extends Activity {
   @JavascriptInterface public void alarm(int id,long at,String name){runOnUiThread(()->Alerts.timer(MainActivity.this,id,at,name));}
   @JavascriptInterface public void reminders(String tasks,int freq){runOnUiThread(()->{
    Alerts.prefs(MainActivity.this).edit().putString("tasks",tasks).putInt("frequency",Math.max(0,Math.min(7,freq))).apply();
+   if(freq==0)getSystemService(NotificationManager.class).cancel(5);
    Alerts.daily(MainActivity.this,4);Alerts.daily(MainActivity.this,5);
   });}
   @JavascriptInterface public void testAlert(){runOnUiThread(()->Alerts.post(MainActivity.this,21,1,"Notifications ready","Bhavesh ke alerts ab yahan milenge.",0));}

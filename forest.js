@@ -41,10 +41,12 @@ const forest=(()=>{
     if(!e)return;
     entry=e;flashUntil=Date.now()+300000;
     schedule();
+    const motivated=moments.reward(e);
     // Wait until the existing task/workout view has finished updating.
     requestAnimationFrame(()=>{
       if(entry!==e)return;
       el('forest-earned')?.remove();
+      if(motivated){if(el('forest-stage')&&modeLive)refresh();return}
       const box=document.createElement('div');box.id='forest-earned';box.role='status';
       const note=e.weekly?'7-day streak +300':e.relic>=0?M.relics[e.relic]+' found':e.daily?'Daily goals +100':e.healed?'Forest recovering':'My Life Forest';
       box.innerHTML=icon('leaf')+'<span>'+note+'</span><strong>+'+e.reward+' XP</strong>';
@@ -164,7 +166,7 @@ const forest=(()=>{
     if(engine)el('life-loading').hidden=true;
     refresh();
     if(!engine&&!loading){
-      loading=import('./island/world.mjs').then(mod=>{
+      loading=import('./island/world.mjs?v=28').then(mod=>{
         engine=mod.createWorld(canvas,pick);
         if(!el('forest-stage'))return;
         el('life-loading').hidden=true;
@@ -367,6 +369,7 @@ const forest=(()=>{
   function launch(){
     if('scrollRestoration' in window.history)window.history.scrollRestoration='manual';
     prepare(state);
+    let recovered;
     const session=state.studio.focus.inProgress;
     if(session?.end>0&&typeof session.id==='string'){
       const cfg=state.studio.focus;
@@ -374,8 +377,7 @@ const forest=(()=>{
         const record={id:session.id,mode:'focus',minutes:cfg.duration,label:cfg.label||'Deep work',date:M.day(session.end),time:timeFormat.format(session.end)};
         if(!state.studio.sessions.some(s=>s.id===record.id)){
           state.studio.sessions.unshift(record);
-          const award=M.focus(record);
-          if(award)M.append(data(),award,session.end);
+          recovered=record;
         }
         cfg.remainingSec=cfg.duration*60;
         delete cfg.inProgress;
@@ -384,7 +386,10 @@ const forest=(()=>{
         setTimeout(()=>{if(state.studio.focus.inProgress===session&&!activeTicker)toggleStudioTicker('focus',session)},0);
       }
     }
-    saveState();schedule();
+    const award=recovered&&M.focus(recovered);
+    if(award)award.at=session.end;
+    if(saveState(award)&&recovered&&!award)moments.show('focus',moments.focusSummary(recovered.minutes,recovered.date));
+    schedule();
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden)stop();
       else if(modeLive&&el('forest-stage'))refresh();

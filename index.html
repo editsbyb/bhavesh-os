@@ -19,7 +19,7 @@
       var initialMode = saved?.prefs?.theme || 'auto';
       document.documentElement.setAttribute('data-theme', initialMode === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : initialMode);
       if (saved?.prefs?.accent) document.documentElement.setAttribute('data-accent', saved.prefs.accent);
-    } catch (e) {}
+    } catch (e) {var storageUnreadable=true}
   </script>
   <style>
     /* =====================================================================
@@ -728,22 +728,24 @@
       font-size: 13px; font-weight: 550; box-shadow: var(--shadow-float);
     }
   </style>
-<link rel="stylesheet" href="./creator.css?v=27">
-<link rel="stylesheet" href="./features.css?v=27">
-<link rel="stylesheet" href="./motion.css?v=27">
-<script src="./motion.js?v=27"></script>
-<script src="./creator.js?v=27"></script>
-<script src="./challenge.js?v=27"></script>
-<script src="./waves.js?v=27"></script>
-<link rel="stylesheet" href="./plus.css?v=27"><script src="./plus.js?v=27"></script><script src="./page-layout.js?v=27"></script><script src="./books.js?v=27"></script>
-<link rel="stylesheet" href="./studio15.css?v=27">
+<link rel="stylesheet" href="./creator.css?v=28">
+<link rel="stylesheet" href="./features.css?v=28">
+<link rel="stylesheet" href="./motion.css?v=28">
+<script src="./motion.js?v=28"></script>
+<script src="./creator.js?v=28"></script>
+<script src="./challenge.js?v=28"></script>
+<script src="./waves.js?v=28"></script>
+<link rel="stylesheet" href="./plus.css?v=28"><script src="./plus.js?v=28"></script><script src="./page-layout.js?v=28"></script><script src="./books.js?v=28"></script>
+<link rel="stylesheet" href="./studio15.css?v=28">
 
-<link rel="stylesheet" href="./daily.css?v=27">
-<script src="./daily.js?v=27"></script>
-<link rel="stylesheet" href="./forest.css?v=27">
-<link rel="stylesheet" href="./glass.css?v=27">
-<script src="./forest-model.js?v=27"></script>
-<script src="./forest.js?v=27"></script>
+<link rel="stylesheet" href="./daily.css?v=28">
+<script src="./daily.js?v=28"></script>
+<link rel="stylesheet" href="./forest.css?v=28">
+<link rel="stylesheet" href="./glass.css?v=28">
+<link rel="stylesheet" href="./moments.css?v=28">
+<script src="./moments.js?v=28"></script>
+<script src="./forest-model.js?v=28"></script>
+<script src="./forest.js?v=28"></script>
 </head>
 <body>
   <header class="topbar">
@@ -981,6 +983,7 @@
         saved = null;
         return raw ? normalizeLoadedState(raw) : defaultState();
       } catch {
+        storageUnreadable=true;
         return defaultState();
       }
     }
@@ -999,10 +1002,18 @@
       syncMonthlyRecords();
       let award;
       try {
+        if(storageUnreadable)throw Error('Local data could not be read');
         if(contribution?.id)award=forest.earn(contribution);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById('save-warning')?.remove();
       } catch (e) {
         if(award)state.forest.log.pop();
+        if(!document.getElementById('save-warning')){
+          const warning=document.createElement('div');
+          warning.id='save-warning';warning.role='alert';
+          warning.textContent=storageUnreadable?'Could not read saved data. Saving paused. Reopen or restore a backup.':'Changes not saved. Check available storage and try again.';
+          document.body.appendChild(warning);
+        }
         console.warn(e);return false;
       }
       try{syncAlerts();if(award)forest.celebration(award)}catch(e){console.warn(e)}
@@ -1572,7 +1583,7 @@
       const wordCount = activeNote?.body?.trim() ? activeNote.body.trim().split(/\s+/).length : 0;
 
       return `
-        <div class="view-enter">
+        <div class="view-enter notes-page">
           <div class="page-head row-between">
             <div>
               <div class="eyebrow">Workspace</div>
@@ -1718,7 +1729,7 @@
       const history = pageOf('taskHistory',dateHistory,10);
 
       return `
-        <div class="view-enter">
+        <div class="view-enter todo-page">
           <div class="page-head row-between">
             <div>
               <div class="eyebrow">Daily Tasks</div>
@@ -1728,7 +1739,7 @@
             <div class="row-gap">
               <button class="pill ${todoSelectedDate===todayISO()?'active':''}" onclick="todoSelectedDate=todayISO();render()">Today</button>
               <button class="pill ${todoSelectedDate===offsetDateISO(-1)?'active':''}" onclick="todoSelectedDate=offsetDateISO(-1);render()">Yesterday</button>
-              <input type="date" class="input" style="width:auto;padding:6px 10px" value="${esc(todoSelectedDate)}" onchange="todoSelectedDate=this.value||todayISO();render()" />
+              <input type="date" aria-label="Task date" class="input" value="${esc(todoSelectedDate)}" onchange="todoSelectedDate=this.value||todayISO();render()" />
             </div>
           </div>
 
@@ -1829,15 +1840,15 @@
         .sort((a, b) => b.month.localeCompare(a.month));
 
       return `
-        <div class="view-enter">
+        <div class="view-enter money-page">
           <div class="page-head row-between">
             <div>
               <div class="eyebrow">Finance</div>
-              <h1 class="title">Money &amp; Kharcha</h1>
+              <h1 class="title">Money</h1>
             </div>
             <div class="row-gap">
-              <input type="month" class="input" style="width:auto;padding:7px 11px" value="${esc(selectedMonth)}" onchange="selectedMonth=this.value||thisMonthISO();render()" />
-              <button class="btn btn-primary btn-sm" onclick="openMoneyModal()">${ICONS.plus}<span>Add entry</span></button>
+              <input aria-label="Money month" type="month" class="input" style="width:auto;padding:7px 11px" value="${esc(selectedMonth)}" onchange="selectedMonth=this.value||thisMonthISO();render()" />
+              <button class="btn btn-primary btn-sm" onclick="openMoneyModal()">${ICONS.plus}<span>New entry</span></button>
             </div>
           </div>
 
@@ -1846,21 +1857,21 @@
             <div class="row-between">
               <div>
                 <div class="eyebrow" style="color:var(--green)">${formatMonthNice(selectedMonth)} Summary</div>
-                <div class="small muted tabular">Today spent: <strong>${formatMoney(m.spentToday)}</strong> · Today earned: <strong style="color:var(--green)">+${formatMoney(m.earnedToday)}</strong></div>
+                <div class="small muted tabular">Spent today <strong>${formatMoney(m.spentToday)}</strong> · Earned <strong style="color:var(--green)">+${formatMoney(m.earnedToday)}</strong></div>
               </div>
               <div class="row-gap">
-                <button class="btn btn-secondary btn-xs" onclick="openBudgetModal()">${ICONS.edit}<span>Budget: ${formatMoney(m.budget)}</span></button>
+                <button class="btn btn-secondary btn-xs" onclick="openBudgetModal()">${ICONS.edit}<span>Budget ${formatMoney(m.budget)}</span></button>
                 <button class="btn btn-secondary btn-xs" onclick="saveMonthSnapshot()">${ICONS.save}<span>Save month</span></button>
               </div>
             </div>
 
             <div class="money-stat-grid">
               <div class="money-stat-box">
-                <div class="eyebrow" style="margin:0">Earned (Kamai)</div>
+                <div class="eyebrow" style="margin:0">Earned</div>
                 <div class="money-stat-val tabular" style="color:var(--green)">+${formatMoney(m.earnedMonth)}</div>
               </div>
               <div class="money-stat-box">
-                <div class="eyebrow" style="margin:0">Spent (Kharcha)</div>
+                <div class="eyebrow" style="margin:0">Spent</div>
                 <div class="money-stat-val tabular" style="color:var(--danger)">-${formatMoney(m.spentMonth)}</div>
               </div>
               <div class="money-stat-box">
@@ -1883,23 +1894,19 @@
               </div>` : ''}
           </section>
 
-          <!-- Quick Log Bar (Expense OR Income) -->
-          <section class="card stack" style="margin-top:14px">
-            <div class="row-between">
-              <div class="eyebrow" style="margin:0">Quick Add</div>
-              <div class="segmented">
-                <button class="seg-btn ${quickTxType==='expense'?'active':''}" style="padding:5px 12px;font-size:12px" onclick="quickTxType='expense';render()">Kharcha (Expense)</button>
-                <button class="seg-btn ${quickTxType==='income'?'active':''}" style="padding:5px 12px;font-size:12px" onclick="quickTxType='income';render()">Kamai (Income)</button>
-              </div>
+          <section class="card stack quick-money">
+            <h2 class="section-title">Quick add</h2>
+            <div class="segmented" role="group" aria-label="Entry type">
+              ${['expense','income'].map(type=>`<button class="seg-btn ${quickTxType===type?'active':''}" aria-pressed="${quickTxType===type}" onclick="setQuickType('${type}')">${type==='income'?'Income':'Expense'}</button>`).join('')}
             </div>
-            <div class="row-gap" style="flex-wrap:wrap">
-              <input id="q-amount" type="number" class="input tabular" style="flex:1;min-width:110px;max-width:150px;font-weight:700" placeholder="${esc(state.prefs.currency)} Amount" onkeydown="if(event.key==='Enter')quickAddTx()" />
-              <input id="q-title" class="input" style="flex:2;min-width:170px" placeholder="${quickTxType==='income'?'Kahan se aaya? (e.g. Client reel, Salary)':'Kya kharcha kiya? (e.g. Chai, Uber, Lunch)'}" onkeydown="if(event.key==='Enter')quickAddTx()" />
-              <select id="q-cat" class="select" style="width:auto;min-width:130px">
+            <div class="money-fields">
+              <input id="q-amount" aria-label="Amount" type="number" inputmode="decimal" class="input tabular" placeholder="${esc(state.prefs.currency)} Amount" onkeydown="if(event.key==='Enter')quickAddTx()" />
+              <select id="q-cat" aria-label="Category" class="select">
                 ${catOptions.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
               </select>
-              <button class="btn ${quickTxType==='income'?'btn-green':'btn-primary'} btn-sm" onclick="quickAddTx()">${ICONS.plus}<span>Add</span></button>
+              <input id="q-title" aria-label="Description" class="input" placeholder="Description (optional)" onkeydown="if(event.key==='Enter')quickAddTx()" />
             </div>
+            <button class="btn btn-primary" onclick="quickAddTx()">${ICONS.plus}<span>Add ${quickTxType}</span></button>
           </section>
 
           <!-- Category Breakdown -->
@@ -1923,7 +1930,7 @@
 
           <!-- Entries for Selected Month -->
           <section class="section">
-            <div class="section-head">
+            <div class="section-head money-filter">
               <h2 class="section-title">Entries · ${formatMonthNice(selectedMonth)}</h2>
               <div class="segmented">
                 ${['ALL', 'expense', 'income'].map(f => `<button class="seg-btn ${moneyFilter===f?'active':''}" style="padding:5px 11px;font-size:12px" onclick="moneyFilter='${f}';render()">${f==='ALL'?'All':f==='expense'?'Spent':'Earned'}</button>`).join('')}
@@ -2018,12 +2025,12 @@
       const archive = getStudioMonthlyArchive();
 
       return `
-        <div class="view-enter">
+        <div class="view-enter studio-page">
           <div class="page-head row-between">
             <div>
               <div class="eyebrow">Mind &amp; Craft</div>
               <h1 class="title">Focus Studio</h1>
-              <p class="subtitle tabular">Today: ${st.focusMin}m focus · ${st.medMin}m meditation · ${st.breathMin}m breath${streak > 0 ? ` · ${streak}D streak` : ''}</p>
+              ${mode==='focus'?'':`<p class="subtitle tabular">Today · ${st.medMin}m meditation · ${st.breathMin}m breath</p>`}
             </div>
             <div class="row-gap">
               <button class="btn btn-secondary btn-sm" onclick="toggleSoundChime()">
@@ -2034,10 +2041,10 @@
           </div>
 
           <div style="display:flex;justify-content:center;margin-bottom:16px">
-            <div class="segmented">
-              <button class="seg-btn ${mode==='focus'?'active':''}" onclick="switchStudioMode('focus')">${ICONS.focus.replace('class="ico"','class="ico ico-sm"')}<span>Focus</span></button>
-              <button class="seg-btn ${mode==='meditation'?'active':''}" onclick="switchStudioMode('meditation')">${ICONS.meditate}<span>Meditation</span></button>
-              <button class="seg-btn ${mode==='breath'?'active':''}" onclick="switchStudioMode('breath')">${ICONS.wind}<span>Deep Breath</span></button>
+            <div class="segmented mode-tabs" role="group" aria-label="Focus modes">
+              <button aria-pressed="${mode==='focus'}" class="seg-btn ${mode==='focus'?'active':''}" onclick="switchStudioMode('focus')">${ICONS.focus.replace('class="ico"','class="ico ico-sm"')}<span>Deep work</span></button>
+              <button aria-pressed="${mode==='meditation'}" class="seg-btn ${mode==='meditation'?'active':''}" onclick="switchStudioMode('meditation')">${ICONS.meditate}<span>Meditation</span></button>
+              <button aria-pressed="${mode==='breath'}" class="seg-btn ${mode==='breath'?'active':''}" onclick="switchStudioMode('breath')">${ICONS.wind}<span>Breathe</span></button>
             </div>
           </div>
 
@@ -2050,7 +2057,7 @@
                 <div class="eyebrow" style="color:var(--teal);margin-bottom:2px">${formatMonthNice(selectedFocusMonth)} Summary</div>
                 <div class="small muted tabular">${ms.activeDays} active ${ms.activeDays===1?'day':'days'} · ${ms.list.length} ${ms.list.length===1?'session':'sessions'} · <strong style="color:var(--accent)">${streak}D streak</strong></div>
               </div>
-              <input type="month" class="input" style="width:auto;padding:6px 10px" value="${esc(selectedFocusMonth)}" onchange="selectedFocusMonth=this.value||thisMonthISO();render()" />
+              <input aria-label="Focus month" type="month" class="input" style="width:auto;padding:6px 10px" value="${esc(selectedFocusMonth)}" onchange="selectedFocusMonth=this.value||thisMonthISO();render()" />
             </div>
             <div class="money-stat-grid">
               <div class="money-stat-box">
@@ -2154,10 +2161,19 @@
       const circ = 2 * Math.PI * 102;
       const offset = circ * (1 - Math.max(0, Math.min(1, pct)));
       const running = activeTicker === 'focus';
+      // Derive from the same durable log as history, so edits and restores cannot leave a stale counter.
+      const date=todayISO();
+      const rounds=state.studio.sessions.filter(s=>s.date===date&&s.mode==='focus').map(s=>Number(s.minutes)).reverse();
+      const minutes=rounds.reduce((sum,m)=>sum+m,0);
 
       return `
+        <section id="daily-focus" class="tabular" aria-label="Deep work today">
+          <div><strong>Deep work today</strong><span>${rounds.length} session${rounds.length===1?'':'s'}</span></div>
+          <b>${minutes} <small>min</small></b>
+          <div class="rounds">${rounds.length?rounds.map(m=>m+'m').join(' + '):'Your finished sessions add up here.'}</div>
+        </section>
         <section class="card studio-card">
-          <input class="input" style="max-width:260px;text-align:center;font-weight:600" value="${esc(f.label)}" placeholder="What are you focusing on?" oninput="state.studio.focus.label=this.value;scheduleSave()" />
+          <input class="input" aria-label="Deep work session name" style="text-align:center;font-weight:600" value="${esc(f.label)}" placeholder="What are you focusing on?" oninput="state.studio.focus.label=this.value;scheduleSave()" />
           <div class="timer-ring-box">
             <svg viewBox="0 0 236 236">
               <circle class="timer-track" cx="118" cy="118" r="102"></circle>
@@ -2168,13 +2184,13 @@
               <div class="timer-status">${running ? 'In flow' : 'Focus ready'}</div>
             </div>
           </div>
-          <div class="pills" style="justify-content:center">
-            ${[5, 15, 25, 30, 45, 60].map(m => `<button class="pill ${f.duration===m?'active':''}" onclick="setStudioDuration('focus', ${m})">${m}m</button>`).join('')}
+          <div class="pills focus-presets" aria-label="Duration in minutes" style="justify-content:center">
+            ${[5, 10, 15, 25, 30, 45, 50, 60].map(m => `<button aria-pressed="${f.duration===m}" class="pill ${f.duration===m?'active':''}" onclick="setStudioDuration('focus', ${m})">${m}m</button>`).join('')}
           </div>
-          <div class="row-gap" style="justify-content:center">
+          <div class="row-gap timer-actions">
             <button class="btn btn-primary" onclick="toggleStudioTicker('focus')">${running ? ICONS.pause + '<span>Pause</span>' : ICONS.play + '<span>Start focus</span>'}</button>
             <button class="btn btn-secondary" onclick="resetStudioTicker('focus')">${ICONS.reset}<span>Reset</span></button>
-            ${f.remainingSec < total ? `<button class="btn btn-secondary" onclick="completeStudioSession('focus', true)">Log</button>` : ''}
+            <button class="btn btn-secondary" id="focus-log" ${total-f.remainingSec<60?'hidden':''} onclick="completeStudioSession('focus',true)">Log</button>
           </div>
         </section>`;
     }
@@ -2190,8 +2206,7 @@
 
       return `
         <section class="card studio-card">
-          ${wavePlayer.panel()}
-          <div class="pills" style="justify-content:center">
+          <div class="pills anchors" aria-label="Meditation style">
             ${anchors.map(a => `<button class="pill ${m.anchor===a?'active-green':''}" onclick="state.studio.meditation.anchor='${a}';saveState();render()">${a}</button>`).join('')}
           </div>
           <div class="timer-ring-box">
@@ -2204,15 +2219,16 @@
               <div class="timer-status">${running ? 'Be still' : esc(m.anchor)}</div>
             </div>
           </div>
-          <div class="pills" style="justify-content:center">
-            ${[5, 10, 15, 20, 30].map(mins => `<button class="pill ${m.duration===mins?'active-green':''}" onclick="setStudioDuration('meditation', ${mins})">${mins}m</button>`).join('')}
+          <div class="pills duration-options" aria-label="Duration in minutes">
+            ${[5, 10, 15, 20, 30].map(mins => `<button aria-pressed="${m.duration===mins}" class="pill ${m.duration===mins?'active-green':''}" onclick="setStudioDuration('meditation', ${mins})">${mins}m</button>`).join('')}
           </div>
-          <div class="row-gap" style="justify-content:center">
-            <button class="btn btn-green" onclick="toggleStudioTicker('meditation')">${running ? ICONS.pause + '<span>Pause</span>' : ICONS.play + '<span>Begin meditation</span>'}</button>
+          <div class="row-gap timer-actions">
+            <button class="btn btn-green" onclick="toggleStudioTicker('meditation')">${running ? ICONS.pause + '<span>Pause</span>' : ICONS.play + '<span>Start meditation</span>'}</button>
             <button class="btn btn-secondary" onclick="resetStudioTicker('meditation')">${ICONS.reset}<span>Reset</span></button>
-            ${m.remainingSec < total ? `<button class="btn btn-secondary" onclick="completeStudioSession('meditation', true)">Log</button>` : ''}
+            <button class="btn btn-secondary" id="session-log" ${total-m.remainingSec<60?'hidden':''} onclick="completeStudioSession('meditation',true)">Log</button>
           </div>
-        </section>`;
+        </section>
+        ${wavePlayer.panel()}`;
     }
 
     function renderBreathPanel() {
@@ -2223,7 +2239,7 @@
 
       return `
         <section class="card studio-card">
-          <div class="pills" style="justify-content:center">
+          <div class="pills patterns" aria-label="Breath pattern">
             ${Object.values(BREATH_PATTERNS).map(p => `<button class="pill ${b.pattern===p.id?'active-teal':''}" onclick="setBreathPattern('${p.id}')">${esc(p.name)}</button>`).join('')}
           </div>
           <div class="small muted">${esc(pat.desc)}</div>
@@ -2239,14 +2255,14 @@
 
           <div class="small muted tabular" id="studio-digits">${formatMMSS(b.remainingSec)} remaining</div>
 
-          <div class="pills" style="justify-content:center">
-            ${[2, 3, 5, 10].map(mins => `<button class="pill ${b.duration===mins?'active-teal':''}" onclick="setStudioDuration('breath', ${mins})">${mins}m</button>`).join('')}
+          <div class="pills duration-options" aria-label="Duration in minutes">
+            ${[2, 3, 5, 10].map(mins => `<button aria-pressed="${b.duration===mins}" class="pill ${b.duration===mins?'active-teal':''}" onclick="setStudioDuration('breath', ${mins})">${mins}m</button>`).join('')}
           </div>
 
-          <div class="row-gap" style="justify-content:center">
+          <div class="row-gap timer-actions">
             <button class="btn btn-teal" onclick="toggleStudioTicker('breath')">${running ? ICONS.pause + '<span>Pause</span>' : ICONS.play + '<span>Start breathing</span>'}</button>
             <button class="btn btn-secondary" onclick="resetStudioTicker('breath')">${ICONS.reset}<span>Reset</span></button>
-            ${b.remainingSec < total ? `<button class="btn btn-secondary" onclick="completeStudioSession('breath', true)">Log</button>` : ''}
+            <button class="btn btn-secondary" id="session-log" ${total-b.remainingSec<60?'hidden':''} onclick="completeStudioSession('breath',true)">Log</button>
           </div>
         </section>`;
     }
@@ -2276,7 +2292,7 @@
       if(state.prefs.dailyAlerts!==false)for(const [day,d] of Object.entries(days)){
         tasks[day]=[d.count?d.count+' pending task'+(d.count===1?'':'s'):'',d.challenge?'Challenge check-in pending':'',d.rules?'Review your Anti-To-Do rules':''].filter(Boolean).join(' • ');
       }
-      const data=JSON.stringify(tasks),freq=state.prefs.thoughtDays??3;
+      const data=JSON.stringify(tasks),freq=moments.enabled()?(state.prefs.thoughtDays??3):0;
       if(syncAlerts.last!==data+freq){
         AndroidBridge.reminders(data,freq);
         syncAlerts.last=data+freq;
@@ -2290,9 +2306,6 @@
         <button class="btn btn-primary" onclick="${on?'AndroidBridge.testAlert()':'AndroidBridge.askAlerts(true)'}">${on?'Send test notification':'Allow notifications'}</button>
         ${exact?'':'<button class="btn btn-secondary" onclick="AndroidBridge.exactSettings()">Allow precise timers</button><div class="small muted">Without Alarms &amp; reminders access, Android may delay timer alerts.</div>'}
         <label class="alert-choice"><input type=checkbox ${state.prefs.dailyAlerts===false?'':'checked'} onchange="state.prefs.dailyAlerts=this.checked;saveState()"> Tasks, rules &amp; challenges · 7 PM</label>
-        <label class="field-label" for=thought21>Motivation · 500 thoughts · around 11 AM</label>
-        <select id=thought21 class=input onchange="state.prefs.thoughtDays=+this.value;saveState()">
-        ${[[3,'Every 3 days'],[1,'Daily'],[7,'Weekly'],[0,'Off']].map(([n,label])=>`<option value="${n}" ${n===(state.prefs.thoughtDays??3)?'selected':''}>${label}</option>`).join('')}</select>
       </section>`;
     }
     function refreshAlerts(){if(currentRoute==='settings')render()}
@@ -2302,9 +2315,10 @@
           <div class="page-head">
             <div class="eyebrow">Preferences</div>
             <h1 class="title">Settings</h1>
-            <p class="subtitle">Everything saves cleanly on your device.</p>
+            <p class="subtitle">Your data is stored on this device.</p>
           </div>
           ${alertPanel()}
+          ${moments.panel()}
 
           <section class="card stack">
             <h2 class="section-title">Profile &amp; Money</h2>
@@ -2375,7 +2389,7 @@
               ${deferredInstallPrompt
                 ? `<button class="btn btn-primary btn-sm" onclick="triggerInstallApp()">${ICONS.download}<span>Install App</span></button>`
                 : `<button class="btn btn-secondary btn-sm" onclick="showInstallHelp()">${ICONS.download}<span>Add to Home Screen</span></button>`}
-              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v27.apk" download="Bhavesh-v27.apk">${ICONS.download}<span>Download APK · v27</span></a>
+              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v28.apk" download="Bhavesh-v28.apk">${ICONS.download}<span>Download APK · v28</span></a>
             </div>
           </section>` : ''}
 
@@ -2517,7 +2531,7 @@
       }
       motion.meter(document.querySelector('.home-tasks .task-meter i,.progress-fill'),previous,pct);
       motion.task(document.querySelector('[data-todo="'+CSS.escape(id)+'"]'),t.done);
-      if (t.done) toast('Task done & saved');
+      if (t.done&&!moments.active()) toast('Task done & saved');
     }
     function deleteTodo(id) {
       state.todos = state.todos.filter(x => x.id !== id);
@@ -2561,6 +2575,15 @@
     /* =====================================================================
        MONEY LOGIC (INCOME, EXPENSE & SAVED MONTHLY SNAPSHOTS)
        ===================================================================== */
+    function setQuickType(type){
+      if(type===quickTxType)return;
+      const amount=document.getElementById('q-amount').value;
+      const title=document.getElementById('q-title').value;
+      quickTxType=type;
+      render();
+      document.getElementById('q-amount').value=amount;
+      document.getElementById('q-title').value=title;
+    }
     function quickAddTx() {
       const amtEl = document.getElementById('q-amount');
       const titleEl = document.getElementById('q-title');
@@ -2578,8 +2601,9 @@
         mode: 'UPI',
         date: defaultDate,
       });
-      saveState(); render();
-      toast(`${quickTxType === 'income' ? '+' : '-'}${formatMoney(amount)} saved`);
+      if(!saveState()){state.transactions.shift();syncMonthlyRecords();return}
+      render();
+      if(!moments.show('money',quickTxType==='income'?'Income logged':'Expense logged'))toast(`${quickTxType === 'income' ? '+' : '-'}${formatMoney(amount)} saved`);
     }
 
     function saveMonthSnapshot() {
@@ -2593,7 +2617,8 @@
         lockedAt: todayISO(),
         note: '',
       };
-      saveState(); render();
+      if(!saveState())return;
+      render();
       toast(`${formatMonthNice(selectedMonth)} summary saved!`);
     }
 
@@ -2606,8 +2631,8 @@
         <h3 style="margin:0 0 16px;font-size:20px;font-weight:700">${tx ? esc(tx.title) : 'Log kharcha or income'}</h3>
         <div class="stack" style="gap:12px">
           <div class="segmented" style="align-self:flex-start">
-            <button type="button" id="m-type-exp" class="seg-btn ${tType==='expense'?'active':''}" onclick="setModalTxType('expense')">Kharcha (Expense)</button>
-            <button type="button" id="m-type-inc" class="seg-btn ${tType==='income'?'active':''}" onclick="setModalTxType('income')">Kamai (Income)</button>
+            <button type="button" id="m-type-exp" class="seg-btn ${tType==='expense'?'active':''}" onclick="setModalTxType('expense')">Expense</button>
+            <button type="button" id="m-type-inc" class="seg-btn ${tType==='income'?'active':''}" onclick="setModalTxType('income')">Income</button>
           </div>
           <input type="hidden" id="m-type" value="${tType}" />
           <div class="grid-2" style="gap:10px">
@@ -2657,19 +2682,30 @@
         mode: document.getElementById('m-mode').value,
       };
       selectedMonth = item.date.slice(0, 7);
+      const previous=state.transactions.slice();
       if (editId) {
         const idx = state.transactions.findIndex(x => x.id === editId);
         if (idx >= 0) state.transactions[idx] = { ...state.transactions[idx], ...item };
-        toast('Entry updated');
       } else {
         state.transactions.unshift({ id: uid(), ...item });
-        toast('Entry added');
       }
-      saveState(); closeModal(); render();
+      if(!saveState()){state.transactions=previous;syncMonthlyRecords();return}
+      closeModal();render();
+      if(editId)toast('Entry updated');
+      else if(!moments.show('money',item.type==='income'?'Income logged':'Expense logged'))toast('Entry added');
     }
-    function deleteTx(id) {
-      state.transactions = state.transactions.filter(t => t.id !== id);
-      saveState(); render(); toast('Entry removed');
+    function deleteTx(id,confirmed=false) {
+      if(!confirmed){
+        const item=state.transactions.find(t=>t.id===id);
+        if(!item)return;
+        openModal(`<div class="stack"><h3>Delete this entry?</h3><p>${esc(item.title)} · ${formatMoney(item.amount)}</p><div class="row-gap"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button id="confirm-tx" class="btn btn-primary">Delete</button></div></div>`);
+        document.getElementById('confirm-tx').onclick=()=>deleteTx(id,true);
+        return;
+      }
+      const previous=state.transactions;
+      state.transactions = previous.filter(t => t.id !== id);
+      if(!saveState()){state.transactions=previous;syncMonthlyRecords();return}
+      closeModal();render();toast('Entry removed');
     }
     function openBudgetModal() {
       openModal(`
@@ -2693,8 +2729,20 @@
       saveState();
       render();
     }
-    function setStudioDuration(mode, mins) {
+    function setStudioDuration(mode, mins, discard=false) {
+      const cfg=state.studio[mode];
+      if(cfg.duration===mins)return;
       if (activeTicker === mode) stopAllTickers();
+      const elapsed=Math.floor((cfg.duration*60-cfg.remainingSec)/60);
+      if(mode==='focus' && elapsed>0 && !discard){
+        render();
+        openModal(`<div class="stack"><h3>Save ${elapsed} min of deep work?</h3>
+          <p class="small muted">Your timer is paused. Log these minutes before switching to ${mins} min.</p>
+          <button class="btn btn-primary" id="save-switch" onclick="closeModal();if(completeStudioSession('focus',true))setStudioDuration('focus',${mins},true)">Log &amp; switch</button>
+          <button class="btn btn-secondary" onclick="closeModal();setStudioDuration('focus',${mins},true)">Discard &amp; switch</button>
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button></div>`);
+        return;
+      }
       state.studio[mode].duration = mins; state.studio[mode].remainingSec = mins * 60;
       saveState(); render();
     }
@@ -2708,7 +2756,10 @@
     }
     function stopAllTickers() {
       if(activeTicker==='focus'&&state.studio.focus.inProgress){
-        delete state.studio.focus.inProgress;
+        const cfg=state.studio.focus;
+        cfg.remainingSec=Math.max(0,Math.ceil((cfg.inProgress.end-Date.now())/1000));
+        if(cfg.remainingSec===0)return completeStudioSession('focus',false);
+        delete cfg.inProgress;
         saveState();
       }
       if(activeTicker)window.AndroidBridge?.alarm?.(1,0,"");
@@ -2727,7 +2778,7 @@
       const endsAt = resumed?.end || Date.now() + state.studio[mode].remainingSec * 1000;
       if(mode==='focus'){
         state.studio.focus.inProgress=resumed||{id:uid(),end:endsAt};
-        saveState();
+        if(!saveState()&&!resumed){delete state.studio.focus.inProgress;activeTicker=null;render();return}
       }
       window.AndroidBridge?.alarm?.(1,endsAt,({focus:"Focus",meditation:"Meditation",breath:"Breathing"})[mode]);
       tickInterval = setInterval(() => {
@@ -2759,12 +2810,17 @@
       saveState(); render();
     }
     function completeStudioSession(mode, manual) {
-      const running=state.studio[mode].inProgress;
-      const ended=running&&!manual?running.end:Date.now();
-      if(running)delete state.studio[mode].inProgress;
+      const cfg=state.studio[mode],running=cfg.inProgress;
+      const now=Date.now();
+      if(running)cfg.remainingSec=Math.max(0,Math.ceil((running.end-now)/1000));
+      if(!manual && activeTicker!==mode)return false;
+      const ended=running&&running.end<=now?running.end:now;
+      const elapsed=Math.floor((cfg.duration*60-cfg.remainingSec)/60);
+      if(manual&&elapsed<1)return false;
+      const mins=manual?elapsed:cfg.duration;
+      const remaining=cfg.remainingSec;
+      if(running)delete cfg.inProgress;
       stopAllTickers();
-      const cfg = state.studio[mode];
-      const mins = manual ? Math.max(1, Math.floor((cfg.duration * 60 - cfg.remainingSec) / 60)) : cfg.duration;
       const label = mode === 'focus' ? (cfg.label || 'Deep work') : mode === 'meditation' ? cfg.anchor : (BREATH_PATTERNS[cfg.pattern]?.name || 'Deep breath');
       const today = ForestModel.day(ended);
       state.studio.sessions.unshift({ id: running?.id||uid(), mode, label, minutes: mins, time: timeFormat.format(ended), date: today });
@@ -2773,11 +2829,29 @@
       if (mode === 'breath') breathElapsedMs = 0;
       const award=ForestModel.focus(state.studio.sessions[0]);
       if(award)award.at=ended;
-      playChime(528, 1.4, 0.09); if(saveState(award))retro.progress(); render();
-      toast(`Logged ${mins}m ${mode} session`);
+      if(!saveState(award)){
+        state.studio.sessions.shift();
+        cfg.remainingSec=remaining;
+        if(currentRoute==='focus')render();
+        updateLivePill();
+        return false;
+      }
+      retro.progress();playChime(528,1.4,0.09);
+      if(currentRoute==='focus')render();
+      else updateLivePill();
+      if(!award)moments.show(mode==='focus'?'focus':'calm',mode==='focus'?moments.focusSummary(mins,today):mins+' min · '+(mode==='breath'?'Breathing':'Meditation'));
+      if(!moments.active())toast(`Logged ${mins}m ${mode} session`);
+      return true;
     }
-    function deleteStudioSession(id) { state.studio.sessions = state.studio.sessions.filter(s => s.id !== id); saveState(); render(); }
+    function deleteStudioSession(id) {
+      const previous=state.studio.sessions;
+      state.studio.sessions=previous.filter(s=>s.id!==id);
+      if(!saveState())state.studio.sessions=previous;
+      render();
+    }
     function updateStudioTimerDOM(mode) {
+      const log=document.getElementById(mode==='focus'?'focus-log':'session-log');
+      if(log)log.hidden=state.studio[mode].duration*60-state.studio[mode].remainingSec<60;
       const d = document.getElementById('studio-digits');
       if (d) d.textContent = mode === 'breath' ? `${formatMMSS(state.studio.breath.remainingSec)} remaining` : formatMMSS(state.studio[mode].remainingSec);
       const arc = document.getElementById('studio-arc');
@@ -2868,7 +2942,7 @@
       `);
     }
     async function resetEverything() { await plus14.erase();
-      stopAllTickers(); wavePlayer.stop(); localStorage.removeItem(STORAGE_KEY);
+      stopAllTickers(); wavePlayer.stop(); localStorage.removeItem(STORAGE_KEY);storageUnreadable=false;
       localStorage.removeItem('bhavesh_os_clean_v2');
       state = forest.prepare(defaultState()); forest.schedule();retro.reset(false); syncAlerts(); applyTheme(true); closeModal(); navigate('home'); toast('Reset complete');
     }
@@ -2876,20 +2950,21 @@
     function closeModal() { motion.dismiss(); }
 
     function restoreBackup(source){
-      const old=state;
+      const old=state,blocked=storageUnreadable;
       try {
         const parsed=JSON.parse(source);
         if(!Array.isArray(parsed.notes)||!Array.isArray(parsed.todos)||!Array.isArray(parsed.transactions)) throw Error();
         const restored=forest.prepare(normalizeLoadedState(parsed));
         delete restored.studio.focus.inProgress;
         stopAllTickers();wavePlayer.stop();
-        state=restored;
+        state=restored;storageUnreadable=false;
         retro.paint();applyTheme(true);
         render();
         if(!saveState())throw Error();
         forest.schedule();toast('Backup restored');
         return true;
       } catch {
+        storageUnreadable=blocked;
         if(state!==old){state=old;retro.paint();applyTheme(true);render();}
         toast('Could not restore this backup');
         return false;

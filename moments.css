@@ -1,0 +1,144 @@
+/* Foreground completion notices do not capture touches or resize the page. */
+#moment28,#save-warning{
+ position:fixed;inset:max(12px,env(safe-area-inset-top)) 12px auto;max-width:410px;margin-inline:auto;
+ z-index:210;pointer-events:none;box-sizing:border-box;border-radius:24px;
+ background:linear-gradient(110deg,#3b291e,#221e1a 65%);border:1px solid #f8c48a50;
+ color:#fffaf3;box-shadow:0 10px 30px #130a0436,inset 0 1px #ffffff14;
+ padding:14px 16px;line-height:1.36;font-size:14px;overflow-wrap:anywhere
+}
+#save-warning{background:#8a3021;z-index:220}
+#moment28{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
+.moment-mark{display:grid;place-items:center;border-radius:50%;height:40px;background:linear-gradient(135deg,#ffbb51,#ff6816);box-shadow:0 3px 12px #f1701926;color:#201409}
+.moment-mark svg.ico{width:22px;height:22px;stroke-width:2.25}
+.moment-title{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:16px;letter-spacing:-.35px}
+.moment-title b{font-size:12px;color:#ffc177;white-space:nowrap;letter-spacing:0}
+.moment-detail{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffcf95;font-size:12px;font-weight:650;margin:3px 0}
+.moment-thought{font-size:13px;color:#fff9ef}
+.motivation-panel .retro-switch{flex:none}
+.motivation-panel .section-title{margin:0}
+#daily-focus{
+ display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;
+ border-radius:23px;padding:15px 19px;margin:0 0 14px;border:1px solid var(--border);
+ background:linear-gradient(120deg,#ff922411,#ff851c29),var(--surface);color:var(--text)
+}
+#daily-focus strong{display:block;font-size:15px;letter-spacing:-.4px}
+#daily-focus span,#daily-focus .rounds{color:var(--text-secondary);font-size:13px;font-weight:550}
+#daily-focus b{font-size:32px;letter-spacing:-1.5px;line-height:1.2}
+#daily-focus small{font-size:16px;letter-spacing:-.4px}
+#daily-focus .rounds{grid-column:1/-1;overflow-wrap:anywhere}
+.studio-card .pills.focus-presets:has(> :nth-child(6)){display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:360px}
+#focus-log[hidden]{display:none!important}
+@media(max-width:600px){
+ #daily-focus{padding:10px 16px;gap:2px 7px;margin-bottom:10px}
+ #daily-focus+.studio-card{padding:14px;gap:10px}
+ #daily-focus+.studio-card .timer-ring-box{width:clamp(152px,calc(100dvh - 638px),222px);aspect-ratio:1;height:auto}
+ #daily-focus+.studio-card .timer-digits{font-size:clamp(32px,4.4dvh,41px)}
+ #daily-focus+.studio-card .timer-status{font-size:10px;margin-top:5px}
+ #daily-focus+.studio-card .row-gap{width:100%;gap:6px}
+ #daily-focus+.studio-card .btn{flex:auto;padding-inline:8px}
+}
+
+/* Keep one grid for each choice and reserve a separate row for actions. */
+button,select,.file14{touch-action:manipulation}
+:is(.studio-page,.money-page,.modal-sheet,.theme-options) :is(.seg-btn,.btn,.input,.select,.pill),
+.x14 :is(button,.file14,select),.rule-batch,.challenge-title .manage-runs,.wave-status button,
+button.icon-btn,.alert-choice{min-height:44px}
+button.icon-btn,.tx-row .icon-btn,.studio-page .icon-btn{min-width:44px;min-height:44px}
+.studio-page .mode-tabs,.quick-money .segmented,.money-filter .segmented,.modal-sheet .segmented:has(#m-type-exp){
+ display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;gap:4px;align-items:stretch
+}
+.studio-page .mode-tabs{max-width:560px}
+.studio-page .mode-tabs button,.money-page .segmented button{padding:6px;white-space:normal}
+.studio-page .studio-card{padding:16px;gap:12px}
+.studio-page .studio-card>:is(.input,.pills,.timer-actions){width:100%;max-width:400px;display:grid;gap:7px}
+.studio-page .studio-card>.input{display:block}
+.studio-page .studio-card .pill{min-height:44px;padding:6px 3px;white-space:normal;line-height:1.2;justify-content:center;font-size:13px}
+.studio-page .studio-card .anchors{grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio-page .studio-card .patterns{grid-template-columns:repeat(3,minmax(0,1fr))}
+.studio-page .duration-options{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.studio-page .timer-actions{grid-template-columns:minmax(0,1.8fr) minmax(88px,1fr);margin-top:3px}
+.studio-page .timer-actions:has(button:nth-child(3):not([hidden])){grid-template-columns:minmax(0,1.55fr) 1fr .82fr}
+.studio-page .timer-actions .btn{padding-inline:8px;gap:6px;min-height:48px;white-space:normal}
+.studio-page .timer-actions .btn[hidden]{display:none}
+.studio-page .timer-actions .btn:first-child,.quick-money .btn{background:linear-gradient(155deg,#ffac58,#ff781a);color:#281405;font-weight:780;border:0}
+.studio-page .timer-actions .btn:last-child{color:var(--iris)}
+.studio-page .waves{padding:18px;margin:14px auto 0;max-width:none;border-radius:24px;background:var(--surface);border:1px solid var(--border)}
+.studio-page .wave-head,.studio-page .beat-switch,.studio-page .wave-volume,.studio-page .wave-status{width:100%}
+.studio-page .timer-status{max-width:129px;white-space:normal}
+.money-page .money-hero>.row-between:first-child>.row-gap,.money-page .page-head .row-gap,.money-fields{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px
+}
+.money-fields > *{min-width:0;width:100%}
+#q-title{grid-column:1/-1}
+.money-page .quick-money{margin-top:14px;gap:12px}
+.quick-money h2{margin:0}
+.money-page .money-hero .btn,.money-page .page-head .btn{padding-inline:9px;gap:5px;white-space:normal;text-align:center}
+.money-page .money-stat-box{min-width:0;overflow-wrap:anywhere}
+.money-page .tx-row{gap:6px;flex-wrap:wrap}
+.money-page .tx-left{min-width:0;flex:1 1 130px}
+.money-page .tx-row>.row-gap{margin-left:auto}
+.money-page .money-filter .segmented{max-width:345px}
+.money-page .money-filter{flex-wrap:wrap;gap:12px}
+.x14 .sleep16 .xrow:has(button[aria-pressed]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.x14 .exercise .check15{width:44px;min-height:44px}
+.x14 .training .xrow{gap:6px}
+.x14 .training .xrow button{min-height:46px}
+.x14 .xsleep>button{min-height:48px;width:100%;max-width:340px}
+:is(.studio-page,.money-page) .seg-btn.active{font-weight:750}
+@media(max-width:730px){
+ .money-page .page-head .row-gap,.money-page .money-hero>.row-between:first-child>.row-gap{width:100%}
+ .money-page .page-head .row-gap{grid-template-columns:minmax(0,1.3fr) minmax(95px,1fr)}
+ .money-page .page-head .row-gap input{min-width:0;width:100%!important;font-size:14px}
+ .money-page .money-hero{padding:16px}
+ .money-page .money-stat-grid{margin-top:12px;gap:6px}
+ .money-page .money-stat-box{padding:8px 12px}
+ .money-page .money-hero .btn{font-size:13px}
+ .money-page .money-filter .segmented{max-width:none}
+ .studio-page .timer-ring-box,#daily-focus+.studio-card .timer-ring-box{width:clamp(146px,calc(100dvh - 660px),224px);height:auto;aspect-ratio:1}
+ .studio-page .timer-digits{font-size:clamp(30px,4.3dvh,41px)}
+ .studio-page .timer-status{font-size:10px;margin:6px auto 0;max-width:105px}
+ .studio-page .studio-card,#daily-focus+.studio-card{padding:13px;gap:10px}
+ .studio-page .studio-card .patterns .pill{font-size:12px}
+ .studio-page .studio-card .timer-actions .btn{font-size:14px}
+ .studio-page .studio-card .timer-actions .btn svg{flex-shrink:0}
+ .studio-page .mode-tabs svg.ico{display:none}
+ .studio-page .waves,.x14 .sleep16{padding:14px}
+}
+@media(max-width:375px){
+ .money-page .money-hero .btn svg,.studio-page .timer-actions .btn:nth-child(2) svg{display:none}
+ .studio-page .timer-actions:has(button:nth-child(3):not([hidden])) .btn:first-child svg{display:none}
+ .studio-page .studio-card .pill{font-size:12px}
+ .studio-page .mode-tabs button{padding:4px 1px}
+ .studio-page .studio-card .anchors .pill{font-size:12px}
+ .studio-page .input,.money-page .input,.money-page .select{padding-inline:10px}
+ .money-page .money-stat-val{font-size:17px}
+ .money-page .money-stat-box{padding:8px}
+ .x14 .training .xrow button{padding-inline:0}
+}
+.studio-page .studio-card .pill:is(.active-green,.active-teal){color:#0c261c;font-weight:740}
+:is(.todo-page,.notes-page,.settings22) :is(.btn,.pill,.seg-btn,.input){min-height:44px}
+:is(.todo-page,.settings22) .segmented{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;width:100%;max-width:360px}
+.settings22 .segmented .seg-btn{min-width:44px;white-space:normal;padding-inline:5px}
+.settings22 .retro-switch{flex-shrink:0}
+.settings22 .retro-switch input{height:44px;top:-7px}
+.settings22 .motivation-panel .alert-choice{margin-bottom:-8px}
+.todo-page .page-head .row-gap{display:grid;grid-template-columns:auto auto minmax(120px,1fr);gap:7px}
+.todo-page .page-head input.input{padding-inline:7px;min-width:0;font-size:13px}
+.notes-sidebar .pills{display:flex;gap:6px}
+.notes-sidebar .pills button.pill{flex:1 0 auto;min-width:44px;justify-content:center;padding-inline:6px!important}
+.notes-page .pill{min-width:44px;justify-content:center}
+.todo-page .todo-left{min-height:44px}
+.todo-page .todo-text{overflow-wrap:anywhere}
+@media(max-width:650px){
+ .todo-page .page-head .row-gap{width:100%}
+ .todo-page .page-head .pill{padding-inline:8px;justify-content:center}
+ .notes-sidebar .pills button.pill{font-size:12px!important}
+ .studio-page .timer-actions:has(button:nth-child(3):not([hidden])) .btn:first-child{padding-inline:5px}
+ .studio-page .timer-actions:has(button:nth-child(3):not([hidden])) .btn:nth-child(2) svg{display:none}
+}
+@media(max-width:375px){
+ .notes-sidebar .pills{display:grid;grid-template-columns:repeat(6,1fr)}
+ .notes-sidebar .pills button.pill{grid-column:span 2}
+ .notes-sidebar .pills button.pill:nth-child(-n+2){grid-column:span 3}
+ .todo-page .page-head .pill{font-size:12px;padding-inline:7px}
+}

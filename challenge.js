@@ -249,6 +249,7 @@ const challenges = (() => {
   function rollover(){
     const today=todayISO();
     if(date && date!==today){
+      if(currentRoute==='focus')render();
       if(currentRoute==='home'){
         const draft=document.getElementById('todo-input')?.value;
         render();

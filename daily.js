@@ -114,10 +114,13 @@ const boundaries = (() => {
     if(day>todayISO()||!rules(day)[i])return;
     const next=rules(day).map((r,n)=>n===i?{...r,kept:!r.kept}:r);
     if(!store(day,next))return;
-    if(next[i].kept && day===todayISO())retro.progress();
+    if(next[i].kept && day===todayISO()){
+      retro.progress();
+      moments.show('rule','Rule kept · '+next[i].text);
+    }
     replace(day);
     motion.task(document.querySelectorAll('.rule-row')[i],next[i].kept);
-    if(next.every(r=>r.kept))toast(next.length+' of '+next.length+' · Promises kept!');
+    if(!moments.active()&&next.every(r=>r.kept))toast(next.length+' of '+next.length+' · Promises kept!');
   }
   function refreshTasks(){
     const draft=document.getElementById('todo-input')?.value;
