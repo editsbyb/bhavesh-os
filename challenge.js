@@ -183,7 +183,7 @@ const challenges = (() => {
     const old=c.log[s.index]||[];
     const row=old.includes(n)?old.filter(item=>item!==n):[...old,n];
     const updated={...c,log:{...c.log,[s.index]:row}};
-    if(!commit([updated,...runs().slice(1)],row.includes(n)?ForestModel.step(c,s.index,n):null)) return;
+    if(!commit([updated,...runs().slice(1)],ForestModel.challengeDay(updated,s.index))) return;
     if(row.includes(n))retro.progress();
     const item=document.querySelectorAll('.day-items button')[n];
     if(item) {
@@ -230,7 +230,7 @@ const challenges = (() => {
     pendingRemoval={list,pos};
     openModal(`<div class="cx-form">
       <h2>${all?'Delete all challenges?':'Delete challenge?'}</h2>
-      <p>${all?'All challenges and their daily logs':esc(list[pos].name)+' and its daily log'} will be removed permanently. Your forest XP and regular tasks will stay.</p>
+      <p>${all?'All challenges and their daily logs':esc(list[pos].name)+' and its daily log'} will be removed permanently. Your completed forest days and regular tasks will stay.</p>
       <button class="btn btn-danger" onclick="challenges.erase()">${all?'Delete all':'Delete challenge'}</button>
       <button class="btn btn-secondary" onclick="challenges.history()">Cancel</button>
     </div>`);

@@ -42,17 +42,22 @@ def exercise(browser, previous, current):
     page.reload()
     assert js("!forest.info() && !document.querySelector('#life') && !!document.querySelector('.run-banner')")
     assert js("state.todos[0].text === 'Edit the reel' && !state.forest.log.length")
-    page.select_option("#home-kind", "client")
+    assert not page.locator("#home-kind").count()
     page.fill("#todo-input", "Brand film")
     page.get_by_text("Add", exact=True).first.click()
     assert js("!state.forest.log.length")
     js("toggleTodo(state.todos[0].id)")
-    assert js("state.forest.log.at(-1).xp") == 60
+    assert js("state.forest.log.length") == 0
     js("toggleTodo(state.todos[0].id);toggleTodo(state.todos[0].id);toggleTodo(state.todos[1].id)")
     page.reload()
     assert js("!forest.info() && !document.querySelector('#life') && !!document.querySelector('.run-banner')")
-    assert js("state.forest.log.at(-1).xp") == 180
+    assert js("state.forest.log.length") == 0
+    if not js('state.forest.warnings'):
+        assert js("care[0]===0&&care[1]===0")
+    js("forest.option('warnings',true)")
     assert js("care[1]-care[0]") == 86400000
+    js("forest.option('warnings',false)")
+    assert js("care[0]===0&&care[1]===0")
 
     js("""window.sounds=[];const A=window.Audio;
         window.Audio=function(src){let a=new A(src);sounds.push(a);return a};
@@ -62,7 +67,7 @@ def exercise(browser, previous, current):
             const f=state.forest=JSON.parse(base);
             f.ambience=days>0;
             f.since=Date.now()-Math.max(0,days-1)*ForestModel.DAY;
-            for(let n=0;n<days;n++)ForestModel.append(f,{id:'sound'+n,type:'task',name:'Test',points:20},f.since+n*ForestModel.DAY);
+            for(let n=0;n<days;n++)ForestModel.append(f,{id:'day:'+ForestModel.day(f.since+n*ForestModel.DAY),date:ForestModel.day(f.since+n*ForestModel.DAY),type:'challenge',name:'Test'},f.since+n*ForestModel.DAY);
         }""",days)
         page.locator('#run-shortcut').click()
         if not days:
@@ -80,8 +85,10 @@ def exercise(browser, previous, current):
         print("Playback and stop passed", key)
     assert not errors,errors
 if __name__ == "__main__":
-    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v29.apk") as old, \
-            ZipFile(DOWNLOADS / "Bhavesh-v31.apk") as new:
+    current = Path(os.getenv("APP_APK", DOWNLOADS / "Bhavesh.apk"))
+    # A prior build is optional. Without one this checks a same-build restart.
+    previous = Path(os.getenv("PREVIOUS_APK", current))
+    with sync_playwright() as pw, ZipFile(previous) as old, ZipFile(current) as new:
         chromium = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),
                                       args=["--enable-unsafe-swiftshader"])
         try:

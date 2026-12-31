@@ -96,6 +96,11 @@ public class Alerts extends BroadcastReceiver {
    if(at>System.currentTimeMillis())schedule(c,id,at);
   }
  }
+ private static boolean occasional(SharedPreferences p){
+  int n=(p.getInt("quietCount",0)+1)%20;
+  p.edit().putInt("quietCount",n).apply();
+  return n==0;
+ }
  public void onReceive(Context c,Intent intent){
   int id=intent.getIntExtra("id",0);
   SharedPreferences p=prefs(c);
@@ -111,9 +116,9 @@ public class Alerts extends BroadcastReceiver {
   int hour=Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
   if(id==6||id==7){
    p.edit().remove("at"+id).apply();
-   if(hour>=9&&hour<21&&now-at<6*3600000)
+   if(hour>=9&&hour<21&&now-at<6*3600000&&occasional(p))
     post(c,26,5,id==6?"Your forest needs you":"Your trees are starting to dry",
-     "Complete a task or focus for 15 minutes to help your island recover.",0);
+     "Finish a full challenge day to help your forest recover.",0);
    return;
   }
   if(id==5&&p.getInt("frequency",3)==0)return;
@@ -121,12 +126,12 @@ public class Alerts extends BroadcastReceiver {
    if(id==4){
     try{
      String text=new JSONObject(p.getString("tasks","{}")).optString(date(Calendar.getInstance()));
-     if(!text.isEmpty())post(c,id,2,"Evening check-in",text,0);
+     if(!text.isEmpty()&&occasional(p))post(c,id,2,"Evening check-in",text,0);
     }catch(Exception ignored){}
    }else{
     int index=p.getInt("index",0);
     String[] thoughts=c.getResources().getStringArray(R.array.thoughts);
-    post(c,id,3,"Bhavesh • Aaj ka thought",thoughts[index],0);
+    if(occasional(p))post(c,id,3,"Bhavesh • Aaj ka thought",thoughts[index],0);
     p.edit().putLong("last",now).putInt("index",(index+137)%thoughts.length).apply();
    }
   }

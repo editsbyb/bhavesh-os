@@ -12,24 +12,53 @@ const books=(()=>{
   })
  }
  function roman(text){
-  const common={'इससे':'isse','सीखना':'seekhna','चीज':'cheez','थोड़ा':'thoda','थोड़ी':'thodi','थोड़ा':'thoda','कुछ':'kuch','रखें':'rakhein','चुनें':'chunein','देखें':'dekhein','आपने':'aapne','क्या':'kya','उनकी':'unki','इसलिए':'isliye','जैसे':'jaise','करें':'karein','लिखें':'likhein','वहाँ':'wahan','वहां':'wahan','यहाँ':'yahan','लोग':'log','सबसे':'sabse','बेहतर':'behtar','लेकिन':'lekin','मतलब':'matlab','रखना':'rakhna','इसके':'iske','उसके':'uske','सुधार':'sudhaar','महत्वपूर्ण':'mahatvapurn','महत्त्वपूर्ण':'mahatvapurn','बारे':'baare','पहले':'pehle','बाद':'baad','पूरे':'poore','शुरू':'shuru','उन्होंने':'unhone','उनके':'unke','उन्हें':'unhe','कैसे':'kaise','अपना':'apna','सामान्य':'saamanya','अधिक':'adhik','परीक्षण':'parikshan','प्रदर्शन':'pradarshan','सफलता':'safalta','बदलाव':'badlaav','ब्रिटिश':'British','साइकिल':'cycle','साइकिलिंग':'cycling','टीम':'team','ओलंपिक':'Olympic','रिकॉर्ड':'record','प्रतिशत':'pratishat','नई':'nayi','करता':'karta','करते':'karte','सकता':'sakta','बनाने':'banane','चाहते':'chahte','हमारे':'hamare','आपका':'aapka','हर':'har','तरह':'tarah','हमेशा':'hamesha','उदाहरण':'udaaharan','आदत':'aadat','आदतों':'aadaton','छोटे':'chhote','छोटा':'chhota','छोटी':'chhoti','कदम':'kadam','सकती':'sakti','हुए':'hue','चीज़':'cheez','अब':'ab','अक्सर':'aksar','होने':'hone','मेरी':'meri','मेरा':'mera','मुझे':'mujhe','किताब':'kitaab','पहचान':'pehchaan','बनाती':'banati','इस':'is','उस':'us','ही':'hi','पर':'par','अगर':'agar','आपको':'aapko','है':'hai','हैं':'hain','में':'mein','मैं':'main','और':'aur','क्योंकि':'kyunki','नहीं':'nahi','यह':'yeh','वह':'woh','एक':'ek','के':'ke','अपने':'apne','होता':'hota','हुआ':'hua','आपकी':'aapki','आपके':'aapke','आप':'aap','कोई':'koi','लिए':'liye','किया':'kiya','किसी':'kisi','साथ':'saath','समय':'samay','रहा':'raha','अपनी':'apni','करने':'karne','वाले':'waale','जो':'jo','हूँ':'hoon','बहुत':'bahut','अच्छा':'achha','चाहिए':'chahiye','करना':'karna','रहे':'rahe','सकते':'sakte','तुम्हारी':'tumhari','आदतें':'aadatein','होगा':'hoga','ज़िंदगी':'zindagi'}
+  const common={'कृष्ण':'Krishna','कृष्णा':'Krishna','अर्जुन':'Arjun','भगवान':'Bhagwan','भगवान्':'Bhagwan','धृतराष्ट्र':'Dhritarashtra','पाण्डव':'Pandav','पांडव':'Pandav','कुरुक्षेत्र':'Kurukshetra','श्री':'Shri','पवित्र':'pavitra','संजय':'Sanjay','सञ्जय':'Sanjay','शंख':'shankh','धर्म':'dharm','प्रकृति':'prakriti','आत्मा':'aatma','परमात्मा':'Parmatma','ज्ञान':'gyaan','अध्याय':'adhyay','भक्ति':'bhakti','श्लोक':'shlok','युद्ध':'yuddh','व्यक्ति':'vyakti','मनुष्य':'manushya','द्वारा':'dwaara','दिया':'diya','गया':'gaya','उनका':'unka','उसका':'uska','उसकी':'uski','इसका':'iska','इसकी':'iski','होती':'hoti','सभी':'sabhi','इसमें':'ismein','संसार':'sansaar','संबंध':'sambandh','शक्ति':'shakti','चाहता':'chahta','इससे':'isse','सीखना':'seekhna','चीज':'cheez','थोड़ा':'thoda','थोड़ी':'thodi','थोड़ा':'thoda','कुछ':'kuch','रखें':'rakhein','चुनें':'chunein','देखें':'dekhein','आपने':'aapne','क्या':'kya','उनकी':'unki','इसलिए':'isliye','जैसे':'jaise','करें':'karein','लिखें':'likhein','वहाँ':'wahan','वहां':'wahan','यहाँ':'yahan','लोग':'log','सबसे':'sabse','बेहतर':'behtar','लेकिन':'lekin','मतलब':'matlab','रखना':'rakhna','इसके':'iske','उसके':'uske','सुधार':'sudhaar','महत्वपूर्ण':'mahatvapurn','महत्त्वपूर्ण':'mahatvapurn','बारे':'baare','पहले':'pehle','बाद':'baad','पूरे':'poore','शुरू':'shuru','उन्होंने':'unhone','उनके':'unke','उन्हें':'unhe','कैसे':'kaise','अपना':'apna','सामान्य':'saamanya','अधिक':'adhik','परीक्षण':'parikshan','प्रदर्शन':'pradarshan','सफलता':'safalta','बदलाव':'badlaav','ब्रिटिश':'British','साइकिल':'cycle','साइकिलिंग':'cycling','टीम':'team','ओलंपिक':'Olympic','रिकॉर्ड':'record','प्रतिशत':'pratishat','नई':'nayi','करता':'karta','करते':'karte','सकता':'sakta','बनाने':'banane','चाहते':'chahte','हमारे':'hamare','आपका':'aapka','हर':'har','तरह':'tarah','हमेशा':'hamesha','उदाहरण':'udaaharan','आदत':'aadat','आदतों':'aadaton','छोटे':'chhote','छोटा':'chhota','छोटी':'chhoti','कदम':'kadam','सकती':'sakti','हुए':'hue','चीज़':'cheez','अब':'ab','अक्सर':'aksar','होने':'hone','मेरी':'meri','मेरा':'mera','मुझे':'mujhe','किताब':'kitaab','पहचान':'pehchaan','बनाती':'banati','इस':'is','उस':'us','ही':'hi','पर':'par','अगर':'agar','आपको':'aapko','है':'hai','हैं':'hain','में':'mein','मैं':'main','और':'aur','क्योंकि':'kyunki','नहीं':'nahi','यह':'yeh','वह':'woh','एक':'ek','के':'ke','अपने':'apne','होता':'hota','हुआ':'hua','आपकी':'aapki','आपके':'aapke','आप':'aap','कोई':'koi','लिए':'liye','किया':'kiya','किसी':'kisi','साथ':'saath','समय':'samay','रहा':'raha','अपनी':'apni','करने':'karne','वाले':'waale','जो':'jo','हूँ':'hoon','बहुत':'bahut','अच्छा':'achha','चाहिए':'chahiye','करना':'karna','रहे':'rahe','सकते':'sakte','तुम्हारी':'tumhari','आदतें':'aadatein','होगा':'hoga','ज़िंदगी':'zindagi'}
+  Object.assign(common,{
+   'पढ़ना':'padhna','पढ़ने':'padhne','कर':'kar','काम':'kaam','करके':'karke','चलते':'chalte','बदलने':'badalne','बदलाव':'badlaav','समझ':'samajh','समझना':'samajhna','समझने':'samajhne','अलग':'alag','पड़ता':'padta','अपने':'apne','बेहद':'behad','दुनिया':'duniya','सकता':'sakta','रहता':'rehta','रखता':'rakhta','आदमी':'aadmi','पैसे':'paise','पैसा':'paisa','पसंद':'pasand','जरूरी':'zaroori','ज़रूरी':'zaroori','सिर्फ':'sirf','सिर्फ़':'sirf','शब्द':'shabd','सवाल':'sawaal','सवालों':'sawaalon','जवाब':'jawaab','दूसरे':'doosre','परिणाम':'nateeja','बस':'bas','नए':'naye','देखा':'dekha','पहला':'pehla','पहली':'pehli','तरीका':'tareeka','चाहते':'chahte','लोगों':'logon','आदत':'aadat','विचार':'vichaar','वास्तव':'vaastav','प्रतिदिन':'har din','कहते':'kehte','वास्तविक':'asli','कहानी':'kahaani','बनना':'banna','सीधा':'seedha','पढ़':'padh','ज्यादा':'zyada','ज़्यादा':'zyada','करेंगे':'karenge','सभी':'sabhi','रखते':'rakhte','कहना':'kehna','कहता':'kehta','कहा':'kaha','परमेश्वर':'Parmeshwar','ईश्वर':'Ishwar','गीता':'Gita','भगवद्गीता':'Bhagavad Gita','भगवद':'Bhagavad','भगवद्':'Bhagavad','स्वामी':'Swami','प्रभुपाद':'Prabhupada','भक्तिवेदांत':'Bhaktivedanta','जीवन':'jeevan','मृत्यु':'mrityu','कर्तव्य':'kartavya','कर्म':'karm','विष्णु':'Vishnu','भीष्म':'Bhishma','दुर्योधन':'Duryodhan','योग':'yog','आध्यात्मिक':'aadhyatmik','चेतना':'chetna','उपदेश':'updesh','जेम्स':'James','क्लियर':'Clear','एटॉमिक':'Atomic','हैबिट्स':'Habits','डेविड':'David','पैसों':'paison','मॉर्गन':'Morgan','कैल':'Cal','न्यूपोर्ट':'Newport'
+  })
   const consonants='कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळक़ख़ग़ज़ड़ढ़फ़',sounds='k kh g gh ng ch chh j jh ny t th d dh n t th d dh n p ph b bh m y r l v sh sh s h l q kh g z d dh f'.split(' ')
   const signs={'ा':'aa','ि':'i','ी':'i','ु':'u','ू':'oo','े':'e','ै':'ai','ो':'o','ौ':'au','ृ':'ri','्':'','ॉ':'o','ॅ':'e'}
   const rest={'अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ए':'e','ऐ':'ai','ओ':'o','औ':'au','ऋ':'ri','ं':'n','ँ':'n','ः':'h','़':'','।':'.','॥':'..'}
-  return text.replace(/[ऀ-ॣक़-य़]+/gu,w=>{
+  return text.normalize('NFC').replace(/\u200[cd]/gi,'').replace(/ॐ/g,'Om').replace(/[ऀ-ॣ]+/gu,w=>{
    if(common[w])return common[w]
    let out=''
    for(let i=0;i<w.length;i++){
     let ch=w[i],n=consonants.indexOf(ch)
     if(n<0){out+=rest[ch]??signs[ch]??ch;continue}
     out+=sounds[n]
-    if(w[i+1]==='़')i++
+    if(w[i+1]==='़'){
+     out=out.slice(0,-sounds[n].length)+({'ज':'z','फ':'f','ड':'d','ढ':'dh','क':'q'}[ch]||sounds[n])
+     i++
+    }
     if(w[i+1] in signs)out+=signs[w[++i]]
     else if(i===0||i<w.length-1)out+='a'
    }
    return out
-  }).replace(/।/g,'.').replace(/[०-९]/g,x=>x.charCodeAt(0)-2406)
+  }).replace(/\s*[।॥]/g,'.').replace(/ +([,.!?])/g,'$1').replace(/[०-९]/g,x=>x.charCodeAt(0)-2406)
  }
+ // Covers contain display lettering, artwork and logos. Keep their pixels intact.
+ // Match a re-imported copy by PDF identity, never just a filename or page number.
+ const gitaEdition=()=>book.id==='personal-19'||(doc.numPages===1029&&doc.fingerprints?.[0]==='692581fea8fbee5de9af2f4ea4add278')
+ const hasGitaLayout=()=>gitaEdition()&&shelf.some(b=>b.id==='personal-19')&&!!window.AndroidBridge
+ const authors=['Viktor E. Frankl','James Clear','Héctor García aur Francesc Miralles','David Goggins','Cal Newport','Brian Tracy','Robert T. Kiyosaki','Greg McKeown','Dale Carnegie','Osho','Charles Duhigg','Darren Hardy','Robert B. Cialdini','Morgan Housel','Eric Ries','Gary Keller aur Jay Papasan','Robert Greene','Napoleon Hill','Peter Thiel aur Blake Masters','A. C. Bhaktivedanta Swami Prabhupada']
+ function coverText(){
+  const id=gitaEdition()?19:Number(book.id.slice(9))
+  const groups=id===19?[
+   {kind:'heading',text:'Bhagavad-gita As It Is'},
+   {kind:'credit',text:'Bhagavad Gita jaisi hai'},
+   {kind:'credit',text:'Anuvaad aur teeka'},
+   {kind:'author',text:authors[19]},
+   {kind:'credit',text:'International Society for Krishna Consciousness ke sansthaapak-acharya'},
+   {kind:'folio',text:'The Bhaktivedanta Book Trust'}
+  ]:[{kind:'heading',text:book.title},{kind:'author',text:authors[id]}]
+  return {...pageLayout.compose(groups),cover:true}
+ }
+ const brokenText=pageLayout.suspect
+ function usableScan(lines){
+  return Array.isArray(lines)&&lines.length>0&&lines.every(r=>typeof r?.text==='string'&&r.text.trim()&&
+    [r.x,r.y,r.w,r.h].every(Number.isFinite)&&r.w>0&&r.h>0)&&!brokenText(lines.map(r=>r.text).join(' '))
+ }
+ const textVersion=35
  const modes=['Original','Hinglish']
  let shelf=[],book=null,doc,record,mode=0,gen=0,loading=false,canvas,source,sourceTask
  function detect(text){
@@ -37,8 +66,10 @@ const books=(()=>{
   if(!deva||deva<(sample.match(/[a-z]/ig)||[]).length*.35)return 'en'
   return /(?:^|[^\u0900-\u097f])(?:आहे|होते|आहेत|नाही|आणि|आणखी|माझे|माझी|मला|तुम्ही|आपण|असे|पण|किंवा|होता|त्याने|साठी|करणे|काय|एकदा|तसेच|त्यांच्या|होती|झाले|असते|आम्ही|मराठी)(?![\u0900-\u097f])|[ळऱ]|मध्ये|च्या\s|ासाठी/u.test(sample)?'mr':'hi'
  }
- let rows=[],translated=null,renderID=0,zoom=1,flow
- const baseSize=19
+ let gitaPages
+ const firstCover=()=>book.p===1&&(book.id.startsWith('personal-')||gitaEdition())
+ let rows=[],renderID=0,zoom=1,flow
+ const baseSize=20
  let fontSize=Math.min(31,Math.max(15,Number(localStorage.getItem('book-size'))||baseSize))
  const reading=()=>!!(mode&&flow)
  const lang=()=>detect(record?.text||'')
@@ -57,7 +88,7 @@ const books=(()=>{
  }
  function showPack(src,next,msg='',again=false){
   const box=xel('pack16');if(!box)return
-  if(!window.AndroidBridge?.model){box.innerHTML='<div class=dl16>Yeh PDF Android app mein kholo.<br><a href="./v31.html">Android app lo</a></div>';return}
+  if(!window.AndroidBridge?.model){box.innerHTML='<div class=dl16>Yeh PDF Android app mein kholo.<br><a href="./downloads/Bhavesh.apk" download>Android app lo</a></div>';return}
   const waiting=downloads.has(src)
   box.innerHTML=`<div class=dl16><b>${waiting?'Downloading '+pack(src)+'…':'Offline Hinglish'}</b><small>${esc(msg||(waiting?'App khula rakho.':'Ek baar download · '+(src==='mr'?'kareeb 60 MB':'kareeb 30 MB')+'. PDF isi phone mein rahegi.'))}</small>${waiting?'<progress aria-label="Downloading"></progress>':button(src,next,again)}</div>`
  }
@@ -83,22 +114,43 @@ const books=(()=>{
  }
  async function library(){
   const box=xel('library14');if(!box)return
-  try{shelf=await vault('get','shelf')||[]}catch(e){box.innerHTML='<p>PDF nahi khul rahi. Phone ki storage check karo.</p>'+guides.shelf();return}
-  const importPDF=`<label class="file14 import15">＋ Apni PDF jodo<input hidden type=file accept="application/pdf" onchange="books.importFile(this.files[0]);this.value=''"></label>`
-  box.innerHTML=`${guides.shelf()}<section class="importBox compact">
-   ${xrow(importPDF)}
-   <small id=status14></small>
-  </section>
-  ${shelf.length?'<h2>Meri PDF</h2>':''}
-  ${shelf.map((b,i)=>`<div class=book15>
+  let stored
+  try{stored=await vault('get','shelf')||[]}catch(e){box.innerHTML='<p>PDF nahi khul rahi. Phone ki storage check karo.</p>';return}
+  let catalog=[]
+  if(window.AndroidBridge){
+   try{catalog=await fetch('./personal/shelf.json').then(r=>r.json())}catch{}
+  }
+  if(!box.isConnected)return
+  shelf=stored
+  for(const [i,[title,pages]] of catalog.entries()){
+   const id='personal-'+i
+   if(!shelf.some(b=>b.id===id))shelf.push({id,title,pages,p:1,lang:'Auto',daily:{},seconds:0,read:[],marks:[],saved:[]})
+  }
+  const added=shelf.findIndex(b=>b.id==='personal-19')
+  if(added>0)shelf.unshift(...shelf.splice(added,1))
+  const search=shelf.length?`<label class="find-book">
+   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+   <input class="book-search" type="search" aria-label="Kitaab khojo" placeholder="Kitaab khojo…" oninput="books.filter(this.value)"></label>`:''
+  box.innerHTML=`<div class="book-tools">${search}
+   <label class="file14 import15"><span aria-hidden="true">＋</span>${search?'PDF jodo':'Apni PDF jodo'}<input type=file multiple aria-label="Apni PDF jodo" accept="application/pdf" onchange="books.importFiles([...this.files]);this.value=''"></label>
+  </div>
+  <small role="status" id=status14></small>
+  <p hidden id=noBooks>Koi kitaab nahi mili.</p>
+  ${shelf.map((b,i)=>b.id.startsWith('personal-')?'':`<div class=book15>
     <button class=resume15 onclick="books.open(${i})"><span class=spine>${xicons[3]}</span><span><strong>${esc(b.title)}</strong><small>Page ${b.p} / ${b.pages}</small><progress aria-label="Last page opened" value="${b.p}" max="${b.pages}"></progress></span></button>
     <button aria-label="Remove book" onclick="xconfirm('Kitaab aur uske notes hata dein?','books.remove(${i})')">×</button></div>`).join('')}
-  <details class=info15><summary>PDF kaise padhein?</summary><p>Page number dabakar kahin bhi jao. Hinglish dabane par sirf wahi page badlega. Phir dabao toh asli page dikhega. Android par pehli baar language pack download ho sakta hai. PDF isi phone mein rehti hai.</p></details>`
+  <div id="book-grid">
+  ${shelf.map((b,i)=>b.id.startsWith('personal-')&&catalog.length?`<button class="book-tile" onclick="books.open(${i})">
+    <span class="book-jacket"><img src="./personal/${Number(b.id.slice(9))}.jpg" alt="" loading="${i<4?'eager':'lazy'}" decoding="async" onerror="this.replaceWith(this.closest('button').querySelector('b').textContent)"></span>
+    <b>${esc(b.title)}</b><small>Page ${b.p} / ${b.pages}</small>
+   </button>`:'').join('')}</div>
+  <details class=info15><summary>PDF kaise padhein?</summary><p>Page number dabakar kahin bhi jao. Aa se usi page ka text bade aksharon mein padho. Hinglish sirf chune hue page ko badlegi. Original dabakar asli PDF par lauto. Android par pehli baar language pack download ho sakta hai. PDF isi phone mein rehti hai.</p></details>`
  }
  async function load(file){
   const pdf=await import('./reader/pdf.min.mjs')
   pdf.GlobalWorkerOptions.workerSrc=new URL('reader/pdf.worker.min.mjs',document.baseURI).href
   const opts={isEvalSupported:false,cMapUrl:new URL('reader/cmaps/',document.baseURI).href,cMapPacked:true,standardFontDataUrl:new URL('reader/standard_fonts/',document.baseURI).href}
+  if(!file?.size)throw Error('PDF khaali hai ya mil nahi rahi.')
   if(file.size>120*1024*1024)throw Error('For phone memory, split files over 120 MB first.')
   if(file.size<12*1024*1024)return pdf.getDocument({...opts,data:new Uint8Array(await file.arrayBuffer())}).promise
   const range=new pdf.PDFDataRangeTransport(file.size,new Uint8Array(await file.slice(0,65536).arrayBuffer()))
@@ -112,12 +164,15 @@ const books=(()=>{
   try{
    const language='Auto'
    xel('status14').textContent='Khul rahi hai…'
-   const item=shelf[index],blob=file||await vault('get',item.id)
+   const item=shelf[index],blob=file||(item.id.startsWith('personal-')?await fetch('./personal/'+Number(item.id.slice(9))+'.pdf').then(r=>r.blob()):await vault('get',item.id))
    const pdf=await load(blob)
    if(token!==gen){pdf.destroy();return}
    if(file){
     const b={title:file.name.replace(/\.pdf$/i,''),id:'pdf'+uid(),p:1,pages:pdf.numPages,lang:language,daily:{},seconds:0,read:[],marks:[],saved:[]}
-    await vault('put',b.id,file.slice(0,file.size,'application/pdf'));shelf.unshift(b);await store()
+    await vault('put',b.id,file.slice(0,file.size,'application/pdf'))
+    if(token!==gen){pdf.destroy();await vault('delete',b.id);return}
+    shelf.unshift(b)
+    try{await store()}catch(e){shelf.shift();pdf.destroy();await vault('delete',b.id);throw e}
    }
    if(token!==gen){pdf.destroy();return}
    book=file?shelf[0]:item;doc=pdf;document.body.classList.add('in-book')
@@ -133,14 +188,14 @@ const books=(()=>{
   readingSince=book&&record&&!document.hidden?now:null
  }
  document.addEventListener('visibilitychange',readingClock)
- function leave(){guides.close()
+ function leave(){
   readingClock()
   if(book&&readingMs>=30000)moments.show('reading','Reading · '+(readingMs<60000?'30+ sec':Math.floor(readingMs/60000)+' min')+' · Page '+book.p)
   readingSince=null;readingMs=0
   document.body.classList.remove('in-book')
-  ++gen;doc?.destroy();doc=null;book=null;record=null;canvas=null;translated=null;rows=[];flow=undefined;renderID++;zoom=1
+  ++gen;doc?.destroy();doc=null;book=null;record=null;canvas=null;rows=[];flow=undefined;renderID++;zoom=1
  }
- function back(){if(guides.back())return true;if(book){leave();render();return true}return false}
+ function back(){if(book){leave();render();return true}return false}
  async function persist(){
   if(!book||!record)return
   if(!book.saved.includes(book.p))book.saved.push(book.p)
@@ -170,7 +225,7 @@ const books=(()=>{
  async function go(p){
   if(!book||!Number.isInteger(p)||p<1||p>book.pages)return
   readingClock();readingSince=null
-  mode=0;record=null;canvas=null;translated=null;rows=[];flow=undefined;renderID++;zoom=1
+  mode=0;record=null;canvas=null;rows=[];flow=undefined;renderID++;zoom=1
   const token=++gen
   book.p=p
   const panel=xel('reader14')
@@ -179,23 +234,26 @@ const books=(()=>{
    const [page,r]=await Promise.all([doc.getPage(p),vault('get',book.id+'-'+p),store()])
    if(token!==gen)return
    source=page
-   
-   const lines=await page.getTextContent({includeMarkedContent:true})
-   if(token!==gen)return
-   rows=r?.ocrRows||pageLayout.lines(page,lines,extract)
-   let text=r?.text
-   if(!text||(!r?.ocrRows&&!r?.textVersion)){
-    const fresh=extract(lines.items)
-    if(fresh&&r&&fresh!==text)delete r.hindi
-    text=fresh||text||''
+   // Never reuse the old OCR layer or its translation. Notes belong to the
+   // page itself and survive changes to the text layer.
+   record={note:'',...r}
+   if(record.textVersion!==textVersion||record.ocrRows&&!usableScan(record.ocrRows)){
+    delete record.ocrRows;delete record.hindi;delete record.layoutVersion
    }
+   const lines=await page.getTextContent({includeMarkedContent:true}).catch(()=>({items:[]}))
    if(token!==gen)return
-   const bad=/[\u0000\uFFFD]/.test(text)
-   record={note:"",...r,text:text.replace(/\u0000/g,''),textVersion:16}
+   rows=record.ocrRows||pageLayout.lines(page,lines,extract)
+   const fresh=record.ocrRows?rows.map(r=>r.text).join('\n'):extract(lines.items)
+   // Certain scanned editions contain a corrupt OCR layer beneath the artwork.
+   const unreliable=!record.ocrRows&&['personal-8','personal-16'].includes(book.id)
+   const bad=unreliable||brokenText(fresh)||!rows.length
+   if(fresh!==record.text)delete record.hindi
+   record.text=bad?'':fresh
+   record.needsScan=bad
+   record.textVersion=textVersion
    if(record.lang!==langName(lang()))delete record.hindi
    record.lang=langName(lang())
    draw();readingClock();window.scrollTo(0,0)
-   if(!text.trim()||bad||!rows.length)record.needsScan=true
   }catch(e){if(token===gen)error(e)}
  }
  async function picture(){
@@ -210,34 +268,69 @@ const books=(()=>{
   return canvas
  }
  async function scan(){
-  const token=gen
+  const token=gen,st=xel('status14')
+  st.textContent='Page padh rahe hain…'
   try{
-   xel('status14').textContent='Page padh rahe hain…'
-   const img=await picture();if(token!==gen)return
-    let result=await native('recognize','hi',img.toDataURL('image/jpeg',.92).split(',')[1])
-    if(token!==gen)return
-    if(!result.trim())throw Error('Text nahi mila. Saaf scan try karo.')
-    if(result.startsWith('[[')){
-     const ratio=source.getViewport({scale:1}).width/img.width
-     rows=JSON.parse(result).map(([text,x,y,w,h])=>({text,x:x*ratio,y:(y+h*.84)*ratio,w:w*ratio,h:h*ratio}))
-     result=rows.map(r=>r.text).join('\n')
-    }else throw Error('No readable lines found on this page.')
-    record.needsScan=false;record.ocrRows=rows;translated=null
-    record.text=result;record.lang=langName(lang());delete record.hindi;await persist()
-    if(token!==gen)return
-  }catch(e){if(token===gen)error(e)}
+   const img=await picture();if(token!==gen)return false
+   const language=book.id.startsWith('personal-')?'en':'hi'
+   const result=await native('recognize',language,img.toDataURL('image/jpeg',.92).split(',')[1])
+   if(token!==gen)return false
+   const ratio=source.getViewport({scale:1}).width/img.width
+   const parse=data=>!data.startsWith('[[')?[]:JSON.parse(data).map(([text,x,y,w,h])=>({text:text.trim(),x:x*ratio,y:(y+h*.84)*ratio,w:w*ratio,h:h*ratio})).filter(r=>r.text)
+   let lines=parse(result)
+   // On imported English scans use the Latin recognizer if the multilingual
+   // pass has no Devanagari text. Preserve the first pass for Hindi/Marathi.
+   if(language==='hi'&&(!usableScan(lines)||!/[ऀ-ॿ]/.test(result))){
+    const latin=await native('recognize','en',img.toDataURL('image/jpeg',.92).split(',')[1])
+    if(token!==gen)return false
+    const english=parse(latin)
+    if(usableScan(english))lines=english
+   }
+   if(!usableScan(lines))throw Error()
+   rows=lines
+   record.needsScan=false;record.ocrRows=rows
+   record.text=rows.map(r=>r.text).join('\n');record.lang=langName(lang());delete record.hindi
+   await persist().catch(()=>toast('Scan save nahi hua. Storage check karo.'))
+   return true
+  }catch(e){
+   if(token===gen)st.textContent='Text saaf nahi mila. Asli PDF dikha rahe hain.'
+   return false
+  }
  }
  function partsForPage(){return flow?flow.parts:rows.map(r=>r.text)}
  function paragraphs(){
   const result=document.createElement('div')
   result.className='prose19'
-  result.lang='hi-Latn'
+  result.lang=mode===2?lang():'hi-Latn'
   result.style.fontSize=fontSize+'px'
-  const text=record.hindi.map(roman)
-  for(const {kind,start,end} of flow.groups){
+  if(flow.cover){
+   result.classList.add('title-page')
+   if(book.id.startsWith('personal-')){
+    const img=new Image()
+    img.alt=''
+    img.src='./personal/'+Number(book.id.slice(9))+'.jpg'
+    img.onerror=()=>img.remove()
+    result.append(img)
+   }
+  }
+  const text=mode===2?flow.parts:record.hindi.map(roman)
+  for(const {kind,start,end,clip} of flow.groups){
+   if(clip){
+    const bit=document.createElement('canvas')
+    const inset=Math.floor((clip[2]||0)*canvas.width)
+    bit.width=canvas.width-2*inset
+    const top=Math.floor(clip[0]*canvas.height)
+    bit.height=Math.max(1,Math.ceil(clip[1]*canvas.height)-top)
+    bit.getContext('2d').drawImage(canvas,-inset,-top)
+    bit.className='verse-crop'
+    bit.setAttribute('aria-label','Sanskrit shlok')
+    result.append(bit)
+    continue
+   }
    const el=document.createElement(kind==='heading'?'h2':'p')
    el.className=kind
-   el.textContent=text.slice(start,end).join(' ').replace(/(^|[.!?]\s+)([a-z])/g,(_,space,c)=>space+c.toUpperCase())
+   const joined=text.slice(start,end).join(' ')
+   el.textContent=mode===2?joined:joined.replace(/(^|[.!?]\s+)([a-z])/g,(_,space,c)=>space+c.toUpperCase())
    result.append(el)
   }
   return result
@@ -254,16 +347,7 @@ const books=(()=>{
    }
    const img=await picture()
    if(id!==renderID)return
-   let page=img
-   if(mode){
-    if(translated?.mode!==mode){
-     const strings=record.hindi.map(roman)
-     const painted=await pageLayout.paint(source,img,rows,strings,!!record.ocrRows)
-     if(id!==renderID)return
-     translated={mode,page:painted}
-    }
-    page=translated.page
-   }
+   const page=img
    page.style.width=zoom*100+'%';page.style.maxWidth='none'
    page.setAttribute('aria-label',modes[mode]+' · page '+book.p)
    box.replaceChildren(page)
@@ -282,17 +366,40 @@ const books=(()=>{
   let src=lang()
   let st=xel('status14')
   xel('pack16').replaceChildren()
-  xel('hing18').setAttribute('aria-busy',String(!!i))
+  const toggle=xel('hing18')
+  toggle.setAttribute('aria-busy',String(!!i))
+  if(i)toggle.textContent='Cancel'
   try{
    if(i){
-    if(record.needsScan||!record.text.trim()){await scan();if(token!==gen||record?.needsScan||!record?.text.trim())return}
-    if(flow===undefined){
-     const layout=await pageLayout.prose(source,rows,!!record.ocrRows).catch(()=>null)
-     if(token!==gen)return
-     flow=layout
+    if(firstCover()){
+     flow=coverText()
+     record.hindi=flow.parts
+     mode=i;draw();return
     }
-    const version=flow?19:17
-    if(record.layoutVersion===version&&record.hindi?.length===partsForPage().length){
+    if(flow===undefined&&hasGitaLayout()){
+     const back=book.p===2
+     const pages=back?await fetch('./personal/back-cover.json').then(r=>r.json()).catch(()=>null):
+       gitaPages ||= await fetch('./personal/gita-layout.json').then(r=>r.json()).catch(()=>null)
+     if(token!==gen)return
+     const blocks=back?pages:pages?.[book.p-1]
+     if(!blocks?.length||!blocks.some(g=>g.kind!=='folio')){
+      st.textContent='Is page ki Hinglish nahi mili. Asli PDF dikha rahe hain.'
+      return
+     }
+     if(blocks.some(g=>g.clip))await picture()
+     if(token!==gen)return
+     flow=pageLayout.compose(blocks)
+    }
+    if(!flow&&record.needsScan&&(!await scan()||token!==gen))return
+    if(!flow)flow=pageLayout.prose(source,rows)
+    if(!flow?.parts.length){
+     st.textContent='Is page par padhne layak text nahi mila. Asli PDF khuli hai.'
+     return
+    }
+    if(hasGitaLayout()&&book.p===2){record.hindi=flow.parts;mode=1;draw();return}
+    if(i===2){mode=2;draw();return}
+    const version=textVersion
+    if(record.layoutVersion===version&&Array.isArray(record.hindi)&&record.hindi.length===partsForPage().length&&record.hindi.every(t=>typeof t==='string'&&t.trim())){
      mode=i;draw();return
     }
     src=lang();st=xel('status14')
@@ -301,11 +408,16 @@ const books=(()=>{
     if(token!==gen)return
     if(!ok){st.textContent='';showPack(src,i);if(downloads.has(src))install(src,i);return}
     const hi=[],parts=partsForPage()
+    const labels={Preface:'Bhoomika',Introduction:'Parichay',Contents:'Vishay suchi',PURPORT:'Vistaar se arth',TRANSLATION:'Anuvaad',SYNONYMS:'Shabdon ka arth'}
     for(const part of parts){
      st.textContent=`Hinglish ban rahi hai · Page ${book.p} · ${hi.length+1}/${parts.length}`
-     const result=src==='hi'||!/[a-zA-Zऀ-ॿ]/.test(part)?part:await native('translate',src,part)
+     const label=Object.hasOwn(labels,part)?labels[part]:/^TEXTS? [0-9–-]+$/.test(part)?part.replace(/^TEXTS?/,'Shlok'):null
+     const result=label??(flow.keep.has(hi.length)||src==='hi'||!/[a-zA-Zऀ-ॿ]/.test(part)?part:await native('translate',src,part))
      if(token!==gen)return
-     if(!result.trim())throw Error('Is line ko phir try karo.')
+     if(!result.trim()||/[ऀ-ॿ\uFFFD]/.test(roman(result))){
+      st.textContent='Text saaf nahi mila. Asli PDF dikha rahe hain.'
+      return
+     }
      hi.push(result)
     }
     record.hindi=hi;record.layoutVersion=version;record.lang=langName(src)
@@ -318,10 +430,13 @@ const books=(()=>{
    st.textContent='Is page ki Hinglish nahi ban paayi.'
    if(src!=='hi')showPack(src,i,e.message,true)
   }finally{
-   if(token===gen)xel('hing18')?.setAttribute('aria-busy','false')
+   if(token===gen&&toggle.isConnected){
+    toggle.setAttribute('aria-busy','false')
+    if(!xel('pack16').hasChildNodes())toggle.textContent=mode===1?'Original PDF':'Hinglish'
+   }
   }
  }
- function textNow(){return mode?record.hindi.map(roman).join('\n'):record.text}
+ function textNow(){return mode===2?flow.parts.join('\n'):mode?record.hindi.map(roman).join('\n'):record.text}
  function sizeButtons(){
   const btn=xel('z17'),text=reading()
   btn.textContent=text?fontSize+' px':(zoom*100)+'%'
@@ -349,7 +464,8 @@ const books=(()=>{
     <input type=number inputmode=numeric enterkeyhint=go required min=1 max=${pages} id=page14 aria-label="Page" value=${p} onkeydown="if(event.key==='Escape')books.jump(false)">
     <button>Go</button><button type=button aria-label="Cancel page jump" onclick="books.jump(false)">×</button>
    </form>
-   <button id=hing18 aria-pressed="${!!mode}" onclick="books.toggle()"><span aria-hidden=true>${mode?'✓':'✦'}</span>Hinglish</button>
+   ${firstCover()||hasGitaLayout()&&p===2?'':`<button id=readSource aria-label="${mode===2?'Original PDF':'Read original text'}" onclick="books.readSource()">${mode===2?'PDF':'Aa'}</button>`}
+   <button id=hing18 aria-pressed="${mode===1}" onclick="books.toggle()">${mode===1?'Original PDF':'Hinglish'}</button>
   </div>
   <div id=scroll19>
   <small role=status id=status14></small>
@@ -365,15 +481,47 @@ const books=(()=>{
   const key=line.split(/\s/).sort((a,b)=>b.length-a.length)[0]
   openModal(`<div class=x14><h2>Kaunsa shabd chhoota?</h2><p>${esc(line.replace(key,' ______ '))}</p><details><summary>Jawaab dekho</summary>${esc(key)}</details><h3>Is baat ka matlab kya hai?</h3>${xbtn('Notes par lauto','closeModal()')}</div>`)
  }
- return {native,install,
+ async function importFiles(files){
+  if(!files.length||loading)return
+  if(files.length===1)return open(-1,1,files[0])
+  const token=++gen,failed=[]
+  loading=true
+  try{
+   for(const [i,file] of files.entries()){
+    if(gen!==token)return
+    xel('status14').textContent=(i+1)+' / '+files.length+' PDF jud rahi hain…'
+    let pdf
+    try{
+     pdf=await load(file)
+     if(token!==gen)return
+     const b={title:file.name.replace(/\.pdf$/i,''),id:'pdf'+uid(),p:1,pages:pdf.numPages,lang:'Auto',daily:{},seconds:0,read:[],marks:[],saved:[]}
+     await vault('put',b.id,file.slice(0,file.size,'application/pdf'))
+     shelf.unshift(b)
+     try{await store()}catch(e){shelf.shift();await vault('delete',b.id);throw e}
+    }catch{failed.push(file.name)}
+    finally{await pdf?.destroy()}
+   }
+   if(token===gen){
+    await library()
+    if(xel('status14'))xel('status14').textContent=(files.length-failed.length)+' PDF jud gayi.'+(failed.length?' Nahi khuli — '+failed.join(', '):'')
+   }
+  }catch(e){error(e)}finally{loading=false}
+ }
+ return {native,install,importFiles,
+  filter(q){
+   const tiles=document.querySelectorAll('#library14 :is(.book-tile,.book15)')
+   for(const el of tiles)el.hidden=!el.textContent.toLowerCase().includes(q.trim().toLowerCase())
+   xel('noBooks').hidden=Array.from(tiles).some(el=>!el.hidden)
+  },
   jump(open){
    xel('jump18').hidden=!open;xel('nav18').hidden=open
    if(open){const field=xel('page14');field.value=book.p;field.focus();field.select()}
   },
+  readSource(){if(record)return switchTo(mode===2?0:2)},
   toggle(){
    if(!record)return
    const pending=xel('hing18').getAttribute('aria-busy')==='true'||xel('pack16').hasChildNodes()
-   switchTo(mode||pending?0:1)
+   return switchTo(mode===1||pending?0:1)
   },
   zoom(d){
    const scroller=xel('scroll19')
@@ -398,7 +546,7 @@ const books=(()=>{
     scroller.scrollTop=area.offsetTop+zoom*y-scroller.clientHeight/2
    }
   },
-  page,open,importFile:f=>f&&open(-1,1,f),leave(route){if(route!=='books'){guides.close();if(book||loading)leave()}},back,go,quiz,
+  page,open,importFile:f=>f&&open(-1,1,f),leave(route){if(route!=='books'){if(book||loading)leave()}},back,go,quiz,
   note(v){record.note=v;persist().catch(error)},
   async remove(index){const b=shelf.splice(index,1)[0];await store();await vault('delete',b.id);for(const p of b.saved)await vault('delete',b.id+'-'+p);library()}
  }

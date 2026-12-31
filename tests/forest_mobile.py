@@ -42,17 +42,17 @@ def exercise(browser, previous, current):
     page.reload()
     assert js("!forest.info() && !document.querySelector('#life') && !!document.querySelector('.run-banner')")
     assert js("state.todos[0].text === 'Edit the reel' && !state.forest.log.length")
-    page.select_option("#home-kind", "client")
+    assert not page.locator("#home-kind").count()
     page.fill("#todo-input", "Brand film")
     page.get_by_text("Add", exact=True).first.click()
     assert js("!state.forest.log.length")
     js("toggleTodo(state.todos[0].id)")
-    assert js("state.forest.log.at(-1).xp") == 60
+    assert js("state.forest.log.length") == 0
     js("toggleTodo(state.todos[0].id);toggleTodo(state.todos[0].id);toggleTodo(state.todos[1].id)")
     page.reload()
     assert js("!forest.info() && !document.querySelector('#life') && !!document.querySelector('.run-banner')")
-    assert js("state.forest.log.at(-1).xp") == 180
-    assert js("care[1]-care[0]") == 86400000
+    assert js("state.forest.log.length") == 0
+    assert js("!state.forest.log.length")
 
     page.locator("#dock button").nth(3).click()
     assert js("currentRoute==='challenge' && !document.querySelector('.modal-sheet')")
@@ -66,7 +66,7 @@ def exercise(browser, previous, current):
     assert page.locator(".filled").count()==2
     page.locator(".day-items button").nth(2).click()
     page.locator(".day-items button").nth(2).click()
-    assert js("state.forest.log.length===4")
+    assert js("state.forest.log.length===0")
     page.reload()
     page.locator("#dock button").nth(3).click()
     assert page.locator(".filled").count()==2
@@ -74,12 +74,13 @@ def exercise(browser, previous, current):
         page.locator(".day-items button").nth(i).click()
     page.wait_for_selector(".day-items button:disabled")
     assert page.locator(".score-main strong").inner_text()=="100%"
+    assert js("state.forest.log.length===1 && ForestModel.snapshot(state.forest).days===1")
     print("Challenge page, ticks, persistence, duplicate protection and daily lock passed.")
     page.locator("#dock button").first.click()
     # Reach the mature forest without waiting months. This state exists only in this test profile.
     js("""const f=state.forest=ForestModel.migrate({todos:[],studio:{sessions:[]}},Date.now());
           f.since=Date.now()-364*ForestModel.DAY;
-          for(let i=0;i<365;i++)ForestModel.append(f,{id:'test'+i,name:'Milestone',type:'skill',points:40},
+          for(let i=0;i<365;i++)ForestModel.append(f,{id:'day:'+ForestModel.day(f.since+i*ForestModel.DAY),date:ForestModel.day(f.since+i*ForestModel.DAY),name:'Milestone',type:'challenge'},
             f.since+i*ForestModel.DAY);
           forest.explore()""")
     page.wait_for_function("forest.info()?.targets.length > 50")
@@ -132,12 +133,14 @@ def exercise(browser, previous, current):
     page.locator("#life-close").click()
     assert js("!document.querySelector('#forest-home canvas')")
     assert not errors, errors
-    print("Upgrade, XP, warning times, pinch, JPEG, picking, timelapse and pause passed.")
+    print("Saved data, challenge growth, pinch, JPEG, picking, timelapse and pause passed.")
 
 
 if __name__ == "__main__":
-    with sync_playwright() as pw, ZipFile(DOWNLOADS / "Bhavesh-v29.apk") as old, \
-            ZipFile(DOWNLOADS / "Bhavesh-v31.apk") as new:
+    current = Path(os.getenv("APP_APK", DOWNLOADS / "Bhavesh.apk"))
+    # A prior build is optional. Without one this checks a same-build restart.
+    previous = Path(os.getenv("PREVIOUS_APK", current))
+    with sync_playwright() as pw, ZipFile(previous) as old, ZipFile(current) as new:
         chromium = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),
                                       args=["--enable-unsafe-swiftshader"])
         try:

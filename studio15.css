@@ -145,3 +145,38 @@ html[data-theme=dark] #reader14 .reading19{background:#211f1d;color:#f3eae0}
 @media(max-height:480px){
  #reader14 .bookhead,#reader14 .readbar{padding-block:2px}
 }
+/* One centred paper column. Only the original PDF canvas pans horizontally. */
+.in-book .x14,#reader14 .leaf19,#reader14 .reading19{margin-inline:auto;min-width:0;width:100%;box-sizing:border-box}
+#reader14 .reading19{overflow:hidden;display:flex;align-items:center;justify-content:center}
+#reader14 .prose19{box-sizing:border-box;flex:0 1 36em;min-width:0;max-width:min(36em,100%);margin-inline:auto;padding-inline:clamp(18px,5vw,40px);text-align:left;font-family:Georgia,'Noto Serif',serif;line-height:1.6}
+#reader14 .prose19 :is(p,h2){white-space:normal;overflow-wrap:anywhere;max-width:100%;text-indent:0;margin-inline:0}
+#reader14 .prose19 :is(.heading,.verse,.folio){text-align:center}
+#reader14 .prose19 .verse{white-space:pre-line;font-style:italic;margin:1em auto}
+#reader14 .prose19 .strong{font-weight:700}
+#reader14 .prose19 .verse-crop{width:100%;height:auto;display:block}
+html[data-theme=dark] #reader14 .verse-crop{filter:invert(1);mix-blend-mode:screen}
+#reader14 .prose19 .heading{font-size:1.13em;line-height:1.3;margin-top:1.2em}
+#reader14 .prose19 .heading:first-child{margin-top:0}
+#reader14 .bookhead strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reader14 .title-page{text-align:center;padding-block:1.4em}
+#reader14 .title-page img{display:block;height:min(28vh,12em);max-width:100%;object-fit:contain;margin:0 auto 1.3em;border-radius:4px 10px 10px 4px;box-shadow:0 7px 16px #0003}
+#reader14 .title-page .heading{margin:0 auto .4em;font-size:1.35em}
+#reader14 .title-page .author{font-weight:700;font-size:1em;margin:.2em 0}
+#reader14 .title-page .credit{font-size:.86em;line-height:1.5;margin:.35em 0;opacity:.88}
+#reader14 .title-page .credit+.credit{margin-top:1.35em}
+#reader14 .title-page .folio{margin-top:1.4em}
+#reader14 #scroll19{overflow-x:hidden}
+#reader14 .leaf19,#reader14 .reading19{min-width:0}
+#reader14 .bookhead>button{flex-shrink:0}
+/* Reflow is a normal document with one scrolling surface and stable gutters. */
+#reader14 .leaf19:has(.reading19){display:block}
+#reader14 .reading19{display:block;overflow:visible;min-height:100%;max-width:100%;padding:0}
+#reader14 .prose19{display:block;width:100%;max-width:34em;margin:0 auto;padding:1.15em clamp(16px,4.8vw,36px) 1.4em;text-size-adjust:none;-webkit-text-size-adjust:none;user-select:text;-webkit-user-select:text}
+#reader14 .prose19:not(.title-page) :is(p,h2){display:block;float:none;position:static;padding:0;letter-spacing:normal;text-align:start;text-indent:0;word-break:normal;white-space:normal;overflow-wrap:anywhere;margin:0 0 .92em;line-height:1.66}
+#reader14 .prose19:not(.title-page) .heading{font-size:1.19em;line-height:1.34;margin:1.05em 0 .68em;text-wrap:balance}
+#reader14 .prose19:not(.title-page) .verse{white-space:pre-line;font-size:.98em;font-style:italic}
+#reader14 .prose19:not(.title-page) .folio{font-size:.69em;margin:1em 0;line-height:1.35}
+#reader14 .prose19:not(.title-page) :first-child{margin-top:0}
+#reader14 .prose19:not(.title-page) :last-child{margin-bottom:0}
+#reader14 .prose19 .verse-crop{margin:0 auto}
+#reader14 .prose19 .verse-crop+p{margin-top:1em}

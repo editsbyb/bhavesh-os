@@ -92,16 +92,21 @@ const moments=(()=>{
     clearTimeout(expiry);pending=null;
     document.getElementById('moment28')?.remove();
   }
-  function show(kind,detail,xp=0){
+  function show(kind,detail,preview=false){
+    if(!preview&&active()){
+      cursors.quiet=((Number(cursors.quiet)||0)+1)%20;
+      try{localStorage.setItem(key,JSON.stringify(cursors))}catch{}
+      if(cursors.quiet)return false;
+    }
     if(!active())return false;
-    if(document.hidden){pending={kind,detail,xp,at:Date.now()};return true}
+    if(document.hidden){pending={kind,detail,at:Date.now()};return true}
     clear();
     const [title,text]=message(kind);
     const box=document.createElement('div');
     box.id='moment28';box.role='status';box.setAttribute('aria-live','polite');
     const glyph=({reading:'notes',calm:'wind',money:'wallet',focus:'focus'})[kind]||'check';
     box.innerHTML=`<span class="moment-mark">${ICONS[glyph]}</span>
-      <div><div class="moment-title"><strong>${esc(title)}</strong>${xp?'<b>+'+Number(xp)+' XP</b>':''}</div>
+      <div><div class="moment-title"><strong>${esc(title)}</strong></div>
       <span class="moment-detail">${esc(detail)}</span><span class="moment-thought">${esc(text)}</span></div>`;
     document.body.appendChild(box);
     if(motion.enabled()){
@@ -117,14 +122,9 @@ const moments=(()=>{
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden&&pending){
       const a=pending;pending=null;
-      if(Date.now()-a.at<600000)show(a.kind,a.detail,a.xp);
+      if(Date.now()-a.at<600000)show(a.kind,a.detail,true);
     }
   });
-  function reward(e){
-    const badge=e.weekly?'7-day streak':e.daily?'Daily goals done':e.relic>=0?ForestModel.relics[e.relic]+' found':'';
-    const detail=e.type==='focus'?focusSummary(e.points,e.date):e.name;
-    return show(e.type,badge?badge+' · '+detail:detail,e.reward);
-  }
   function focusSummary(minutes,date){
     const sum=state.studio.sessions.filter(s=>s.date===date&&s.mode==='focus').reduce((a,s)=>a+Number(s.minutes),0);
     return minutes+' min deep work · '+sum+' min '+(date===todayISO()?'today':'on '+formatDateShort(date));
@@ -142,13 +142,13 @@ const moments=(()=>{
       <div class="row-between"><h2 class="section-title">Motivation</h2>
         <label class="retro-switch"><input type="checkbox" role="switch" id="motivate28" aria-label="Motivational thoughts" ${on?'checked':''} onchange="moments.setting('motivation',this.checked)"><span></span></label></div>
       ${on?`<label class="alert-choice"><input type="checkbox" id="wins28" ${active()?'checked':''} onchange="moments.setting('completionThoughts',this.checked)">Celebrate completed activities</label>
-        <div class="small muted">A short Hinglish message after tasks, reading, focus, workouts and other wins.</div>
-        ${window.AndroidBridge?.reminders?`<label class="field-label" for="thought21">Scheduled thoughts · around 11 AM</label>
+        <div class="small muted">One message per 20 wins. Timer alerts stay on.</div>
+        ${window.AndroidBridge?.reminders?`<label class="field-label" for="thought21">Thought schedule · only 1 in 20 reminders shown</label>
         <select id="thought21" class="input" onchange="moments.setting('thoughtDays',+this.value)">
         ${[[1,'Daily'],[3,'Every 3 days'],[7,'Weekly'],[0,'Off']].map(([n,label])=>`<option value="${n}" ${n===(state.prefs.thoughtDays??3)?'selected':''}>${label}</option>`).join('')}</select>`:''}
-        ${active()?'<button class="btn btn-secondary btn-sm" onclick="moments.show(\'task\',\'Sample · Task complete\',20)">Preview message</button>':''}`:
+        ${active()?'<button class="btn btn-secondary btn-sm" onclick="moments.show(\'task\',\'Sample · Task complete\',true)">Preview message</button>':''}`:
         '<div class="small muted">Motivational thoughts are off. Timer and task reminders are unchanged.</div>'}
       </section>`;
   }
-  return {panel,setting,enabled,active,show,clear,reward,focusSummary};
+  return {panel,setting,enabled,active,show,clear,focusSummary};
 })();

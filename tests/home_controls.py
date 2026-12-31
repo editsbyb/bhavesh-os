@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 import os
 import mimetypes
 
-apk_path = Path(__file__).resolve().parents[1] / 'downloads' / 'Bhavesh-v31.apk'
+apk_path = Path(os.getenv("APP_APK", Path(__file__).resolve().parents[1] / "downloads" / "Bhavesh.apk"))
 
 with sync_playwright() as pw, ZipFile(apk_path) as apk:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
@@ -75,7 +75,7 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     assert js('state.challenges.length')==0
     assert js('JSON.stringify(state.forest.log)')==before
     assert page.locator('.rule-row').count()==3
-    print('Trophy celebration, Delete, Delete all, confirmation, retained XP and rules passed')
+    print('Trophy celebration, Delete, Delete all, confirmation, retained forest history and rules passed')
     js("state.prefs.reduceMotion=true; render()")
     tap('#dock button:nth-child(4)')
     assert js("getComputedStyle(document.querySelector('#dock'),'::before').transitionDuration==='0s'")

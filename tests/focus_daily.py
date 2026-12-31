@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 import os
 import mimetypes
 
-apk_path = Path(__file__).resolve().parents[1] / 'downloads' / 'Bhavesh-v31.apk'
+apk_path = Path(os.getenv("APP_APK", Path(__file__).resolve().parents[1] / "downloads" / "Bhavesh.apk"))
 
 with sync_playwright() as pw, ZipFile(apk_path) as apk:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
@@ -41,7 +41,7 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     restart()
     assert saved_total()==50
     restart()
-    assert saved_total()==50 and js('state.forest.log.length')==1
+    assert saved_total()==50 and js('state.forest.log.length')==0
     js("setStudioDuration('focus',15);toggleStudioTicker('focus')")
     restart()
     page.wait_for_function("activeTicker==='focus'")
@@ -51,7 +51,7 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     page.click('#save-switch')
     assert saved_total()==95
     js("toggleStudioTicker('focus');state.studio.focus.inProgress.end=Date.now()-1;completeStudioSession('focus',false)")
-    assert '125 min today' in page.inner_text('#moment28')
+    assert not page.locator('#moment28').count()
     restart()
     assert saved_total()==125 and '50m + 15m + 30m + 30m' in page.inner_text('#daily-focus')
     assert js("new Set(state.studio.sessions.map(s=>s.id)).size") == 4
@@ -69,7 +69,7 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     js("navigate('home');addTodoItem('Finish colour grade')")
     assert not page.locator('#moment28').count()
     js("toggleTodo(state.todos[0].id)")
-    assert 'Finish colour grade' in page.inner_text('#moment28')
+    assert not page.locator('#moment28').count()
     if os.getenv("CAPTURE"):
         page.wait_for_timeout(600)
         page.screenshot(path='/tmp/win28.png')
@@ -90,9 +90,9 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     page.select_option('#thought21','0')
     assert js('freq')==0 and js('moments.active()')
     js("navigate('body');document.querySelectorAll('.check15').forEach((_,i)=>plus14.check(i))")
-    assert 'workout' in page.inner_text('#moment28').lower()
+    assert not page.locator('#moment28').count()
     js("navigate('money');document.getElementById('q-amount').value=445;quickAddTx()")
-    assert 'logged' in page.inner_text('#moment28')
+    assert not page.locator('#moment28').count()
     js("navigate('notes');updateNoteField(state.notes[0].id,'title','Project notes',true)")
     page.reload()
     assert js("""state.personal.workouts.length===1 && state.notes[0].title==='Project notes'
@@ -112,7 +112,7 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
           window.now28=Date.now;Date.now=()=>window.now28()+301000""")
     page.wait_for_function("!activeTicker")
     assert '121 min' in page.inner_text('#daily-focus')
-    assert '5 min deep work' in page.inner_text('#moment28')
+    assert not page.locator('#moment28').count()
     restart()
     assert saved_total()==121
     print("Automatic timer added a short session without XP")
@@ -139,7 +139,7 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     js("books.go(2)")
     page.wait_for_selector('#scroll19')
     js("const base=performance.now.bind(performance);performance.now=()=>base()+32000;books.back()")
-    assert 'Reading' in page.inner_text('#moment28') and 'Page 2' in page.inner_text('#moment28')
+    assert not page.locator('#moment28').count()
     page.reload()
     js("navigate('books')")
     assert 'Page 2 / 2' in page.inner_text('.resume15')

@@ -728,24 +728,24 @@
       font-size: 13px; font-weight: 550; box-shadow: var(--shadow-float);
     }
   </style>
-<link rel="stylesheet" href="./creator.css?v=31">
-<link rel="stylesheet" href="./features.css?v=31">
-<link rel="stylesheet" href="./motion.css?v=31">
-<script src="./motion.js?v=31"></script>
-<script src="./creator.js?v=31"></script>
-<script src="./challenge.js?v=31"></script>
-<script src="./waves.js?v=31"></script>
-<link rel="stylesheet" href="./plus.css?v=31"><script src="./plus.js?v=31"></script><script src="./page-layout.js?v=31"></script><link rel="stylesheet" href="./guides.css?v=31"><script src="./library.js?v=31"></script><script src="./guides.js?v=31"></script><script src="./books.js?v=31"></script>
-<link rel="stylesheet" href="./studio15.css?v=31">
+<link rel="stylesheet" href="./creator.css?v=35">
+<link rel="stylesheet" href="./features.css?v=35">
+<link rel="stylesheet" href="./motion.css?v=35">
+<script src="./motion.js?v=35"></script>
+<script src="./creator.js?v=35"></script>
+<script src="./challenge.js?v=35"></script>
+<script src="./waves.js?v=35"></script>
+<link rel="stylesheet" href="./plus.css?v=35"><script src="./plus.js?v=35"></script><script src="./page-layout.js?v=35"></script><link rel="stylesheet" href="./books.css?v=35"><script src="./books.js?v=35"></script>
+<link rel="stylesheet" href="./studio15.css?v=35">
 
-<link rel="stylesheet" href="./daily.css?v=31">
-<script src="./daily.js?v=31"></script>
-<link rel="stylesheet" href="./forest.css?v=31">
-<link rel="stylesheet" href="./glass.css?v=31">
-<link rel="stylesheet" href="./moments.css?v=31">
-<script src="./moments.js?v=31"></script>
-<script src="./forest-model.js?v=31"></script>
-<script src="./forest.js?v=31"></script>
+<link rel="stylesheet" href="./daily.css?v=35">
+<script src="./daily.js?v=35"></script>
+<link rel="stylesheet" href="./forest.css?v=35">
+<link rel="stylesheet" href="./glass.css?v=35">
+<link rel="stylesheet" href="./moments.css?v=35">
+<script src="./moments.js?v=35"></script>
+<script src="./forest-model.js?v=35"></script>
+<script src="./forest.js?v=35"></script>
 </head>
 <body>
   <header class="topbar">
@@ -1759,7 +1759,6 @@
 
             <div class="row-gap task-entry">
               <input id="todo-input" class="input" style="flex:1;min-width:190px" placeholder="Add a task for ${esc(formatDateNice(todoSelectedDate))}…" onkeydown="if(event.key==='Enter')addTodoFromInput()" />
-              ${forest.choices("todo-kind")}
               <select id="todo-tag" class="select" style="width:auto;min-width:110px">
                 ${['Morning', 'Afternoon', 'Evening', 'Anytime'].map(g => `<option value="${g}">${g}</option>`).join('')}
               </select>
@@ -2305,7 +2304,7 @@
         <div class="small muted">${on?'On · Live timers and completion alerts. Sleep alerts are silent.':'Allow notifications for timer alerts and reminders.'}</div>
         <button class="btn btn-primary" onclick="${on?'AndroidBridge.testAlert()':'AndroidBridge.askAlerts(true)'}">${on?'Send test notification':'Allow notifications'}</button>
         ${exact?'':'<button class="btn btn-secondary" onclick="AndroidBridge.exactSettings()">Allow precise timers</button><div class="small muted">Without Alarms &amp; reminders access, Android may delay timer alerts.</div>'}
-        <label class="alert-choice"><input type=checkbox ${state.prefs.dailyAlerts===false?'':'checked'} onchange="state.prefs.dailyAlerts=this.checked;saveState()"> Tasks, rules &amp; challenges · 7 PM</label>
+        <label class="alert-choice"><input type=checkbox ${state.prefs.dailyAlerts===false?'':'checked'} onchange="state.prefs.dailyAlerts=this.checked;saveState()"> Occasional 7 PM check-in · 1 in 20 reminders</label>
       </section>`;
     }
     function refreshAlerts(){if(currentRoute==='settings')render()}
@@ -2389,7 +2388,7 @@
               ${deferredInstallPrompt
                 ? `<button class="btn btn-primary btn-sm" onclick="triggerInstallApp()">${ICONS.download}<span>Install App</span></button>`
                 : `<button class="btn btn-secondary btn-sm" onclick="showInstallHelp()">${ICONS.download}<span>Add to Home Screen</span></button>`}
-              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh-v31.apk" download="Bhavesh-v31.apk">${ICONS.download}<span>Download APK · v31</span></a>
+              <a class="btn btn-secondary btn-sm" style="text-decoration:none" href="downloads/Bhavesh.apk" download="Bhavesh.apk">${ICONS.download}<span>Download APK</span></a>
             </div>
           </section>` : ''}
 
@@ -2477,7 +2476,7 @@
       const tag = document.getElementById('todo-tag')?.value || 'Anytime';
       const val = inp?.value.trim();
       if (!val) { toast('Write a task first'); inp?.focus(); return; }
-      addTodoItem(val, tag, false,document.getElementById('todo-kind')?.value||document.getElementById('home-kind')?.value||'task');
+      addTodoItem(val, tag, false,'task');
     }
     function addTodoItem(text, tag = 'Anytime', viaVoice = false,kind='task') {
       const prevMeter = document.querySelector('.home-tasks .task-meter i,.progress-fill')?.style.width;
@@ -2509,7 +2508,7 @@
       const oldTime=t.completedAt;
       t.done = !t.done;
       t.completedAt = t.done ? nowTime() : null;
-      if (!saveState(t.done?ForestModel.task(t):null)) {
+      if (!saveState()) {
         t.done=!t.done;
         t.completedAt=oldTime;
         toast('Could not save. Check device storage.');
@@ -2544,7 +2543,6 @@
         <h3 style="margin:0 0 14px;font-size:19px;font-weight:700">Edit task</h3>
         <div class="stack" style="gap:12px">
           <div><label class="field-label">Task</label><input id="e-todo-text" class="input" value="${esc(t.text)}" /></div>
-          <div><label class="field-label">Activity type</label>${forest.choices("edit-kind",t.kind)}</div>
           <div class="grid-2" style="gap:10px">
             <div><label class="field-label">Date</label><input id="e-todo-date" type="date" class="input" value="${esc(t.date)}" /></div>
             <div><label class="field-label">Time slot</label>
@@ -2567,7 +2565,6 @@
       t.text = val;
       t.date = document.getElementById('e-todo-date').value || t.date;
       t.tag = document.getElementById('e-todo-tag').value;
-      t.kind=document.getElementById('edit-kind').value;
       saveState(); closeModal(); render(); toast('Task updated');
     }
 
@@ -2827,9 +2824,7 @@
       selectedFocusMonth = today.slice(0, 7);
       cfg.remainingSec = cfg.duration * 60;
       if (mode === 'breath') breathElapsedMs = 0;
-      const award=ForestModel.focus(state.studio.sessions[0]);
-      if(award)award.at=ended;
-      if(!saveState(award)){
+      if(!saveState()){
         state.studio.sessions.shift();
         cfg.remainingSec=remaining;
         if(currentRoute==='focus')render();
@@ -2839,7 +2834,7 @@
       retro.progress();playChime(528,1.4,0.09);
       if(currentRoute==='focus')render();
       else updateLivePill();
-      if(!award)moments.show(mode==='focus'?'focus':'calm',mode==='focus'?moments.focusSummary(mins,today):mins+' min · '+(mode==='breath'?'Breathing':'Meditation'));
+      moments.show(mode==='focus'?'focus':'calm',mode==='focus'?moments.focusSummary(mins,today):mins+' min · '+(mode==='breath'?'Breathing':'Meditation'));
       if(!moments.active())toast(`Logged ${mins}m ${mode} session`);
       return true;
     }

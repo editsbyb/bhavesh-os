@@ -125,11 +125,9 @@ const boundaries = (() => {
   function refreshTasks(){
     const draft=document.getElementById('todo-input')?.value;
     const tag=document.getElementById('todo-tag')?.value;
-    const kind=document.querySelector('#todo-kind,#home-kind')?.value;
     render();
     if(draft)document.getElementById('todo-input').value=draft;
     if(tag)document.getElementById('todo-tag').value=tag;
-    if(kind)document.querySelector('#todo-kind,#home-kind').value=kind;
   }
   let lastDay;
   function rollover(){

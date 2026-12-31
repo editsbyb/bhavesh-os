@@ -22,3 +22,14 @@ signing.properties
 /android/env
 pass
 .DS_Store
+
+# Keep one public build and keep owner data out of Git.
+*.apk
+!/downloads/Bhavesh.apk
+*.aab
+*.apks
+*.pdf
+*.zip
+/personal/
+/private/
+__pycache__/

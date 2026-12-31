@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 import os
 import mimetypes
 
-apk_path = Path(__file__).resolve().parents[1] / 'downloads' / 'Bhavesh-v31.apk'
+apk_path = Path(os.getenv("APP_APK", Path(__file__).resolve().parents[1] / "downloads" / "Bhavesh.apk"))
 
 with sync_playwright() as pw, ZipFile(apk_path) as apk:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),args=["--enable-unsafe-swiftshader"])
@@ -33,7 +33,8 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     js("""state.prefs.theme='dark';applyTheme(true);
           addTodoItem('Morning walk');toggleTodo(state.todos[0].id);
           toggleTodo(state.todos[0].id);toggleTodo(state.todos[0].id);
-          addTodoItem('Read');toggleTodo(state.todos[0].id)""")
+          addTodoItem('Read');toggleTodo(state.todos[0].id);
+          saveState(ForestModel.challengeDay({name:'Test',start:todayISO(),days:1,tasks:['A'],log:{0:[0]}},0))""")
     page.reload()
     page.click('#run-shortcut')
     page.wait_for_selector('#life-preview:enabled')
@@ -55,9 +56,10 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     assert elapsed>=9900
     assert js("live===JSON.stringify(state.forest)&&stored===localStorage.getItem(STORAGE_KEY)")
     assert js("JSON.stringify(coords)===JSON.stringify(forest.info().targets)")
-    print('Original view, XP, forest health and stored logs intact')
-    page.click('#life-preview')
-    page.click('#life-return')
+    print('Original view, forest health and stored logs intact')
+    js("""document.querySelector('#life-preview').click();
+       if(document.querySelector('#life-future').hidden) throw Error('Preview did not open');
+       document.querySelector('#life-return').click()""")
     assert page.locator('#life-preview').is_visible()
     js("forest.preview();forest.close()")
     assert js("!!document.querySelector('.life.exploring:not(.previewing)')&&forest.info().targets.length===1")

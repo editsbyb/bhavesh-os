@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
       new File(dir,"photo.jpg").delete();camera=FileProvider.getUriForFile(MainActivity.this,getPackageName()+".files",new File(dir,"photo.jpg"));
       intent=new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,camera)
        .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_READ_URI_PERMISSION);
-     }else intent=params.createIntent();
+     }else intent=params.createIntent().putExtra(Intent.EXTRA_ALLOW_MULTIPLE,params.getMode()==WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE);
      startActivityForResult(intent,14);
     }catch(Exception e){chooser=null;cb.onReceiveValue(null);android.widget.Toast.makeText(MainActivity.this,"Use Upload to choose a file.",0).show();}
     return true;
@@ -113,6 +113,11 @@ public class MainActivity extends Activity {
   }
   if(code==14&&chooser!=null){
    Uri[] list=result!=RESULT_OK?null:camera!=null?new Uri[]{camera}:WebChromeClient.FileChooserParams.parseResult(result,data);
+   if(result==RESULT_OK&&camera==null&&data!=null&&data.getClipData()!=null){
+    android.content.ClipData clips=data.getClipData();
+    list=new Uri[clips.getItemCount()];
+    for(int i=0;i<list.length;i++)list[i]=clips.getItemAt(i).getUri();
+   }
    if(list!=null)for(Uri u:list)if(!"content".equals(u.getScheme())){list=null;break;}
    chooser.onReceiveValue(list);chooser=null;
   }else super.onActivityResult(code,result,data);

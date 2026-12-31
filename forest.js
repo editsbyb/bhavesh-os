@@ -18,15 +18,19 @@ const forest=(()=>{
   let canvas,engine,loading,stats,entry,index=0,full=false,seen=false,observer,timer,playhead,frames,audio,alarmKey;
   const PREVIEW_MS=10000;
   let previewUntil=0,previewTimer;
-  let prevXP,flashUntil=0,displayTime,modeLive=true;
+  let flashUntil=0,displayTime,modeLive=true;
   function prepare(s){
     for(const c of s.challenges||[])c.id ||= uid();
-    if(!s.forest)s.forest=M.migrate(s,Date.now());
+    if(s.forest?.version===1){
+      s.readingDays ||= Object.fromEntries(s.forest.log.filter(a=>a.type==='reading').map(a=>[a.id,a.date]));
+      s.previousForest=s.forest;
+    }
+    s.forest=M.migrate(s,Date.now());
     const f=s.forest;
-    if(f.version!==1||!Number.isFinite(f.since)||!Array.isArray(f.log)||!Array.isArray(f.breaks)||
-       f.log.some(a=>!a||typeof a.id!=='string'||!Number.isFinite(a.xp)||!Number.isFinite(a.at)||!Number.isFinite(a.health)||!Number.isFinite(M.serial(a.date)))||
+    if(f.version!==2||!Number.isFinite(f.since)||!Array.isArray(f.log)||!Array.isArray(f.breaks)||
+       f.log.some(a=>!a||typeof a.id!=='string'||!Number.isFinite(a.at)||!Number.isFinite(a.health)||!Number.isFinite(M.serial(a.date)))||
        f.breaks.some(b=>!b||!Number.isFinite(b.from)||!Number.isFinite(b.to)))throw Error('Invalid forest data');
-    M.upgrade(f);
+
     if(![0,1,2].includes(f.quality))f.quality=1;
     return s;
   }
@@ -36,40 +40,11 @@ const forest=(()=>{
     if(alarmKey===times.join())return;
     AndroidBridge.forestWarnings(...times);alarmKey=times.join();
   }
-  function earn(e){
-    if(!e)return null;
-    const now=e.at||Date.now();
-    return M.append(data(),e,now,['task','client','skill','upload','challenge'].includes(e.type)&&M.goals(state,todayISO()));
-  }
+  function earn(e){return M.append(data(),e,Date.now())}
   function celebration(e){
-    if(!e)return;
     entry=e;flashUntil=Date.now()+300000;
     schedule();
-    const motivated=moments.reward(e);
-    // Wait until the existing task/workout view has finished updating.
-    requestAnimationFrame(()=>{
-      if(entry!==e)return;
-      el('forest-earned')?.remove();
-      if(motivated){if(el('forest-stage')&&modeLive)refresh();return}
-      const box=document.createElement('div');box.id='forest-earned';box.role='status';
-      const note=e.weekly?'7-day streak +300':e.relic>=0?M.relics[e.relic]+' found':e.daily?'Daily goals +100':e.healed?'Forest recovering':'My Life Forest';
-      box.innerHTML=icon('leaf')+'<span>'+note+'</span><strong>+'+e.reward+' XP</strong>';
-      document.body.appendChild(box);
-      if(motion.enabled()){
-        motion.pop(box.lastElementChild);
-        box.firstElementChild.animate([{transform:'translateY(6px) scale(.15) rotate(-32deg)'},{transform:'translateY(-1px) scale(1.3)'},{transform:'none'}],{duration:850,easing:'ease-out'});
-        for(let n=0;n<13;n++){
-          const dot=document.createElement('i');box.appendChild(dot);
-          const a=n*2.4;
-          dot.animate([{transform:'scale(.4)'},{opacity:.98,offset:.2},{opacity:0,transform:'translate('+Math.cos(a)*87+'px,'+(Math.sin(a)*48-25)+'px) scale(0)'}],{duration:1300,fill:'forwards'});
-        }
-      }
-      setTimeout(()=>box.remove(),2600);
-      if(el('forest-stage')&&modeLive)refresh();
-    });
-  }
-  function choices(id,kind='task'){
-    return `<select aria-label="Activity type" class="select forest-kind" id="${id}">${Object.entries(M.kinds).map(([key,[label,xp]])=>`<option value="${key}" ${kind===key?'selected':''}>${label} · ${xp} XP</option>`).join('')}</select>`;
+    if(el('forest-stage')&&modeLive)refresh();
   }
   function card(){
     return `<div id="forest-home"><section class="life" id="life">
@@ -107,27 +82,16 @@ const forest=(()=>{
   function fill(){
     const s=stats;
     const label=M.themes[M.theme(index)];
-    el('life-meta').innerHTML=`Level ${s.level} · <strong id="life-xp">${num(s.xp)}</strong> XP · ${s.streak} day streak${s.rest?' · Resting':''}`;
+    el('life-meta').textContent=s.completed+' challenge days · '+s.streak+' day streak'+(s.rest?' · Resting':'');
     el('life-world').textContent=label+'  ·  '+(index+1)+'/'+s.amount+'  ›';
     el('life-progress').innerHTML=`<div class="life-score"><strong>Day ${s.days}</strong><span> / ${M.YEAR}</span></div>
-       <div class="life-track" role="progressbar" aria-label="Productive days" aria-valuenow="${s.days}" aria-valuemin="0" aria-valuemax="${M.YEAR}"><i style="width:${s.days/M.YEAR*100}%"></i></div>`;
+       <div class="life-track" role="progressbar" aria-label="Challenge days" aria-valuenow="${s.days}" aria-valuemin="0" aria-valuemax="${M.YEAR}"><i style="width:${s.days/M.YEAR*100}%"></i></div>`;
     el('life-health').setAttribute('aria-label','Forest health '+s.health+'%');
     el('life-health').innerHTML=icon('leaf')+' '+s.health+'%';
     el('life-preview').disabled=!engine||!modeLive;
     const left=(s.next?.[0]??M.YEAR)-s.days;
-    const ahead=left>0?'Next · '+left+' active day'+(left>1?'s':'')+' left':num(s.islandTarget-s.xp)+' XP left'+(s.eta?' · ~'+num(s.eta)+'d':'');
-    el('life-next').innerHTML=`<small>${ahead}</small><strong>${s.next?.[1]||(left?'365 active days':'Island '+(s.amount+1)+' · '+M.themes[M.theme(s.amount)])}</strong>`;
-    if(s.dormant)el('life-next').innerHTML='<small>No activity · Day 0</small><strong>Tree dried out</strong>';
-    if(prevXP!=null&&prevXP<s.xp&&modeLive&&motion.enabled()){
-      const before=prevXP,span=s.xp-before,element=el('life-xp'),start=performance.now();
-      requestAnimationFrame(function count(now){
-        if(!element.isConnected)return;
-        const p=Math.min(1,(now-start)/820);
-        element.textContent=num(before+Math.round(span*(1-(1-p)**3)));
-        if(p<1)requestAnimationFrame(count);
-      });
-    }
-    prevXP=s.xp;
+    const ahead=left>0?'Next · '+left+' challenge days left':'Day 365 · Fully grown';
+    el('life-next').innerHTML=`<small>${ahead}</small><strong>${s.next?.[1]||'Magical ecosystem'}</strong>`;
     const title='Forest sound · '+track(s.stage)[1];
     el('life-sound').title=title;
     el('life-sound').setAttribute('aria-label',title);
@@ -184,12 +148,12 @@ const forest=(()=>{
   function pick(t){
     const spot=el('life-card');if(!spot||!stats||previewUntil)return;
     if(stats.dormant){
-      spot.innerHTML='<strong>Tree dried out</strong><span>Growth reached zero after inactivity. Finish a task or focus for at least 15 minutes to grow a new shoot.</span>';
+      spot.innerHTML='<strong>Resting</strong><span>Complete a challenge day to restore health.</span>';
       spot.hidden=false;return;
     }
     const e=M.origin(data(),t.i,index);
     const title=t.i<0?stats.stage>=100?'Green shoot':'Golden seed':(t.alive?'':'Dormant · ')+(t.i<stats.gold||stats.stage>=50000&&t.i%17===0?'Golden tree ':'Tree ')+(t.i+1);
-    spot.innerHTML='<strong>'+title+'</strong><span>'+(e?esc(e.name)+' · '+dates(e.date)+' · +'+e.reward+' XP':'Complete a task to begin growing.')+'</span>';
+    spot.innerHTML='<strong>'+title+'</strong><span>'+(e?esc(e.name)+' · '+dates(e.date):'Finish a challenge day to begin growing.')+'</span>';
     spot.hidden=false;
   }
   function activate(){
@@ -200,7 +164,7 @@ const forest=(()=>{
   function mount(){
     const stage=el('forest-stage');
     if(!stage){
-      seen=false;observer?.disconnect();activate();prevXP=null;
+      seen=false;observer?.disconnect();activate();
       return;
     }
     if(!canvas){
@@ -220,7 +184,7 @@ const forest=(()=>{
     if(engine)el('life-loading').hidden=true;
     refresh();
     if(!engine&&!loading){
-      loading=import('./island/world.mjs?v=31').then(mod=>{
+      loading=import('./island/world.mjs?v=35').then(mod=>{
         engine=mod.createWorld(canvas,pick);
         if(!el('forest-stage'))return;
         el('life-loading').hidden=true;
@@ -342,7 +306,7 @@ const forest=(()=>{
     },Math.max(300,Math.min(1900,18000/frames.length)));
   }
   function live(){
-    stop();frames=null;modeLive=true;prevXP=null;
+    stop();frames=null;modeLive=true;
     el('timeline').hidden=true;el('life').classList.remove('replay');refresh();
   }
   async function share(){
@@ -360,8 +324,7 @@ const forest=(()=>{
     const s=stats;
     openModal(`<div class="forest-sheet"><h2>My islands</h2>
       ${Array.from({length:s.amount},(_,i)=>`<button class="life-island theme${M.theme(i)}" onclick="forest.visit(${i})" aria-pressed="${i===index}"><i></i><span>${M.themes[M.theme(i)]}<small>Island ${i+1} · ${s.trees} trees</small></span>${i===index?'Here':'Visit'}</button>`).join('')}
-      <p>Next island · ${M.themes[M.theme(s.amount)]} at ${num(50000+10000*s.amount)} XP</p>
-      <p>After 365 productive days, every 10,000 XP above 50,000 opens a new island. All XP from your first year counts.</p>
+      <p>Every 365 completed challenge days unlocks another island.</p>
       <button class="btn btn-secondary" onclick="closeModal()">Close</button></div>`);
   }
   function visit(n){closeModal();index=n;engine?.zoom(0);refresh()}
@@ -369,18 +332,15 @@ const forest=(()=>{
     stop();
     const s=stats,events=M.journey(data(),s.at,true).events.reverse();
     const limit=20,rows=events.slice(page*limit,(page+1)*limit);
-    const status=s.dormant?'Your tree dried out':events[0]?.kind==='loss'?'Growth slowed':s.days<s.peak?'Growing back':'Forest growth';
     openModal(`<div class="forest-sheet day-log">
       <div class="eyebrow">My Life Forest</div><h2>Growth history</h2>
-      <div class="life-numbers"><div><strong>${s.days}</strong>Day now</div><div><strong>${s.peak}</strong>Best day</div><div><strong>${s.lost}</strong>Days lost</div></div>
-      <h3>${status}</h3>
-      <p>${s.dormant?'Complete one task to grow a new shoot. Your XP and history are safe. ':''}Each 24 hours without completed work costs one day. Rest and vacation pause the clock. Finish work on consecutive dates to keep both days.</p>
+      <p>${s.completed} completed challenge days. Only dates with all the checkboxes ticked count. Your days stay saved during breaks.</p>
       <div>${rows.map(e=>{
         const down=e.to<e.from;
-        const title=({dried:'Tree dried out',loss:'Growth slowed',recovery:'Growing back',restored:'Day restored',growth:'Productive day'})[e.kind];
+        const title=({dried:'Tree dried out',loss:'Growth slowed',recovery:'Growing back',restored:'Day restored',growth:'Challenge day'})[e.kind];
         const time=new Date(e.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
         return `<div class="life-line ${down?'lost':'gained'}"><span><small>${dates(M.day(e.at))} · ${time}</small><strong>${title}</strong><small>${down?'24h without completed work':esc(e.name)}</small></span><b>Day ${e.from} → ${e.to}</b></div>`;
-      }).join('')||'<p>Complete your first task to start your history.</p>'}</div>
+      }).join('')||'<p>Complete your first challenge day to start your history.</p>'}</div>
       ${page?`<button class="btn btn-secondary" onclick="forest.changes(${page-1})">Newer</button>`:''}
       ${events.length>(page+1)*limit?`<button class="btn btn-secondary" onclick="forest.changes(${page+1})">Older</button>`:''}
       <button class="btn btn-primary" onclick="closeModal()">Done</button>
@@ -389,23 +349,21 @@ const forest=(()=>{
   function journal(){
     stop();
     const s=stats,f=data(),n=s.next;
-    const last=s.last,weekGift=f.log.filter(e=>e.at<=s.at&&e.relic>=0).at(-1);
+    const weekGift=f.log.filter(e=>e.at<=s.at&&e.relic>=0).at(-1);
     openModal(`<div class="forest-sheet"><div class="eyebrow">My Life Forest</div><h2>Forest journal</h2>
       <div class="life-numbers">${[['Trees',s.total],['Living',s.living],['Dead',s.total-s.living]].map(([l,k])=>`<div><strong>${num(k)}</strong>${l}</div>`).join('')}</div>
       <p>Health ${s.health}% · ${s.streak} day streak · ${s.amount} island${s.amount>1?'s':''}</p>
       <h3>Day ${s.days} of ${M.YEAR}</h3>
-      <p>Each day you complete a task, challenge step, workout or 15+ minute focus session counts once. More activities earn XP. Each 24 hours without completed work costs one growth day. Rest days and vacations pause the clock.</p>
-      ${s.days<M.YEAR?`<p>${n?`${n[1]} · Day ${n[0]}. `:''}${M.YEAR-s.days} productive days to complete your year.</p>`:
-        `<p>Year complete · ${num(s.islandTarget-s.xp)} XP until ${M.themes[M.theme(s.amount)]}${s.eta?' · ~'+num(s.eta)+' days at your recent pace':''}.</p>`}
+      <p>Finish every task in a challenge for the day. One date counts once. Missed days affect health, not your completed days.</p>
+      <p>${M.YEAR-s.days} more challenge days to full growth.</p>
       <button class="btn btn-secondary" onclick="forest.changes()">Growth history</button>
       <button class="btn btn-secondary" onclick="forest.islands()">Explore islands</button>
       <p>Drag to orbit. Pinch to zoom and move two fingers to pan. Tap a tree to see what grew it.</p>
       <h3>Weekly mystery</h3>
-      <p>${weekGift?'Latest find · '+M.relics[weekGift.relic]+' · '+dates(weekGift.date):'Your first gem arrives on your first productive day next week.'} Find a crystal on the first activity of each new week. Every 7 productive days in a streak turns a tree gold.</p>
-      <h3>Activity</h3><p>${last?'Last contribution · '+dates(last.date):'Add a task, pick its type and tick it when finished.'}</p>
-      ${f.log.filter(a=>a.at<=s.at).slice(-20).reverse().map(a=>`<div class="life-line"><span>${esc(a.name)}<small>${dates(a.date)}${a.daily?' · Goals +100':''}${a.weekly?' · Streak +300':''}${a.relic>=0?' · '+M.relics[a.relic]:''}</small></span><b>+${a.reward}</b></div>`).join('')}
+      <p>${weekGift?'Latest find · '+M.relics[weekGift.relic]+' · '+dates(weekGift.date):'Your first gem arrives on your first productive day next week.'} Find a crystal on the first activity of each new week. Every 7 challenge days in a streak turns a tree gold.</p>
+      <h3>Challenge history</h3>
+      ${f.log.filter(a=>a.at<=s.at).slice(-20).reverse().map(a=>`<div class="life-line"><span>${esc(a.name)}<small>${dates(a.date)}</small></span></div>`).join('')}
       <details><summary>Growth milestones</summary>${M.milestones.map(([x,k,stage])=>`<div class="life-line"><span>${s.stage>=stage?'✓ ':''}${k}</span><b>Day ${x}</b></div>`).join('')}</details>
-      <details><summary>How XP works</summary><p>Task or challenge step +20. Skill or completed workout +40. Client delivery +60. Upload +80. Focus earns 1 XP per full minute from a minimum session of 15 minutes. Finish all today’s tasks and challenge steps for +100 once. Every 7 streak days earn +300. Undoing a tick never awards it twice.</p></details>
       <button class="btn btn-primary" onclick="closeModal()">Done</button></div>`);
   }
   function settings(){
@@ -420,7 +378,7 @@ const forest=(()=>{
       <p>Uses low detail and 10 frames per second while idle. Rendering pauses off screen.</p>
       ${window.AndroidBridge?.forestWarnings?`<label class="life-check"><input type=checkbox ${f.warnings?'checked':''} onchange="forest.option('warnings',this.checked)"> Inactivity warnings</label>`:''}
       <h3>Rest & vacation</h3>
-      <p>Pause drying and protect your streak without earning XP. The break starts now or on a future date. Previous damage stays until you finish productive work.</p>
+      <p>Pause drying and protect your streak without adding growth days. The break starts now or on a future date. Previous damage stays until you finish a challenge day.</p>
       ${f.breaks.map((b,i)=>b.to>now?`<div class="life-line"><span>${b.kind==='rest'?'Rest day':'Vacation'}<small>${dates(M.day(b.from))} – ${dates(M.day(b.to-1))}</small></span><button class="btn btn-sm btn-secondary" onclick="forest.end(${i})">${b.from>now?'Cancel':'End'}</button></div>`:'').join('')}
       <label>Start<input id="life-from" type="date" class="input" min="${today}" value="${today}"></label>
       <button class="btn btn-secondary" onclick="forest.plan('rest')">Plan one rest day</button>
@@ -467,9 +425,7 @@ const forest=(()=>{
         setTimeout(()=>{if(state.studio.focus.inProgress===session&&!activeTicker)toggleStudioTicker('focus',session)},0);
       }
     }
-    const award=recovered&&M.focus(recovered);
-    if(award)award.at=session.end;
-    if(saveState(award)&&recovered&&!award)moments.show('focus',moments.focusSummary(recovered.minutes,recovered.date));
+    if(saveState()&&recovered)moments.show('focus',moments.focusSummary(recovered.minutes,recovered.date));
     schedule();
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden){stop();returnLive()}
@@ -480,6 +436,6 @@ const forest=(()=>{
     setInterval(()=>{if(!document.hidden&&(seen||full)&&modeLive&&el('forest-stage'))refresh()},60000);
     window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('modal-root').firstChild)close()});
   }
-  return {explore,changes,preview,returnLive,launch,card,prepare,choices,mount,refresh,schedule,earn,celebration,expand,close,journal,settings,sound,history,play,live,share,visit,islands,plan,end,option,
+  return {explore,changes,preview,returnLive,launch,card,prepare,mount,refresh,schedule,earn,celebration,expand,close,journal,settings,sound,history,play,live,share,visit,islands,plan,end,option,
     scrub(n){stop();plot(n)},zoom(d){engine?.zoom(d)},info:()=>engine?.info()};
 })();

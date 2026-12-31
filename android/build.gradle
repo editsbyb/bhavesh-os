@@ -8,8 +8,20 @@ def bundledAssets = layout.buildDirectory.dir('generated/bhavesh/assets')
 def syncWebAssets = tasks.register('syncWebAssets', Sync) {
     from(webRoot) {
         include 'index.html', '*.css', '*.js', '*.woff2', '*-LICENSE.txt', 'manifest.webmanifest'
-        exclude 'reader/scenes.png'
         include 'island/**', 'icons/**', 'reader/**', 'waves/**'
+    }
+    // Owner builds can include the existing personal PDF library from outside Git.
+    def libraryDir = providers.environmentVariable('BHAVESH_PRIVATE_LIBRARY').orNull
+    if (libraryDir) {
+        from(libraryDir) {
+            include 'shelf.json', 'back-cover.json', 'gita-layout.json', '*.jpg', '*.pdf'
+            into 'personal'
+        }
+        doFirst {
+            if (!new File(libraryDir, 'shelf.json').isFile()) {
+                throw new GradleException('BHAVESH_PRIVATE_LIBRARY must point to the folder containing shelf.json')
+            }
+        }
     }
     into bundledAssets
     // Android serves the first screen in one WebView request. Keep lazy PDF
@@ -41,8 +53,8 @@ android {
         applicationId 'com.bhavesh.studio'
         minSdk 24
         targetSdk 35
-        versionCode 3100
-        versionName '31.0'
+        versionCode 3500
+        versionName '35.0'
     }
     sourceSets.main.assets.srcDirs = [bundledAssets]
     if (keystorePath) {
