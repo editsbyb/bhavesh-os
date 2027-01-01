@@ -79,7 +79,13 @@ const brain = (() => {
     if (draft) {
       const original=session.notes.find(n=>n.id===draft.id)
       const changed=['title','body','url','folder','date','theme','cloth','cover'].some(k=>(draft[k]||'')!== (original?.[k]||''))||JSON.stringify(draft.files)!==JSON.stringify(original?.files||[])
-      if (!changed||confirm('Discard unsaved changes?')) list()
+      if(draft.url.trim()&&xel('brain-link').hidden){
+        if(confirm('This link is invalid. Discard unsaved changes?'))list()
+        return true
+      }
+      if ((changed||draft.paperStyle!==(original?paper.style(original):'sticky')) &&
+          (draft.title.trim()||draft.body.trim()||draft.url.trim()||draft.files.length)) save(false)
+      else if(!changed||confirm('Discard empty note?')) list()
     }
     else exit()
     return true
@@ -161,7 +167,7 @@ const brain = (() => {
     root().innerHTML = `<div class="row-between"><button class="back-btn" onclick="brain.exit()">‹ Notes</button>
       <button class="btn btn-secondary" onclick="brain.lock()">${lockIcon} Lock</button></div>
       <div class="row-between"><h1>Second Brain</h1><button class="btn btn-primary" onclick="brain.edit()">${ICONS.plus} Add</button></div>
-      ${paper.toggleButton()}<input type="search" class="input" placeholder="Search private notes" aria-label="Search private notes" value="${esc(query)}">
+      <input type="search" class="input" placeholder="Search private notes" aria-label="Search private notes" value="${esc(query)}">
       <div class="brain-tabs">${['All','Ideas','Links','Files'].map(label=>`<button aria-pressed="${filter===label}">${label}</button>`).join('')}</div>
       <div class="brain-results paper-grid"></div>`
     root().querySelector('input').oninput = e => {query=e.target.value;results()}
@@ -350,11 +356,11 @@ const brain = (() => {
   function edit(note){
     if(!session||busy)return
     closePreview()
-    draft={id:crypto.randomUUID(),title:'',body:'',url:'',...note,files:[...(note?.files||[])]}
+    draft={paperStyle:note?paper.style(note):'sticky',id:crypto.randomUUID(),title:'',body:'',url:'',...note,files:[...(note?.files||[])]}
     const item=draft
     root().innerHTML=`<div class="row-between"><button class="back-btn" onclick="brain.back()">‹ Second Brain</button>
       <button class="btn btn-primary" id="brain-save">Save</button></div>
-      <div class="card brain-editor ${paper.enabled?'paper-open':''}">
+      <div class="brain-editor">
       <input class="input" aria-label="Title" placeholder="Title" maxlength="160" autocomplete="off">
       <textarea class="input" rows="7" placeholder="What’s on your mind?" aria-label="Idea" spellcheck="false"></textarea>
       <input class="input" type="url" aria-label="Link" placeholder="Paste a reel or website link" autocomplete="off">
@@ -440,25 +446,18 @@ const brain = (() => {
   return {open,leave,exit,back,lock,edit,lockIcon}
 })()
 
-// Both shelves use the same presentation preference. Private folder names stay in the vault.
+// Respect v38 books until an individual note gets its own style.
 const paper = (() => {
-  let enabled=false
-  try { enabled=localStorage.getItem('bhavesh-paper')==='on' } catch {}
-  function toggleButton(){
-    return `<button class="paper-toggle" role="switch" aria-checked="${enabled}" onclick="paper.toggle(this)">Book animation <i></i></button>`
-  }
-  function toggle(btn){
-    enabled=!enabled
-    try {localStorage.setItem('bhavesh-paper',enabled?'on':'off')}catch{}
-    btn.setAttribute('aria-checked',String(enabled))
-    if(btn.closest('.notes-page'))return render()
-    const grid=btn.closest('#brain,.notes-page').querySelector('.paper-grid')
-    if(grid)arrange(grid)
+  let legacy=false
+  try {legacy=localStorage.getItem('bhavesh-paper')==='on'} catch {}
+  const styles=['sticky','book','lined','plain']
+  function style(note){
+    return styles.includes(note.paperStyle)?note.paperStyle:legacy?'book':'sticky'
   }
   const colors=['#214052','#733d54','#2c5646','#914421','#504074','#33333a']
   const themes=['Classic','Keep going','One day at a time','Dream big','Stay curious']
   function paint(el,n,i=0){
-    el.style.setProperty('--cloth',/^#[0-9a-f]{6}$/i.test(n.cloth)?n.cloth:colors[i%colors.length])
+    el.style.setProperty('--cloth',/^#[0-9a-f]{6}$/i.test(n.cloth)?n.cloth:colors[(String(n.id).charCodeAt(0)||i)%colors.length])
     el.querySelector('small').textContent=themes[n.theme]||themes[0]
     el.querySelector('strong').textContent=n.title||n.body?.split('\n')[0]||n.files?.[0]?.name||n.url||'Untitled'
     el.querySelector('span').textContent=n.date||new Date(n.time||Date.now()).toLocaleDateString()
@@ -478,14 +477,16 @@ const paper = (() => {
     grid.querySelectorAll('.paper-book').forEach(el=>el.remove())
     const byId=new Map(state.notes.map(n=>[n.id,n]))
     grid.querySelectorAll('[data-shelf]').forEach((card,i)=>{
-      card.hidden=enabled
-      if(!enabled)return
       const note=card.privateNote||byId.get(card.dataset.note)
       if(!note)return
+      card.dataset.tone=i%4
+      card.dataset.style=style(note)
+      card.hidden=style(note)==='book'
+      if(!card.hidden)return
       const cover=document.createElement('button')
       cover.className='paper-book'
       cover.innerHTML=jacket
-      cover.onclick=()=>{card.click();document.querySelector('.paper-open')?.scrollIntoView({block:'start'})}
+      cover.onclick=()=>card.click()
       card.before(cover)
       paint(cover,note,i)
     })
@@ -501,7 +502,7 @@ const paper = (() => {
     return c.toDataURL('image/jpeg',.77)
   }
   function editor(note,area,privateFile){
-    if(!enabled||!note||!area)return
+    if(!note||!area)return
     const pane=area.parentElement
     const ui=document.createElement('details')
     ui.className='jacket-options'
@@ -518,11 +519,10 @@ const paper = (() => {
     const color=ui.querySelector('input'), theme=ui.querySelector('select')
     const pos=[...document.querySelectorAll('[data-shelf]')].findIndex(c=>c.dataset.note===note.id)
     function refresh(){
-      paint(preview,note,Math.max(pos,0))
+      paint(preview,note,pos)
       color.value=preview.style.getPropertyValue('--cloth')
       theme.selectedIndex=note.theme||0
-      const cover=document.querySelector('.paper-grid [data-note="'+CSS.escape(String(note.id))+'"]')?.previousElementSibling
-      if(!privateFile&&cover?.matches('.paper-book'))paint(cover,note)
+
     }
     function changed(){
       if(!privateFile)scheduleSave()
@@ -576,7 +576,32 @@ const paper = (() => {
       delete note.cover;delete note.coverKey
       changed()
     }
-    pagesFor(area,note,privateFile)
+    const picker=document.createElement('div')
+    picker.className='paper-styles'
+    picker.setAttribute('role','group')
+    picker.setAttribute('aria-label','Note style')
+    picker.innerHTML=styles.map(k=>`<button data-kind="${k}"><i></i>${k[0].toUpperCase()+k.slice(1)}</button>`).join('')
+    if(privateFile)pane.prepend(picker)
+    else pane.querySelector('.write-head').after(picker)
+    const input=area.oninput
+    function apply(){
+      pane.dataset.style=style(note)
+      picker.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.kind===style(note))))
+      ui.hidden=style(note)!=='book'
+      pane.querySelector('.paper-nav')?.remove()
+      area.value=note.body||''
+      area.oninput=input
+      if(!ui.hidden)pagesFor(area,note,privateFile)
+    }
+    picker.onclick=e=>{
+      const btn=e.target.closest('button')
+      if(!btn||btn.dataset.kind===style(note))return
+      note.paperStyle=btn.dataset.kind
+      changed()
+      apply()
+    }
+    apply()
+    window.scrollTo(0,0)
   }
   function pagesFor(area,note,isPrivate){
     let parts=[],at=0
@@ -632,5 +657,5 @@ const paper = (() => {
     next.onclick=()=>turn(1)
     show()
   }
-  return {arrange,toggleButton,toggle,editor,get enabled(){return enabled}}
+  return {arrange,editor,style}
 })()

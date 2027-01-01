@@ -17,14 +17,17 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as p
         page.fill('[aria-label=Password]',password)
         page.click('.brain-gate button')
     js("navigate('notes')")
-    page.click('.paper-toggle')
     js("createNewNote(false)")
+    page.click('[data-kind=book]')
     page.fill('.note-title-input','Dream journal')
     page.fill('.note-body-input','abcd '*260)
     page.click('[aria-label="Next page"]')
     page.fill('.note-body-input','Replaced middle')
     page.click('[aria-label="Previous page"]')
     assert page.input_value('.note-body-input')=='abcd '*112
+    page.click('[data-kind=sticky]')
+    assert page.input_value('.note-body-input')=='abcd '*112+'Replaced middle'+'abcd '*36
+    page.click('[data-kind=book]')
     page.click('.jacket-options summary')
     page.select_option('[aria-label="Cover theme"]',label='Keep going')
     page.fill('[aria-label="Book color"]','#aa3322')

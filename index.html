@@ -728,27 +728,27 @@
       font-size: 13px; font-weight: 550; box-shadow: var(--shadow-float);
     }
   </style>
-<link rel="stylesheet" href="./creator.css?v=38">
-<link rel="stylesheet" href="./features.css?v=38">
-<link rel="stylesheet" href="./motion.css?v=38">
-<script src="./motion.js?v=38"></script>
-<script src="./creator.js?v=38"></script>
-<script src="./challenge.js?v=38"></script>
-<script src="./waves.js?v=38"></script>
-<link rel="stylesheet" href="./plus.css?v=38"><script src="./plus.js?v=38"></script><script src="./page-layout.js?v=38"></script><link rel="stylesheet" href="./books.css?v=38"><script src="./books.js?v=38"></script>
-<link rel="stylesheet" href="./studio15.css?v=38">
+<link rel="stylesheet" href="./creator.css?v=39">
+<link rel="stylesheet" href="./features.css?v=39">
+<link rel="stylesheet" href="./motion.css?v=39">
+<script src="./motion.js?v=39"></script>
+<script src="./creator.js?v=39"></script>
+<script src="./challenge.js?v=39"></script>
+<script src="./waves.js?v=39"></script>
+<link rel="stylesheet" href="./plus.css?v=39"><script src="./plus.js?v=39"></script><script src="./page-layout.js?v=39"></script><link rel="stylesheet" href="./books.css?v=39"><script src="./books.js?v=39"></script>
+<link rel="stylesheet" href="./studio15.css?v=39">
 
-<link rel="stylesheet" href="./daily.css?v=38">
-<script src="./daily.js?v=38"></script>
-<link rel="stylesheet" href="./forest.css?v=38">
-<link rel="stylesheet" href="./glass.css?v=38">
-<link rel="stylesheet" href="./moments.css?v=38">
-<script src="./moments.js?v=38"></script>
-<script src="./forest-model.js?v=38"></script>
-<script src="./forest.js?v=38"></script>
-<link rel="stylesheet" href="./brain.css?v=38">
-<link rel="stylesheet" href="./guides.css?v=38"><script src="./library.js?v=38"></script><script src="./guides.js?v=38"></script>
-<script src="./brain.js?v=38"></script>
+<link rel="stylesheet" href="./daily.css?v=39">
+<script src="./daily.js?v=39"></script>
+<link rel="stylesheet" href="./forest.css?v=39">
+<link rel="stylesheet" href="./glass.css?v=39">
+<link rel="stylesheet" href="./moments.css?v=39">
+<script src="./moments.js?v=39"></script>
+<script src="./forest-model.js?v=39"></script>
+<script src="./forest.js?v=39"></script>
+<link rel="stylesheet" href="./brain.css?v=39">
+<link rel="stylesheet" href="./guides.css?v=39"><script src="./library.js?v=39"></script><script src="./guides.js?v=39"></script>
+<script src="./brain.js?v=39"></script>
 </head>
 <body>
   <header class="topbar">
@@ -927,6 +927,7 @@
     let currentRoute = 'home'; // home | notes | todo | money | focus | settings
     let noteSearch = '';
     let noteFolderFilter = 'ALL';
+    let dateShelfOpen=false;
     let selectedNoteMonth = 'ALL'; // ALL | 'YYYY-MM'
     let mobileEditingNote = false;
 
@@ -1581,11 +1582,36 @@
       const activeNote = state.notes.find(n => n.id === state.activeNoteId) || filtered[0] || null;
       if (activeNote && activeNote.id !== state.activeNoteId) state.activeNoteId = activeNote.id;
 
-      const notePage = pageOf('notes',filtered,paper.enabled ? Math.max(20,filtered.length) : 20);
+      const notePage = pageOf('notes',filtered,20);
       const folders = [...new Set([...NOTE_FOLDERS,...state.notes.map(n=>n.folder).filter(Boolean)])];
       const filterOptions = ['ALL', 'Pinned', ...folders];
       const wordCount = activeNote?.body?.trim() ? activeNote.body.trim().split(/\s+/).length : 0;
 
+      if(mobileEditingNote && activeNote) return `<div class="notes-page writing">
+          <section class="notes-editor-pane">
+            <div class="row-between write-head">
+              <button class="back-btn mobile-only-back" onclick="finishNote()">${ICONS.back}<span>Notes</span></button>
+                    <div class="row-gap" style="gap:4px">
+                      <button class="icon-btn ${activeNote.pinned?'active':''}" style="width:42px;height:42px" onclick="togglePinNote('${activeNote.id}')" title="Pin note">${ICONS.pin}</button>
+                      <button class="icon-btn" style="width:42px;height:42px" onclick="if(confirm('Delete this note?'))deleteNote('${activeNote.id}')" title="Delete note">${ICONS.trash}</button>
+                    </div>
+                  </div>
+
+            <div class="write-meta">                      <select class="select" style="width:auto;padding:5px 10px;font-size:12.5px;font-weight:600" onchange="changeFolder(this)" aria-label="Folder">
+                        ${folders.map(f => `<option value="${esc(f)}" ${activeNote.folder===f?'selected':''}>${esc(f)}</option>`).join('')}
+                        <option value="">+ New folder</option>
+                      </select>
+                      <input type="date" class="input" style="width:auto;padding:5px 10px;font-size:12.5px;font-weight:600" value="${esc(activeNote.date || todayISO())}" onchange="updateNoteField('${activeNote.id}','date',this.value||todayISO())" title="Note date" />
+</div>
+                  <input class="note-title-input" value="${esc(activeNote.title)}" placeholder="Note title" oninput="updateNoteField('${activeNote.id}','title',this.value,true)" />
+
+
+                  <textarea class="note-body-input" placeholder="Start writing…" oninput="updateNoteField('${activeNote.id}','body',this.value,true)">${esc(activeNote.body)}</textarea>
+
+                  <div class="row-between" style="border-top:1px solid var(--border);padding-top:10px">
+                    <span class="small muted tabular" id="note-meta-line">${wordCount} words · ${esc(formatDateNice(activeNote.date || todayISO()))} · Saved ${esc(formatDateShort(activeNote.updatedDate || activeNote.date || todayISO()))} ${esc(activeNote.updatedAt || 'just now')}</span>
+                  </div>
+          </section></div>`;
       return `
         <div class="view-enter notes-page">
           <div class="page-head row-between">
@@ -1598,10 +1624,9 @@
             </div>
           </div>
 
-          ${paper.toggleButton()}
           <button class="brain-entry" onclick="brain.open()"><span class="brain-icon">${brain.lockIcon}</span><span><strong>Second Brain</strong><small>Private notes, links &amp; files</small></span><span>›</span></button>
-          <div class="notes-shell ${mobileEditingNote ? 'mobile-editing' : ''}">
-            <aside class="card notes-sidebar">
+          <div class="notes-shell">
+            <aside class="notes-sidebar">
               <div style="position:relative">
                 <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);display:flex">${ICONS.search}</span>
                 <input class="input" style="padding-left:36px;padding-top:8px;padding-bottom:8px" value="${esc(noteSearch)}" placeholder="Search notes…" oninput="pages.notes=0;noteSearch=this.value;renderNotesKeepFocus()" id="note-search-input" />
@@ -1627,38 +1652,7 @@
               </div>
             </aside>
 
-            <section class="card notes-editor-pane ${paper.enabled?'paper-open':''}">
-              ${!activeNote
-                ? `<div class="empty" style="margin:auto">
-                    <div class="empty-icon">${ICONS.notes}</div>
-                    <div>Select a note or tap "New note" to start writing.</div>
-                   </div>`
-                : `
-                  <div class="row-between">
-                    <div class="row-gap">
-                      <button class="back-btn mobile-only-back" onclick="mobileEditingNote=false;render()">${ICONS.back}<span>All notes</span></button>
-                      <select class="select" style="width:auto;padding:5px 10px;font-size:12.5px;font-weight:600" onchange="changeFolder(this)" aria-label="Folder">
-                        ${folders.map(f => `<option value="${esc(f)}" ${activeNote.folder===f?'selected':''}>${esc(f)}</option>`).join('')}
-                        <option value="">+ New folder</option>
-                      </select>
-                      <input type="date" class="input" style="width:auto;padding:5px 10px;font-size:12.5px;font-weight:600" value="${esc(activeNote.date || todayISO())}" onchange="updateNoteField('${activeNote.id}','date',this.value||todayISO())" title="Note date" />
-                    </div>
-                    <div class="row-gap" style="gap:4px">
-                      <button class="icon-btn ${activeNote.pinned?'active':''}" style="width:32px;height:32px" onclick="togglePinNote('${activeNote.id}')" title="Pin note">${ICONS.pin}</button>
-                      <button class="icon-btn" style="width:32px;height:32px" onclick="deleteNote('${activeNote.id}')" title="Delete note">${ICONS.trash}</button>
-                    </div>
-                  </div>
 
-                  <input class="note-title-input" value="${esc(activeNote.title)}" placeholder="Note title" oninput="updateNoteField('${activeNote.id}','title',this.value,true)" />
-
-
-                  <textarea class="note-body-input" placeholder="Start writing… (auto-saves as you type)" oninput="updateNoteField('${activeNote.id}','body',this.value,true)">${esc(activeNote.body)}</textarea>
-
-                  <div class="row-between" style="border-top:1px solid var(--border);padding-top:10px">
-                    <span class="small muted tabular" id="note-meta-line">${wordCount} words · ${esc(formatDateNice(activeNote.date || todayISO()))} · Saved ${esc(formatDateShort(activeNote.updatedDate || activeNote.date || todayISO()))} ${esc(activeNote.updatedAt || 'just now')}</span>
-                  </div>
-                `}
-            </section>
           </div>
 
           <!-- Saved Notes Record (Date-wise & Month Filter) -->
@@ -1679,12 +1673,9 @@
       const history = pageOf('noteHistory',dateGroups,10);
 
       return `
-        <section class="section">
+        <details class="note-dates" ${dateShelfOpen?'open':''} ontoggle="if(this.isConnected)dateShelfOpen=this.open">
+          <summary>Notes by date</summary>
           <div class="section-head">
-            <div>
-              <div class="eyebrow" style="margin-bottom:2px">Saved Notes Record</div>
-              <h2 class="section-title">Notes by date</h2>
-            </div>
             <div class="row-gap">
               <button class="pill ${selectedNoteMonth==='ALL'?'active-amber':''}" onclick="pages.noteHistory=0;selectedNoteMonth='ALL';render()">All</button>
               <input type="month" class="input" style="width:auto;padding:6px 10px" value="${selectedNoteMonth==='ALL'?thisMonthISO():esc(selectedNoteMonth)}" onchange="pages.noteHistory=0;selectedNoteMonth=this.value||'ALL';render()" />
@@ -1713,7 +1704,7 @@
                       </button>`).join('')}
                   </div>
                 </div>`).join('')}</div>`}
-        </section>`;
+        </details>`;
     }
 
     /* =====================================================================
@@ -2426,6 +2417,7 @@
       const n = {
         id: uid(),
         title: '',
+        paperStyle: "sticky",
         folder: !['ALL','Pinned'].includes(noteFolderFilter) ? noteFolderFilter : 'Personal',
         pinned: false,
         date: todayISO(),
@@ -2434,13 +2426,21 @@
         updatedAt: nowTime(),
         updatedDate: todayISO(),
       };
+      noteSearch="";
+      if(noteFolderFilter==="Pinned")n.pinned=true;
       state.notes.unshift(n);
       state.activeNoteId = n.id;
       mobileEditingNote = true;
       saveState();
       if (goToNotes) navigate('notes');
       else render();
-      toast('New note created');
+      document.querySelector(".note-title-input")?.focus({preventScroll:true});
+    }
+    function finishNote(){
+      if(!saveState())return;
+      mobileEditingNote=false;
+      render();
+      window.scrollTo(0,0);
     }
     function selectNote(id) { state.activeNoteId = id; mobileEditingNote = true; saveState(); render(); }
     function openNote(id) { state.activeNoteId = id; mobileEditingNote = true; navigate('notes'); }
@@ -3004,7 +3004,12 @@
       if(currentRoute==='books'&&document.body.classList.contains('in-book')&&app.querySelector('#reader14'))return;
       switch (currentRoute) {
         case "body": case "sleep": case "books": app.innerHTML=plus14.page(currentRoute); break;
-        case 'notes':    app.innerHTML = viewNotes(); paper.arrange(app.querySelector(".paper-grid")); paper.editor(state.notes.find(n=>n.id===state.activeNoteId),app.querySelector(".note-body-input")); break;
+        case 'notes':
+          app.innerHTML = viewNotes();
+          if(app.querySelector('.writing')){
+            paper.editor(state.notes.find(n=>n.id===state.activeNoteId),app.querySelector('.note-body-input'));
+          }else paper.arrange(app.querySelector('.paper-grid'));
+          break;
         case 'todo':     app.innerHTML = viewTodo(); break;
         case 'challenge': challenges.open(); break;
         case 'money':    app.innerHTML = viewMoney(); break;
@@ -3027,8 +3032,7 @@
       }
       if (brain.back()) return true;
       if (currentRoute === 'notes' && mobileEditingNote) {
-        mobileEditingNote = false;
-        render();
+        finishNote();
         return true;
       }
       if (currentRoute !== 'home') {
