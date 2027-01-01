@@ -184,7 +184,7 @@ const forest=(()=>{
     if(engine)el('life-loading').hidden=true;
     refresh();
     if(!engine&&!loading){
-      loading=import('./island/world.mjs?v=39').then(mod=>{
+      loading=import('./island/world.mjs?v=40').then(mod=>{
         engine=mod.createWorld(canvas,pick);
         if(!el('forest-stage'))return;
         el('life-loading').hidden=true;

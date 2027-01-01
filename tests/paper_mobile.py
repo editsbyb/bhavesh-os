@@ -24,8 +24,10 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as p
         js("createNewNote(false)")
         page.fill('.note-title-input','My note '+str(i))
         if i==0:
+            page.click(".note-tray button:last-child")
             page.once('dialog',lambda d:d.accept("Weekly ideas"))
             page.select_option('[aria-label="Folder"]','')
+        page.click(".note-tray button:nth-child(2)")
         page.click('[data-kind='+['plain','lined','book'][i]+']')
         assert not page.locator('.dock-wrap').is_visible()
         page.fill('.note-body-input','Words go here')
@@ -48,8 +50,10 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as p
     for i in range(3):
         page.click("#brain .btn-primary:has-text('Add')")
         page.fill('[aria-label=Idea]','my private idea '+str(i))
+        page.click(".note-tray button:last-child")
         page.fill('[aria-label="Private folder"]','Secrets')
         if i==0:
+            page.click(".note-tray button:nth-child(2)")
             page.click('[data-kind=book]')
             page.fill('[aria-label="Private note date"]','2025-03-16')
             with page.expect_file_chooser() as event:
@@ -68,6 +72,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as p
     unlock()
     page.wait_for_selector('.paper-grid img:not([hidden])')
     page.click('.paper-grid .paper-book:has-text("idea 0")')
+    page.click(".note-tray button:nth-child(2)")
     assert page.input_value('[aria-label="Private note date"]')=='2025-03-16'
     page.click('[data-kind=sticky]')
     page.click('#brain .back-btn')

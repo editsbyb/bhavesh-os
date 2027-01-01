@@ -18,6 +18,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as p
         page.click('.brain-gate button')
     js("navigate('notes')")
     js("createNewNote(false)")
+    page.click(".note-tray button:nth-child(2)")
     page.click('[data-kind=book]')
     page.fill('.note-title-input','Dream journal')
     page.fill('.note-body-input','abcd '*260)

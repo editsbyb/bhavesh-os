@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
     chooser=cb;camera=null;
     try{
      Intent intent;
-     if(params.isCaptureEnabled()){
+     if(params.isCaptureEnabled()&&java.util.Arrays.toString(params.getAcceptTypes()).contains("audio")){intent=new Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION);}else if(params.isCaptureEnabled()){
       File dir=new File(getCacheDir(),"shots");dir.mkdirs();
       new File(dir,"photo.jpg").delete();camera=FileProvider.getUriForFile(MainActivity.this,getPackageName()+".files",new File(dir,"photo.jpg"));
       intent=new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,camera)

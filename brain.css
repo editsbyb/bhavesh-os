@@ -127,3 +127,30 @@ body:has(.writing,.brain-editor){background:var(--bg);padding:0}
 .note-dates[open] summary:after{content:"−"}
 .note-dates .section-head{margin:0 0 10px}
 .note-dates .row-gap{flex-wrap:wrap}
+#app :is(.writing,.brain-editor) :is(textarea,.note-title-input,[aria-label=Title]):focus{outline:none!important;box-shadow:none!important;border:none!important}
+#app :is(.writing,.brain-editor) textarea:focus{caret-color:var(--text)}
+#app :is(.brain-editor,.notes-editor-pane):not(.show-style) :is(.paper-styles,.jacket-options),#app :is(.brain-editor,.notes-editor-pane):not(.show-meta) :is(.write-meta,[aria-label="Private note date"],[aria-label="Private folder"],[aria-label=Link],#brain-attach,#brain-attach+small),#app #brain-link,.note-links:empty,.note-files:empty{display:none!important}
+#app :is(.writing,.brain-editor){padding-bottom:94px!important}
+#app .brain-editor,.writing .notes-editor-pane{align-content:start}
+#app :is(.writing,.brain-editor) textarea{min-height:48dvh;line-height:1.6}
+#app .large-type textarea{font-size:23px!important}
+.note-tray{position:fixed;z-index:90;bottom:0;left:50%;transform:translateX(-50%);width:min(780px,100%);padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--bg);display:flex;gap:10px}
+.note-tray button,.note-sheet .close-sheet{border-radius:50px;background:var(--surface-subtle);min-width:46px;height:46px;color:var(--text);font-weight:600;padding:0 14px}
+.note-tray button:first-child{font-size:23px;padding:0}
+.note-tray button:last-child{margin-left:auto}
+.note-sheet{margin:auto auto 0;width:min(100%,650px);max-width:100%;max-height:80dvh;border:none;border-radius:28px 28px 0 0;padding:20px 20px calc(22px + env(safe-area-inset-bottom));background:var(--surface);color:var(--text)}
+.note-sheet::backdrop{background:#0007}
+.note-sheet button:not(.close-sheet){display:flex;align-items:center;gap:18px;padding:12px 8px;min-height:50px;color:inherit;font-size:17px;background:none;width:80%;text-align:left}
+.note-sheet button span{width:22px;text-align:center;font-size:21px}
+.note-sheet .close-sheet{position:absolute;right:14px;top:10px;font-size:22px}
+.note-sheet :is(canvas,video,img,audio){display:block;max-width:100%;max-height:55dvh;margin:42px auto 0;border-radius:18px}
+.note-sheet canvas{width:min(100%,50dvh);touch-action:none}
+.note-links a{display:block;padding:13px 16px;margin:4px 0;background:var(--surface-subtle);border-radius:16px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-links{min-width:0}
+.brain-file img{width:100%;max-height:220px;object-fit:cover;border-radius:18px;grid-column:1/-1}
+.note-files .brain-file{grid-template-columns:1fr 44px}
+.brain-file button{color:var(--text);overflow-wrap:anywhere}
+#brain-preview img{border-radius:18px}
+#app #brain:has(.brain-editor){padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+#brain-delete{scroll-margin-bottom:108px}
+.note-sheet svg{display:block}

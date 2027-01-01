@@ -21,6 +21,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as p
     unlock()
     page.click('.brain-empty button')
     page.fill('[aria-label=Idea]','my hidden text')
+    page.click(".note-tray button:last-child")
     page.fill('[aria-label=Link]','https://www.instagram.com/reel/test/')
     content=b'ABCD'*300000
     with page.expect_file_chooser() as event:
@@ -49,7 +50,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as p
     page.wait_for_selector('#brain-preview canvas')
     page.click('[aria-label="Next page"]')
     page.wait_for_function("document.querySelector('#brain-preview span').textContent==='2 / 6'")
-    page.click('.brain-file:last-child button:first-child')
+    page.click('.brain-file:last-child button:first-of-type')
     page.wait_for_selector('#brain-preview img')
     assert js('document.documentElement.scrollWidth<=innerWidth+1')
     with page.expect_download() as download:

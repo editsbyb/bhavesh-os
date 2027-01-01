@@ -74,6 +74,7 @@ const brain = (() => {
     render()
   }
   function back() {
+    const sheet=document.querySelector('.note-sheet[open]');if(sheet){sheet.close();return true}
     if (!root()) return false
     if (busy) return true
     if (draft) {
@@ -324,12 +325,15 @@ const brain = (() => {
         attachments()
       }
       box.append(row)
+      if(file.type.startsWith('image/'))showThumb(row,()=>readFile(file),()=>preview(file))
     }
   }
-  function pick(){
+  function pick(type="",capture=false){
     const input=document.createElement('input')
     input.type='file'
-    input.multiple=true
+    input.multiple=!capture
+    input.accept=type
+    if(capture)input.setAttribute('capture','environment')
     const host=root(),item=draft
     input.onchange=()=>{
       if(root()!==host)return
@@ -388,8 +392,10 @@ const brain = (() => {
     updateLink()
     xel('brain-save').onclick=()=>save(false)
     if(item.time) xel('brain-delete').onclick=()=>{if(confirm('Delete this private note and its files?'))save(true)}
-    xel('brain-attach').onclick=pick
+    xel('brain-attach').onclick=()=>pick()
     paper.editor(item,root().querySelector('textarea'),readFile)
+    root().querySelector('textarea').before(xel('brain-files'),xel('brain-preview'))
+    noteTools(item,root().querySelector('textarea'),{pick,add(file){pendingFiles.set(crypto.randomUUID(),file);addPending()}})
     addPending()
     window.scrollTo(0,0)
   }
@@ -601,6 +607,7 @@ const paper = (() => {
       apply()
     }
     apply()
+    if(!privateFile)noteTools(note,area)
     window.scrollTo(0,0)
   }
   function pagesFor(area,note,isPrivate){
@@ -659,3 +666,164 @@ const paper = (() => {
   }
   return {arrange,editor,style}
 })()
+
+async function showThumb(row,read,open){
+  const image=document.createElement('img')
+  image.alt='View photo'
+  image.onclick=open
+  row.prepend(image)
+  try{
+    const blob=await read()
+    if(!image.isConnected)return
+    const url=URL.createObjectURL(blob)
+    image.onload=image.onerror=()=>URL.revokeObjectURL(url)
+    image.src=url
+  }catch{image.remove()}
+}
+function noteTools(note,area,secret){
+  const pane=area.parentElement
+  const tray=document.createElement('div')
+  tray.className='note-tray'
+  tray.innerHTML='<button aria-label="Add to note">＋</button><button>Style</button><button aria-label="Text size">Aa</button><button aria-label="Details">•••</button>'
+  pane.append(tray)
+  const dialog=document.createElement('dialog')
+  dialog.className='note-sheet'
+  pane.append(dialog)
+  const [plus,style,size,more]=tray.children
+  const links=document.createElement('div'),files=document.createElement('div')
+  files.className='note-files'
+  links.className='note-links'
+  area.before(links,files)
+  const urlField=pane.querySelector('[aria-label=Link]')
+  function showLinks(){
+    links.replaceChildren()
+    for(const href of new Set([note.url||'',...(note.body||'').match(/https?:\/\/[^\s<>"']+/g)||[]])){
+      try{
+        const u=new URL(href)
+        if(!['https:','http:'].includes(u.protocol))continue
+        const a=document.createElement('a')
+        a.href=u.href;a.rel='noopener noreferrer';a.textContent=u.host+' ↗  '+u.pathname
+        if(!window.AndroidBridge)a.target='_blank'
+        links.append(a)
+      }catch{}
+    }
+  }
+  showLinks()
+  area.addEventListener('input',showLinks)
+  urlField?.addEventListener('input',showLinks)
+  function sheet(html){
+    dialog.innerHTML='<button class="close-sheet" aria-label="Close">×</button>'+html
+    dialog.firstChild.onclick=()=>dialog.close()
+    if(!dialog.open)dialog.showModal()
+  }
+  function renderFiles(){
+    files.replaceChildren()
+    for(const f of note.media||[]){
+      const row=document.createElement('div')
+      row.className='brain-file'
+      row.innerHTML='<button>'+esc(f.name)+'</button><button aria-label="Remove file">×</button>'
+      const read=()=>vault('get','note:'+f.id)
+      const open=async()=>{
+        const blob=await read().catch(()=>null)
+        if(!blob)return toast('File unavailable on this device')
+        const kind=f.type.split('/')[0]
+        const url=URL.createObjectURL(blob)
+        if(['image','audio','video'].includes(kind)){
+          sheet('')
+          const media=document.createElement(kind==='image'?'img':kind)
+          media.controls=true;media.src=url;dialog.append(media)
+          dialog.onclose=()=>{media.remove();URL.revokeObjectURL(url)}
+        }else{
+          const a=document.createElement('a')
+          a.href=url;a.download=f.name;a.click()
+          setTimeout(()=>URL.revokeObjectURL(url),30000)
+        }
+      }
+      row.firstChild.onclick=open
+      row.lastChild.onclick=()=>{
+        note.media=note.media.filter(x=>x!==f)
+        if(saveState())vault('delete','note:'+f.id)
+        renderFiles()
+      }
+      files.append(row)
+      if(f.type.startsWith('image/'))showThumb(row,read,open)
+    }
+  }
+  renderFiles()
+  async function add(file){
+    if(!file||!area.isConnected)return
+    if(secret)return secret.add(file)
+    if(!file.size||file.size>104857600)return toast('Select a file up to 100 MB')
+    const id=crypto.randomUUID()
+    try{
+      await vault('put','note:'+id,file)
+      ;(note.media??=[]).push({id,name:file.name,type:file.type})
+      saveState();renderFiles()
+    }catch{toast('File not saved. Check storage.')}
+  }
+  function pick(type,capture=false){
+    if(secret)return secret.pick(type,capture)
+    const input=document.createElement('input')
+    input.type='file';input.accept=type;input.multiple=!capture
+    if(capture)input.setAttribute('capture','environment')
+    input.onchange=()=>Array.from(input.files).forEach(add)
+    input.click()
+  }
+  function insert(text){
+    area.setRangeText(text,area.selectionEnd,area.selectionEnd,'end')
+    area.dispatchEvent(new Event('input',{bubbles:true}))
+    area.focus()
+  }
+  function draw(){
+    sheet('<canvas width="720" height="720"></canvas><button>Save drawing</button>')
+    const c=dialog.querySelector('canvas'),ctx=c.getContext('2d')
+    ctx.fillStyle='#fffaf2';ctx.fillRect(0,0,720,720)
+    ctx.lineWidth=5;ctx.lineCap='round'
+    c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(e.offsetX*720/c.clientWidth,e.offsetY*720/c.clientHeight)}
+    c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId)){ctx.lineTo(e.offsetX*720/c.clientWidth,e.offsetY*720/c.clientHeight);ctx.stroke()}}
+    c.nextSibling.onclick=()=>c.toBlob(b=>{add(new File([b],'Drawing.png',{type:b.type}));dialog.close()})
+  }
+  async function record(){
+    if(window.AndroidBridge||!window.MediaRecorder)return pick('audio/*',true)
+    let stream
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:true})
+      if(!area.isConnected||document.hidden){stream.getTracks().forEach(t=>t.stop());return}
+      const recorder=new MediaRecorder(stream),chunks=[]
+      sheet('<button>Stop & save recording</button>')
+      let keep=false
+      recorder.ondataavailable=e=>chunks.push(e.data)
+      recorder.onstop=()=>{if(keep)add(new File(chunks,'Recording.'+(recorder.mimeType.includes('mp4')?'m4a':'webm'),{type:recorder.mimeType}))}
+      function stop(){if(recorder.state==='recording')recorder.stop();stream.getTracks().forEach(t=>t.stop());document.removeEventListener('visibilitychange',stop)}
+      dialog.addEventListener('close',stop,{once:true})
+      document.addEventListener('visibilitychange',stop)
+      dialog.lastChild.onclick=()=>{keep=true;stop();dialog.close()}
+      recorder.start()
+    }catch{stream?.getTracks().forEach(t=>t.stop());toast('Allow microphone access to record')}
+  }
+  const actions={'Take photo':()=>pick('image/*',true),'Add image':()=>pick('image/*'),Recording:record,Drawing:draw,Checkboxes:()=>insert((area.value?'\n':'')+'☐ '),'Add link':()=>{
+    const v=prompt('Website or reel link')
+    if(!v)return
+    try{const u=new URL(/^https?:\/\//i.test(v)?v:'https://'+v);insert('\n'+u.href+'\n')}catch{toast('Check the link')}
+  },'Attach file':()=>pick('')}
+  area.addEventListener('click',()=>{
+    const i=area.selectionStart
+    for(const j of [i,i-1])if(j>=0&&['☐','☑'].includes(area.value[j])){
+      area.setRangeText(area.value[j]==='☐'?'☑':'☐',j,j+1,'end')
+      area.dispatchEvent(new Event('input',{bubbles:true}));break
+    }
+  })
+  plus.onclick=()=>{
+    sheet('')
+    Object.entries(actions).forEach(([label,fn],i)=>{
+      const b=document.createElement('button')
+      const paths=['M3 6h4l2-3h6l2 3h4v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0','M3 3h18v18H3z M3 17l5-5 3 3 5-6 5 7 M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0','M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 10a7 7 0 0 0 14 0 M12 17v5','M3 21l1-5L17 3l4 4-13 13z M14 6l4 4','M3 3h18v18H3z M7 12l3 3 7-7','M10 13a5 5 0 0 1 0-7l2-2a5 5 0 0 1 7 7l-2 2 M14 11a5 5 0 0 1 0 7l-2 2a5 5 0 0 1-7-7l2-2','M12 4v16 M4 12h16']
+      b.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="${paths[i]}"/></svg>${label}`
+      b.onclick=()=>{dialog.close();fn()}
+      dialog.append(b)
+    })
+  }
+  style.onclick=()=>{pane.classList.toggle('show-style');window.scrollTo(0,0)}
+  more.onclick=()=>{pane.classList.toggle('show-meta');window.scrollTo(0,0)}
+  size.onclick=()=>pane.classList.toggle('large-type')
+}
