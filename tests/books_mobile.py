@@ -51,11 +51,11 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     page.fill('.book-search','')
     js("""vault('put','personal-19-1',{textVersion:16,ocrRows:[{text:'con9cfound'}],text:'SWAMIPRABHUPADA',hindi:['con9cfound'],layoutVersion:33,note:'My notes survive'})""")
     tiles.first.click()
-    page.wait_for_selector('#scan14 canvas')
+    page.wait_for_selector('#reader14[aria-busy=false] #scan14 canvas')
     for n in [1,2]:
         if n==2:
             page.click('[aria-label="Next page"]')
-            page.wait_for_selector('#scan14 canvas')
+            page.wait_for_selector('#reader14[aria-busy=false] #scan14 canvas')
         assert page.inner_text('#hing18')=='Hinglish'
         for _ in range(2):
             page.click('#hing18')
@@ -70,12 +70,12 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
             if n==2:
                 assert 'Gandhi' in text
             page.click('#hing18')
-            page.wait_for_selector('#scan14 canvas')
+            page.wait_for_selector('#reader14[aria-busy=false] #scan14 canvas')
     assert js('Object.values(calls).every(n=>n===0)')
     print('Both cover pages, no OCR, stale text and notes OK')
     for n in [3,55,101,222,1029]:
         js('books.go('+str(n)+')')
-        page.wait_for_selector('#scan14 canvas')
+        page.wait_for_selector('#reader14[aria-busy=false] #scan14 canvas')
         page.click('#hing18')
         page.wait_for_selector('.prose19',timeout=8000)
         if n==55:
@@ -91,7 +91,7 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     print('Centered reading, original and Hinglish with mock translator OK')
     for i in range(20):
         tiles.nth(i).click()
-        page.wait_for_selector('#scan14 canvas',timeout=15000)
+        page.wait_for_selector('#reader14[aria-busy=false] #scan14 canvas',timeout=15000)
         page.click('#hing18')
         page.wait_for_selector('.title-page')
         assert 'con9cfound' not in page.inner_text('.title-page')
@@ -102,22 +102,22 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     assert not errors,errors
     # A late translation reply must never overwrite the newly selected page.
     tiles.first.click()
-    page.wait_for_selector('#scan14 canvas')
+    page.wait_for_selector('#reader14[aria-busy=false] #scan14 canvas')
     js("books.go(4)")
     js("AndroidBridge.translate=(id)=>{window.lateReply=id}")
     page.click('#hing18')
     page.wait_for_function('!!window.lateReply')
     page.click('[aria-label="Next page"]')
-    page.wait_for_selector('#scan14 canvas')
+    page.wait_for_selector('#reader14[aria-busy=false] #scan14 canvas')
     js("b14reply(lateReply,'wrong page',true)")
     assert page.get_attribute('#count18','aria-label')=='Go to page, 5 of 1029',page.inner_text('#count18')
     assert page.inner_text('#hing18')=='Hinglish' and page.locator('.prose19').count()==0
     js("books.back()")
     page.wait_for_selector('.book-tile')
     tiles.filter(has_text='Psychology').first.click()
-    page.wait_for_selector('#scan14 canvas')
+    page.wait_for_selector('#reader14[aria-busy=false] #scan14 canvas')
     js('books.go(33)')
-    page.wait_for_selector('#scan14 canvas')
+    page.wait_for_selector('#reader14[aria-busy=false] #scan14 canvas')
     page.click('#hing18')
     page.wait_for_function("document.querySelector('#status14').textContent.includes('saaf')", timeout=4000)
     assert js('calls.ocr===1')

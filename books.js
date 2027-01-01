@@ -59,8 +59,7 @@ const books=(()=>{
     [r.x,r.y,r.w,r.h].every(Number.isFinite)&&r.w>0&&r.h>0)&&!brokenText(lines.map(r=>r.text).join(' '))
  }
  const textVersion=35
- const modes=['Original','Hinglish']
- let shelf=[],book=null,doc,record,mode=0,gen=0,loading=false,canvas,source,sourceTask
+ let shelf=[],book=null,doc,record,mode=0,gen=0,loading=false,canvas,source
  function detect(text){
   const sample=text.slice(0,5000),deva=(sample.match(/[ऀ-ॿ]/g)||[]).length
   if(!deva||deva<(sample.match(/[a-z]/ig)||[]).length*.35)return 'en'
@@ -68,7 +67,7 @@ const books=(()=>{
  }
  let gitaPages
  const firstCover=()=>book.p===1&&(book.id.startsWith('personal-')||gitaEdition())
- let rows=[],renderID=0,zoom=1,flow
+ let rows=[],zoom=1,flow
  const baseSize=20
  let fontSize=Math.min(31,Math.max(15,Number(localStorage.getItem('book-size'))||baseSize))
  const reading=()=>!!(mode&&flow)
@@ -110,7 +109,7 @@ const books=(()=>{
  const error=e=>{if(xel('status14'))xel('status14').textContent=e.message;else toast(e.message)}
  function page(){
   if(!book){setTimeout(()=>library().catch(error),0);return '<div id=library14>Kitaabein khul rahi hain…</div>'}
-  setTimeout(()=>{if(record)draw()},0);return `<div id=reader14><small>Kitaab khul rahi hai…</small></div>`
+  setTimeout(()=>{if(record&&!xel('nav18'))draw()},0);return `<div id=reader14><small>Kitaab khul rahi hai…</small></div>`
  }
  async function library(){
   const box=xel('library14');if(!box)return
@@ -193,7 +192,7 @@ const books=(()=>{
   if(book&&readingMs>=30000)moments.show('reading','Reading · '+(readingMs<60000?'30+ sec':Math.floor(readingMs/60000)+' min')+' · Page '+book.p)
   readingSince=null;readingMs=0
   document.body.classList.remove('in-book')
-  ++gen;doc?.destroy();doc=null;book=null;record=null;canvas=null;rows=[];flow=undefined;renderID++;zoom=1
+  ++gen;discardBuffer();target=0;doc?.destroy();doc=null;book=null;record=null;canvas=null;source=null;rows=[];flow=undefined;zoom=1
  }
  function back(){if(book){leave();render();return true}return false}
  async function persist(){
@@ -222,56 +221,132 @@ const books=(()=>{
   }
   return out.replace(/[ \t]+\n/g,'\n').trim()
  }
+ // Paint into a detached canvas. At most one page can be waiting beside the
+ // visible one. Speculative work never changes notes, location or translation.
+ let buffer=null,warmTimer=0,target=0
+ function discardBuffer(){
+  clearTimeout(warmTimer)
+  const stale=buffer
+  buffer=null
+  if(stale){
+   stale.task?.cancel()
+   if(stale.img)stale.img.width=0
+  }
+ }
+ function prepare(p){
+  if(buffer?.p===p)return buffer.ready
+  discardBuffer()
+  const slot=buffer={p}
+  slot.ready=(async()=>{
+   const page=await doc.getPage(p)
+   if(slot!==buffer)return
+   const v=page.getViewport({scale:1})
+   const scale=Math.min(1900/Math.max(v.width,v.height),3)
+   const vp=page.getViewport({scale}),img=slot.img=document.createElement('canvas')
+   img.width=Math.max(1,Math.ceil(vp.width))
+   img.height=Math.max(1,Math.ceil(vp.height))
+   slot.task=page.render({canvasContext:img.getContext('2d',{alpha:false}),viewport:vp})
+   const [lines]=await Promise.all([
+    page.getTextContent({includeMarkedContent:true}).catch(()=>({items:[]})),slot.task.promise
+   ])
+   slot.task=null
+   return {page,img,lines}
+  })()
+  return slot.ready
+ }
+ function warmNext(){
+  clearTimeout(warmTimer)
+  warmTimer=setTimeout(()=>{
+   if(!book||!record||document.hidden||target||book.p>=book.pages||navigator.connection?.saveData)return
+   const work=prepare(book.p+1)
+   work.catch(()=>{if(buffer?.ready===work)discardBuffer()})
+  },240)
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(!book||target)return
+  if(document.hidden)discardBuffer()
+  else warmNext()
+ })
+ function turnControls(pending){
+  const panel=xel('reader14')
+  if(!panel)return
+  target=pending
+  panel.setAttribute('aria-busy',String(!!pending))
+  if(!xel('nav18'))return
+  const p=pending||book.p
+  xel('nav18').firstElementChild.disabled=p===1
+  xel('nav18').lastElementChild.disabled=p===book.pages
+  xel('hing18').disabled=!!pending
+  xel('readSource').disabled=!!pending||firstCover()||hasGitaLayout()&&book.p===2
+ }
+ function pageRecord(saved,prepared){
+  const {page,lines}=prepared
+  const next={note:'',...saved}
+  if(next.textVersion!==textVersion||next.ocrRows&&!usableScan(next.ocrRows)){
+   delete next.ocrRows;delete next.hindi;delete next.layoutVersion
+  }
+  const items=next.ocrRows||pageLayout.lines(page,lines,extract)
+  const text=next.ocrRows?items.map(r=>r.text).join('\n'):extract(lines.items)
+  const unreliable=!next.ocrRows&&['personal-8','personal-16'].includes(book.id)
+  next.needsScan=unreliable||brokenText(text)||!items.length
+  next.text=next.needsScan?'':text
+  next.textVersion=textVersion
+  next.lang=langName(detect(next.text))
+  if(next.text!==saved?.text||next.lang!==saved?.lang)delete next.hindi
+  return {next,items}
+ }
  async function go(p){
   if(!book||!Number.isInteger(p)||p<1||p>book.pages)return
-  readingClock();readingSince=null
-  mode=0;record=null;canvas=null;rows=[];flow=undefined;renderID++;zoom=1
+  if(xel('jump18')){xel('jump18').hidden=true;xel('nav18').hidden=false}
+  if(p===target)return
   const token=++gen
-  book.p=p
-  const panel=xel('reader14')
-  panel.innerHTML=xbtn('‹ Kitaabein','books.back()')+'<p id=status14>Page khul raha hai…</p>'
-  try{
-   const [page,r]=await Promise.all([doc.getPage(p),vault('get',book.id+'-'+p),store()])
-   if(token!==gen)return
-   source=page
-   // Never reuse the old OCR layer or its translation. Notes belong to the
-   // page itself and survive changes to the text layer.
-   record={note:'',...r}
-   if(record.textVersion!==textVersion||record.ocrRows&&!usableScan(record.ocrRows)){
-    delete record.ocrRows;delete record.hindi;delete record.layoutVersion
-   }
-   const lines=await page.getTextContent({includeMarkedContent:true}).catch(()=>({items:[]}))
-   if(token!==gen)return
-   rows=record.ocrRows||pageLayout.lines(page,lines,extract)
-   const fresh=record.ocrRows?rows.map(r=>r.text).join('\n'):extract(lines.items)
-   // Certain scanned editions contain a corrupt OCR layer beneath the artwork.
-   const unreliable=!record.ocrRows&&['personal-8','personal-16'].includes(book.id)
-   const bad=unreliable||brokenText(fresh)||!rows.length
-   if(fresh!==record.text)delete record.hindi
-   record.text=bad?'':fresh
-   record.needsScan=bad
-   record.textVersion=textVersion
-   if(record.lang!==langName(lang()))delete record.hindi
-   record.lang=langName(lang())
-   draw();readingClock();window.scrollTo(0,0)
-  }catch(e){if(token===gen)error(e)}
- }
- async function picture(){
-  if(!canvas){
-   const page=source,v=page.getViewport({scale:1})
-   const scale=Math.min(1900/Math.max(v.width,v.height),3)
-   const img=canvas=document.createElement('canvas'),vp=page.getViewport({scale})
-   img.width=vp.width;img.height=vp.height
-   sourceTask=page.render({canvasContext:img.getContext('2d'),viewport:vp}).promise
+  clearTimeout(warmTimer)
+  if(record&&p===book.p){
+   if(target)discardBuffer()
+   turnControls(0)
+   clearStatus()
+   warmNext()
+   return
   }
-  await sourceTask
-  return canvas
+  if(record)clearStatus()
+  turnControls(p)
+  try{
+   const [prepared,saved]=await Promise.all([prepare(p),vault('get',book.id+'-'+p)])
+   if(token!==gen)return
+   const {next,items}=pageRecord(saved,prepared)
+   let nextFlow
+   // Aa follows normal prose. Hinglish stays opt-in for each selected page.
+   if(mode===2){
+    if(hasGitaLayout()&&p>2&&gitaPages?.[p-1]?.length){
+     nextFlow=pageLayout.compose(gitaPages[p-1])
+    }else if(!next.needsScan&&!(p===1&&book.id.startsWith('personal-'))){
+     nextFlow=pageLayout.prose(prepared.page,items)
+    }
+   }
+   const priorCanvas=canvas,priorPage=source
+   // Commit page, controls and notes in the same paint, after successful render.
+   buffer=null
+   book.p=p;record=next;rows=items;flow=nextFlow
+   canvas=prepared.img;source=prepared.page;mode=flow?.parts.length?2:0
+   draw()
+   if(priorCanvas)priorCanvas.width=0
+   priorPage?.cleanup()
+   readingClock()
+   warmNext()
+   await store().catch(()=>{if(token===gen)toast('Page save nahi hua. Storage check karo.')})
+  }catch(e){
+   if(token!==gen)return
+   discardBuffer()
+   turnControls(0)
+   if(record)toast('Page nahi khula. Dobara try karo.')
+   else{leave();render();toast('PDF ka page nahi khula. Dobara try karo.')}
+  }
  }
  async function scan(){
   const token=gen,st=xel('status14')
   st.textContent='Page padh rahe hain…'
   try{
-   const img=await picture();if(token!==gen)return false
+   const img=canvas
    const language=book.id.startsWith('personal-')?'en':'hi'
    const result=await native('recognize',language,img.toDataURL('image/jpeg',.92).split(',')[1])
    if(token!==gen)return false
@@ -335,32 +410,8 @@ const books=(()=>{
   }
   return result
  }
- async function display(){
-  const id=++renderID,box=xel('scan14')
-  if(!box)return
-  try{
-   if(reading()){
-    box.classList.add('reading19')
-    box.replaceChildren(paragraphs())
-    box.setAttribute('aria-busy','false')
-    return
-   }
-   const img=await picture()
-   if(id!==renderID)return
-   const page=img
-   page.style.width=zoom*100+'%';page.style.maxWidth='none'
-   page.setAttribute('aria-label',modes[mode]+' · page '+book.p)
-   box.replaceChildren(page)
-   box.setAttribute('aria-busy','false')
-   box.setAttribute('aria-label',textNow().slice(0,2000)||'PDF page')
-  }catch(e){
-   if(id!==renderID)return
-   if(mode){mode=0;draw();error(Error('Hinglish nahi lag paayi. Asli page dikha rahe hain.'))}
-   else error(Error('Yeh page nahi khula. Doosra page try karo.'))
-  }
- }
  async function switchTo(i){
-  if(!record)return
+  if(!record||target)return
   const token=++gen
   xel('scroll19').scrollTop=0
   let src=lang()
@@ -386,8 +437,6 @@ const books=(()=>{
       st.textContent='Is page ki Hinglish nahi mili. Asli PDF dikha rahe hain.'
       return
      }
-     if(blocks.some(g=>g.clip))await picture()
-     if(token!==gen)return
      flow=pageLayout.compose(blocks)
     }
     if(!flow&&record.needsScan&&(!await scan()||token!==gen))return
@@ -443,37 +492,83 @@ const books=(()=>{
   btn.previousElementSibling.disabled=text?fontSize<=15:zoom===1
   btn.nextElementSibling.disabled=text?fontSize>=31:zoom===3
  }
+ function clearStatus(){
+  xel('status14').textContent=''
+  xel('pack16').replaceChildren()
+  const button=xel('hing18')
+  button.setAttribute('aria-busy','false')
+  button.setAttribute('aria-pressed',String(mode===1))
+  button.textContent=mode===1?'Original PDF':'Hinglish'
+ }
  function draw(){
   const box=xel('reader14');if(!box||!record)return
   const {p,pages}=book
-  box.innerHTML=`<div class=bookhead>
+  if(!xel('nav18'))box.innerHTML=`<div class=bookhead>
    <button onclick="books.back()" aria-label="Back to Books">‹ Kitaabein</button><strong>${esc(book.title)}</strong>
    <div class=zoom18>
-    <button aria-label="${reading()?'Smaller text':'Zoom out'}" onclick="books.zoom(-1)">−</button>
-    <button aria-label="${reading()?'Reset text size':'Reset zoom'}" id=z17 onclick="books.zoom(0)"></button>
-    <button aria-label="${reading()?'Larger text':'Zoom in'}" onclick="books.zoom(1)">+</button>
+    <button onclick="books.zoom(-1)">−</button>
+    <button id=z17 onclick="books.zoom(0)"></button>
+    <button onclick="books.zoom(1)">+</button>
    </div>
   </div>
   <div class=readbar>
    <div id=nav18>
-    <button aria-label="Previous page" onclick="books.go(${p-1})" ${p===1?'disabled':''}>‹</button>
-    <button id=count18 aria-label="Go to page, ${p} of ${pages}" onclick="books.jump(true)">${p}<span> / ${pages}</span></button>
-    <button aria-label="Next page" onclick="books.go(${p+1})" ${p===pages?'disabled':''}>›</button>
+    <button aria-label="Previous page" onclick="books.step(-1)">‹</button>
+    <button id=count18 onclick="books.jump(true)"></button>
+    <button aria-label="Next page" onclick="books.step(1)">›</button>
    </div>
    <form hidden id=jump18 onsubmit="event.preventDefault();books.go(+xel('page14').value)">
-    <input type=number inputmode=numeric enterkeyhint=go required min=1 max=${pages} id=page14 aria-label="Page" value=${p} onkeydown="if(event.key==='Escape')books.jump(false)">
+    <input type=number inputmode=numeric enterkeyhint=go required min=1 max=${pages} id=page14 aria-label="Page" onkeydown="if(event.key==='Escape')books.jump(false)">
     <button>Go</button><button type=button aria-label="Cancel page jump" onclick="books.jump(false)">×</button>
    </form>
-   ${firstCover()||hasGitaLayout()&&p===2?'':`<button id=readSource aria-label="${mode===2?'Original PDF':'Read original text'}" onclick="books.readSource()">${mode===2?'PDF':'Aa'}</button>`}
-   <button id=hing18 aria-pressed="${mode===1}" onclick="books.toggle()">${mode===1?'Original PDF':'Hinglish'}</button>
+   <button id=readSource onclick="books.readSource()"></button>
+   <button id=hing18 onclick="books.toggle()"></button>
   </div>
   <div id=scroll19>
   <small role=status id=status14></small>
   <div id=pack16></div>
-  <div class=leaf19><div id=scan14 class=pdf17 aria-busy=true></div></div>
-  <details class=shelf15><summary>Notes aur sawaal ${record.note?'· Saved':''}</summary><textarea rows=3 placeholder="Kya samjha? Yahan likho…" oninput="books.note(this.value)">${esc(record.note)}</textarea>
+  <div class=leaf19><div id=scan14 class=pdf17></div></div>
+  <details class=shelf15><summary></summary><textarea rows=3 placeholder="Kya samjha? Yahan likho…" oninput="books.note(this.value)"></textarea>
    ${xbtn('Yaad hai?','books.quiz()')}</details></div>`
-  sizeButtons();display()
+  const area=xel('scan14'),scroll=xel('scroll19')
+  const oldPan=area.scrollLeft
+  const labels=reading()?['Smaller text','Reset text size','Larger text']:['Zoom out','Reset zoom','Zoom in']
+  box.querySelectorAll('.zoom18 button').forEach((b,i)=>b.setAttribute('aria-label',labels[i]))
+  xel('count18').setAttribute('aria-label','Go to page, '+p+' of '+pages)
+  xel('count18').innerHTML=p+'<span> / '+pages+'</span>'
+  xel('page14').value=p
+  xel('readSource').setAttribute('aria-label',mode===2?'Original PDF':'Read original text')
+  xel('readSource').textContent=mode===2?'PDF':'Aa'
+  const notes=scroll.querySelector('details')
+  notes.open=false
+  notes.querySelector('summary').textContent='Notes aur sawaal'+(record.note?' · Saved':'')
+  notes.querySelector('textarea').value=record.note
+  clearStatus()
+  turnControls(0)
+  try{
+   if(reading()){
+    const text=paragraphs()
+    area.classList.add('reading19')
+    area.removeAttribute('aria-label')
+    area.replaceChildren(text)
+   }
+  }catch{
+   mode=0;flow=undefined
+   draw()
+   toast('Text nahi khula. Asli PDF dikha rahe hain.')
+   return
+  }
+  if(!reading()){
+   area.classList.remove('reading19')
+   canvas.style.width=zoom*100+'%'
+   canvas.style.maxWidth='none'
+   canvas.setAttribute('aria-label','Original · page '+p)
+   area.setAttribute('aria-label',textNow().slice(0,2000)||'PDF page')
+   area.replaceChildren(canvas)
+   area.scrollLeft=oldPan
+  }
+  sizeButtons()
+  scroll.scrollTop=0
  }
  function quiz(){
   if(!textNow().trim())return toast('Pehle Hinglish dabao.')
@@ -513,6 +608,7 @@ const books=(()=>{
    for(const el of tiles)el.hidden=!el.textContent.toLowerCase().includes(q.trim().toLowerCase())
    xel('noBooks').hidden=Array.from(tiles).some(el=>!el.hidden)
   },
+  step(delta){return go((target||book.p)+delta)},
   jump(open){
    xel('jump18').hidden=!open;xel('nav18').hidden=open
    if(open){const field=xel('page14');field.value=book.p;field.focus();field.select()}
@@ -524,6 +620,7 @@ const books=(()=>{
    return switchTo(mode===1||pending?0:1)
   },
   zoom(d){
+   if(target)return
    const scroller=xel('scroll19')
    if(reading()){
     const body=scroller.querySelector('.prose19')

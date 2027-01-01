@@ -47,18 +47,18 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     for name in ('Alpha','Beta'):
         pdf=fixture(name)
         page.set_input_files('input[accept="application/pdf"]',{'name':'Test.pdf','mimeType':'application/pdf','buffer':pdf})
-        page.wait_for_selector('#scan14 canvas')
+        page.wait_for_selector('#reader14[aria-busy=false] #scan14 canvas')
         data=js("""async()=>Array.from(new Uint8Array(await (await vault('get',(await vault('get','shelf'))[0].id)).arrayBuffer()))""")
         assert bytes(data)==pdf
         page.click('[aria-label="Next page"]')
-        page.wait_for_selector('#scan14 canvas')
+        page.wait_for_selector('#reader14[aria-busy=false] #scan14 canvas')
         original=js("document.querySelector('#scan14 canvas').toDataURL()")
         page.click('#readSource')
         content=page.inner_text('.prose19')
         assert content.startswith('This heading comes first.') and name+' page 2' in content,content
         page.click('[aria-label="Larger text"]')
         page.click('#readSource')
-        page.wait_for_selector('#scan14 canvas')
+        page.wait_for_selector('#reader14[aria-busy=false] #scan14 canvas')
         assert original==js("document.querySelector('#scan14 canvas').toDataURL()")
         js("books.note('saved '+%r)"%name)
         js('books.back()')
@@ -66,7 +66,7 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     page.reload()
     js("navigate('books')")
     page.locator('.resume15').nth(1).click()
-    page.wait_for_selector('#scan14 canvas')
+    page.wait_for_selector('#reader14[aria-busy=false] #scan14 canvas')
     assert page.input_value('textarea')=='saved Alpha'
     page.click('#readSource')
     assert 'Alpha page 2' in page.inner_text('.prose19')

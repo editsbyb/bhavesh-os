@@ -28,3 +28,13 @@
  #reader14 .readbar:has(#readSource){gap:5px}
  #reader14 .readbar:has(#readSource) #hing18{min-width:84px;font-size:12px}
 }
+/* Reserve the same targets on covers, text pages and slow page turns. */
+#reader14 .readbar #hing18{width:102px;flex:none}
+#reader14 #readSource{width:44px;flex:none}
+#reader14 .readbar button:disabled:is(#hing18,#readSource){opacity:1}
+#reader14[aria-busy=false] #readSource:disabled{opacity:.38}
+#reader14 #scroll19,#reader14 #scan14{scroll-behavior:auto}
+#reader14 .readbar{position:relative}
+#reader14[aria-busy=true] .readbar::before{content:"";position:absolute;top:1px;left:5%;width:90%;height:2px;border-radius:2px;background:var(--iris);opacity:0;animation:book-wait 120ms 240ms forwards}
+@keyframes book-wait{to{opacity:.7}}
+@media(max-width:355px){#reader14 .readbar #hing18{width:86px}}
