@@ -728,26 +728,27 @@
       font-size: 13px; font-weight: 550; box-shadow: var(--shadow-float);
     }
   </style>
-<link rel="stylesheet" href="./creator.css?v=37">
-<link rel="stylesheet" href="./features.css?v=37">
-<link rel="stylesheet" href="./motion.css?v=37">
-<script src="./motion.js?v=37"></script>
-<script src="./creator.js?v=37"></script>
-<script src="./challenge.js?v=37"></script>
-<script src="./waves.js?v=37"></script>
-<link rel="stylesheet" href="./plus.css?v=37"><script src="./plus.js?v=37"></script><script src="./page-layout.js?v=37"></script><link rel="stylesheet" href="./books.css?v=37"><script src="./books.js?v=37"></script>
-<link rel="stylesheet" href="./studio15.css?v=37">
+<link rel="stylesheet" href="./creator.css?v=38">
+<link rel="stylesheet" href="./features.css?v=38">
+<link rel="stylesheet" href="./motion.css?v=38">
+<script src="./motion.js?v=38"></script>
+<script src="./creator.js?v=38"></script>
+<script src="./challenge.js?v=38"></script>
+<script src="./waves.js?v=38"></script>
+<link rel="stylesheet" href="./plus.css?v=38"><script src="./plus.js?v=38"></script><script src="./page-layout.js?v=38"></script><link rel="stylesheet" href="./books.css?v=38"><script src="./books.js?v=38"></script>
+<link rel="stylesheet" href="./studio15.css?v=38">
 
-<link rel="stylesheet" href="./daily.css?v=37">
-<script src="./daily.js?v=37"></script>
-<link rel="stylesheet" href="./forest.css?v=37">
-<link rel="stylesheet" href="./glass.css?v=37">
-<link rel="stylesheet" href="./moments.css?v=37">
-<script src="./moments.js?v=37"></script>
-<script src="./forest-model.js?v=37"></script>
-<script src="./forest.js?v=37"></script>
-<link rel="stylesheet" href="./brain.css?v=37">
-<script src="./brain.js?v=37"></script>
+<link rel="stylesheet" href="./daily.css?v=38">
+<script src="./daily.js?v=38"></script>
+<link rel="stylesheet" href="./forest.css?v=38">
+<link rel="stylesheet" href="./glass.css?v=38">
+<link rel="stylesheet" href="./moments.css?v=38">
+<script src="./moments.js?v=38"></script>
+<script src="./forest-model.js?v=38"></script>
+<script src="./forest.js?v=38"></script>
+<link rel="stylesheet" href="./brain.css?v=38">
+<link rel="stylesheet" href="./guides.css?v=38"><script src="./library.js?v=38"></script><script src="./guides.js?v=38"></script>
+<script src="./brain.js?v=38"></script>
 </head>
 <body>
   <header class="topbar">
@@ -1615,7 +1616,7 @@
                 ${filtered.length === 0
                   ? `<div class="empty" style="padding:20px 12px">No matching notes.</div>`
                   : notePage.items.map(n => `
-                    <button data-shelf="${esc(n.folder||'Personal')}" class="note-list-item ${activeNote?.id===n.id?'active':''}" onclick="selectNote('${n.id}')">
+                    <button data-note="${esc(n.id)}" data-shelf="${esc(n.folder||'Personal')}" class="note-list-item ${activeNote?.id===n.id?'active':''}" onclick="selectNote('${n.id}')">
                       <div class="row-between" style="gap:6px;flex-wrap:nowrap">
                         <div class="note-item-title">${n.pinned ? '★ ' : ''}${esc(n.title || 'Untitled note')}</div>
                         <span class="small muted tabular" style="flex-shrink:0">${esc(formatDateShort(n.date || todayISO()))}</span>
@@ -2476,6 +2477,7 @@
       toast(n.pinned ? 'Pinned note' : 'Unpinned');
     }
     function deleteNote(id) {
+      vault("delete","cover:"+id).catch(()=>{});
       state.notes = state.notes.filter(x => x.id !== id);
       if (state.activeNoteId === id) state.activeNoteId = state.notes[0]?.id || null;
       mobileEditingNote = false; saveState(); render(); toast('Note deleted');
@@ -3002,7 +3004,7 @@
       if(currentRoute==='books'&&document.body.classList.contains('in-book')&&app.querySelector('#reader14'))return;
       switch (currentRoute) {
         case "body": case "sleep": case "books": app.innerHTML=plus14.page(currentRoute); break;
-        case 'notes':    app.innerHTML = viewNotes(); paper.arrange(app.querySelector('.paper-grid')); break;
+        case 'notes':    app.innerHTML = viewNotes(); paper.arrange(app.querySelector(".paper-grid")); paper.editor(state.notes.find(n=>n.id===state.activeNoteId),app.querySelector(".note-body-input")); break;
         case 'todo':     app.innerHTML = viewTodo(); break;
         case 'challenge': challenges.open(); break;
         case 'money':    app.innerHTML = viewMoney(); break;
@@ -3017,7 +3019,7 @@
     }
 
     window.handleNativeBack = function() {
-      if(!document.getElementById("modal-root").childElementCount && (forest.close()||books.back()||plus14.back()))return true;
+      if(!document.getElementById("modal-root").childElementCount && (guides.back()||forest.close()||books.back()||plus14.back()))return true;
       const modalRoot = document.getElementById('modal-root');
       if (modalRoot?.childElementCount) {
         closeModal();

@@ -37,10 +37,10 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     };navigate('books')""")
     page.wait_for_selector('.book-tile')
     tiles=page.locator('.book-tile')
-    assert tiles.count()==20
+    assert tiles.count()==21
     assert 'As It Is' in tiles.first.inner_text()
     assert not page.locator('.gita-cover,.gr-score,.gita-count').count()
-    assert '700 shlok' not in page.inner_text('#library14')
+    assert '700 shlok' in page.inner_text('#library14')
     js("Promise.all([...document.querySelectorAll('.book-tile img')].slice(0,4).map(i=>i.decode()))")
     if os.getenv('CAPTURE'):
         page.screenshot(path='/tmp/grid34.png')

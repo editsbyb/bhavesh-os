@@ -26,14 +26,14 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as p
         page.fill('.note-body-input','Words go here')
         page.click('.mobile-only-back')
     page.click('.paper-toggle')
-    page.click('.paper-book:has-text("Weekly ideas")')
-    assert page.locator('[data-shelf]:visible').count()==3
-    page.click('[data-shelf]:visible >> nth=0')
+    assert page.locator('.paper-grid .paper-book:has-text("My note")').count()==3
+    assert page.locator('[data-shelf]:visible').count()==0
+    page.click('.paper-grid .paper-book:has-text("My note 2")')
     assert page.input_value('.note-body-input')=='Words go here'
     page.click('.mobile-only-back')
     page.reload()
     js("navigate('notes')")
-    page.wait_for_selector('.paper-book:has-text("Weekly ideas")')
+    page.wait_for_selector('.paper-grid .paper-book:has-text("My note 2")')
     page.wait_for_timeout(750)
     page.screenshot(path='/tmp/shelf.jpg')
     enter()
@@ -43,11 +43,27 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as p
         page.click("#brain .btn-primary:has-text('Add')")
         page.fill('[aria-label=Idea]','my private idea '+str(i))
         page.fill('[aria-label="Private folder"]','Secrets')
+        if i==0:
+            page.fill('[aria-label="Private note date"]','2025-03-16')
+            with page.expect_file_chooser() as event:
+                page.click('#brain-attach')
+            event.value.set_files('icons/icon-192.png')
+            page.wait_for_selector('.brain-file')
+            page.click('.jacket-options summary')
+            page.click('.photo-add')
+            page.wait_for_selector('.jacket-options img')
         page.click('#brain-save')
         page.wait_for_selector('.brain-results')
-    page.click('.paper-book')
-    assert page.locator('.brain-row:visible').count()==3
+    assert page.locator('.paper-grid .paper-book').count()==3
+    assert page.locator('.brain-row:visible').count()==0
+    page.reload()
+    enter()
+    unlock()
+    page.wait_for_selector('.paper-grid img:not([hidden])')
+    page.click('.paper-grid .paper-book:has-text("idea 0")')
+    assert page.input_value('[aria-label="Private note date"]')=='2025-03-16'
+    page.click('#brain-save')
     page.click('.paper-toggle')
-    assert not page.locator('.paper-book').count()
+    assert not page.locator('.paper-grid .paper-book').count()
     assert not errors, errors
     print('Passed public and private folder tests')

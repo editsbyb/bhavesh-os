@@ -78,7 +78,7 @@ const brain = (() => {
     if (busy) return true
     if (draft) {
       const original=session.notes.find(n=>n.id===draft.id)
-      const changed=['title','body','url'].some(k=>draft[k]!== (original?.[k]||''))||JSON.stringify(draft.files)!==JSON.stringify(original?.files||[])
+      const changed=['title','body','url','folder','date','theme','cloth','cover'].some(k=>(draft[k]||'')!== (original?.[k]||''))||JSON.stringify(draft.files)!==JSON.stringify(original?.files||[])
       if (!changed||confirm('Discard unsaved changes?')) list()
     }
     else exit()
@@ -180,6 +180,7 @@ const brain = (() => {
       const row = document.createElement('button')
       row.className='card brain-row'
       row.dataset.shelf=note.folder||'Ideas'
+      row.privateNote=note
       row.innerHTML=`<small>${esc(note.folder||'Ideas')} · ${esc(new Date(note.time).toLocaleDateString(undefined,{day:'numeric',month:'short'}))}${note.files.length?' · '+note.files.length+' files':''}${note.url?' · '+esc(new URL(note.url).hostname):''}</small>
         <strong>${esc(note.title||note.body.split('\n')[0]||note.url||note.files[0]?.name||'File')}</strong>
         ${note.title&&note.body?'<span>'+esc(note.body)+'</span>':''}`
@@ -382,15 +383,16 @@ const brain = (() => {
     xel('brain-save').onclick=()=>save(false)
     if(item.time) xel('brain-delete').onclick=()=>{if(confirm('Delete this private note and its files?'))save(true)}
     xel('brain-attach').onclick=pick
+    paper.editor(item,root().querySelector('textarea'),readFile)
     addPending()
     window.scrollTo(0,0)
   }
   async function save(remove) {
     if(busy)return
-    const item={...draft,folder:draft.folder?.trim()||'Ideas'}
-    for(const field of ['title','body','url'])item[field]=item[field].trim()
+    const item={...draft,date:draft.date||todayISO(),folder:draft.folder?.trim()||'Ideas'}
+    for(const field of ['title','url'])item[field]=item[field].trim()
     if(!remove){
-      if(!item.title&&!item.body&&!item.url&&!item.files.length)return message('Add an idea, link or file.')
+      if(!item.title&&!item.body.trim()&&!item.url&&!item.files.length)return message('Add an idea, link or file.')
       if(item.url&&xel('brain-link').hidden)return message('Use a full http or https link.')
     }
     const current=session,token=epoch,files=new Map(pendingFiles)
@@ -453,38 +455,182 @@ const paper = (() => {
     const grid=btn.closest('#brain,.notes-page').querySelector('.paper-grid')
     if(grid)arrange(grid)
   }
-  function arrange(grid){
-    grid.querySelectorAll('.paper-book,.paper-close').forEach(el=>el.remove())
-    const groups=new Map()
-    const cards=[...grid.querySelectorAll('[data-shelf]')]
-    for(const card of cards){
-      card.hidden=false
-      const name=card.dataset.shelf
-      if(!groups.has(name))groups.set(name,[])
-      groups.get(name).push(card)
-    }
-    if(!enabled)return
-    for(const [name,items] of groups){
-      if(items.length<3)continue
-      items.forEach(el=>el.hidden=true)
-      const cover=document.createElement('button')
-      cover.className='paper-book'
-      cover.innerHTML=`<small>NOTEBOOK</small><strong>${esc(name)}</strong><span>${items.length} notes</span>`
-      items[0].before(cover)
-      cover.onclick=()=>{
-        grid.querySelectorAll('.paper-book').forEach(el=>el.hidden=true)
-        cards.forEach(el=>el.hidden=el.dataset.shelf!==name)
-        const back=document.createElement('button')
-        back.className='paper-close back-btn'
-        back.textContent='‹ All books · '+name
-        back.onclick=()=>arrange(grid)
-        grid.prepend(back)
-        grid.scrollTop=0
-        back.scrollIntoView({block:'nearest'})
-        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-          items.slice(0,8).forEach((el,i)=>el.animate([{transform:'perspective(700px) rotateY(-65deg) scale(.84)',opacity:.3},{transform:'none',opacity:1}],{duration:340,delay:i*25,fill:'backwards'}))
+  const colors=['#214052','#733d54','#2c5646','#914421','#504074','#33333a']
+  const themes=['Classic','Keep going','One day at a time','Dream big','Stay curious']
+  function paint(el,n,i=0){
+    el.style.setProperty('--cloth',/^#[0-9a-f]{6}$/i.test(n.cloth)?n.cloth:colors[i%colors.length])
+    el.querySelector('small').textContent=themes[n.theme]||themes[0]
+    el.querySelector('strong').textContent=n.title||n.body?.split('\n')[0]||n.files?.[0]?.name||n.url||'Untitled'
+    el.querySelector('span').textContent=n.date||new Date(n.time||Date.now()).toLocaleDateString()
+    const image=el.querySelector('img')
+    image.hidden=true
+    function show(data){
+      if(image.isConnected&&/^data:image\/jpeg;base64,/.test(data)){
+        image.src=data
+        image.hidden=false
       }
     }
+    if(n.cover)show(n.cover)
+    else if(n.coverKey===('cover:'+n.id))vault('get',n.coverKey).then(show).catch(()=>{})
   }
-  return {arrange,toggleButton,toggle,get enabled(){return enabled}}
+  const jacket='<img hidden alt=""><small></small><strong></strong><span></span>'
+  function arrange(grid){
+    grid.querySelectorAll('.paper-book').forEach(el=>el.remove())
+    const byId=new Map(state.notes.map(n=>[n.id,n]))
+    grid.querySelectorAll('[data-shelf]').forEach((card,i)=>{
+      card.hidden=enabled
+      if(!enabled)return
+      const note=card.privateNote||byId.get(card.dataset.note)
+      if(!note)return
+      const cover=document.createElement('button')
+      cover.className='paper-book'
+      cover.innerHTML=jacket
+      cover.onclick=()=>{card.click();document.querySelector('.paper-open')?.scrollIntoView({block:'start'})}
+      card.before(cover)
+      paint(cover,note,i)
+    })
+  }
+  async function thumbnail(blob){
+    const img=await createImageBitmap(blob)
+    const c=document.createElement('canvas')
+    c.width=276;c.height=384
+    const scale=Math.max(c.width/img.width,c.height/img.height)
+    const w=img.width*scale,h=img.height*scale
+    c.getContext('2d').drawImage(img,(276-w)/2,(384-h)/2,w,h)
+    img.close()
+    return c.toDataURL('image/jpeg',.77)
+  }
+  function editor(note,area,privateFile){
+    if(!enabled||!note||!area)return
+    const pane=area.parentElement
+    const ui=document.createElement('details')
+    ui.className='jacket-options'
+    ui.innerHTML=`<summary>Book cover</summary>
+      <div><div class="paper-book">${jacket}</div><section>
+      <select class="select" aria-label="Cover theme">${themes.map(t=>'<option>'+t+'</option>').join('')}</select>
+      <label>Color <input aria-label="Book color" type=color></label>
+      <button type=button class="photo-add">${privateFile?'Use attached photo':'Choose photo'}</button>
+      <button type=button class="photo-clear">Remove photo</button>
+      <small aria-live="polite"></small></section></div>`
+    area.before(ui)
+    const preview=ui.querySelector('.paper-book')
+    const title=pane.querySelector('.note-title-input,[aria-label=Title]')
+    const color=ui.querySelector('input'), theme=ui.querySelector('select')
+    const pos=[...document.querySelectorAll('[data-shelf]')].findIndex(c=>c.dataset.note===note.id)
+    function refresh(){
+      paint(preview,note,Math.max(pos,0))
+      color.value=preview.style.getPropertyValue('--cloth')
+      theme.selectedIndex=note.theme||0
+      const cover=document.querySelector('.paper-grid [data-note="'+CSS.escape(String(note.id))+'"]')?.previousElementSibling
+      if(!privateFile&&cover?.matches('.paper-book'))paint(cover,note)
+    }
+    function changed(){
+      if(!privateFile)scheduleSave()
+      refresh()
+    }
+    title.addEventListener('input',refresh)
+    if(privateFile){
+      const date=document.createElement('input')
+      date.type='date';date.className='input';date.setAttribute('aria-label','Private note date')
+      date.value=note.date||todayISO()
+      date.onchange=()=>{note.date=date.value;refresh()}
+      ui.after(date)
+    }
+    refresh()
+    color.oninput=()=>{note.cloth=color.value;changed()}
+    theme.onchange=()=>{note.theme=theme.selectedIndex;changed()}
+    const status=ui.querySelector('[aria-live]')
+    const clear=ui.querySelector('.photo-clear'),add=ui.querySelector('.photo-add')
+    async function photo(file){
+      if(!file)return
+      clear.disabled=add.disabled=true
+      status.textContent='Preparing…'
+      try{
+        const thumb=await thumbnail(file)
+        if(!ui.isConnected)return
+        if(privateFile)note.cover=thumb
+        else{
+          const key='cover:'+note.id
+          await vault('put',key,thumb)
+          note.coverKey=key
+        }
+        changed()
+        status.textContent=''
+      }catch{status.textContent='Try a smaller JPG or PNG.'}
+      finally{clear.disabled=add.disabled=false}
+    }
+    add.onclick=async()=>{
+      if(privateFile){
+        const f=[...note.files].reverse().find(f=>f.type.startsWith('image/'))
+        if(!f){status.textContent='Attach a photo below first.';return}
+        try{await photo(await privateFile(f))}catch{status.textContent='Can’t read photo.'}
+      }else{
+        const input=document.createElement('input')
+        input.type='file';input.accept='image/*'
+        input.onchange=()=>photo(input.files[0])
+        input.click()
+      }
+    }
+    clear.onclick=()=>{
+      if(!privateFile)vault('delete','cover:'+note.id).catch(()=>{})
+      delete note.cover;delete note.coverKey
+      changed()
+    }
+    pagesFor(area,note,privateFile)
+  }
+  function pagesFor(area,note,isPrivate){
+    let parts=[],at=0
+    const nav=document.createElement('div')
+    nav.className='paper-nav'
+    nav.innerHTML='<button aria-label="Previous page">‹</button><span></span><button aria-label="Next page">›</button>'
+    area.after(nav)
+    const [prev,label,next]=nav.children
+    function split(text){
+      const chunks=[]
+      while(text.length>560){
+        let end=text.lastIndexOf(' ',559)+1
+        if(end<330)end=/[\uD800-\uDBFF]/.test(text[559])?559:560
+        chunks.push(text.slice(0,end))
+        text=text.slice(end)
+      }
+      chunks.push(text)
+      return chunks
+    }
+    parts=split(area.value)
+    function show(){
+      area.value=parts[at]
+      area.scrollTop=0
+      label.textContent='Page '+(at+1)+' / '+parts.length
+      prev.disabled=!at
+      next.disabled=at===parts.length-1
+      nav.hidden=parts.length===1
+    }
+    area.oninput=()=>{
+      parts[at]=area.value
+      const full=parts.join('')
+      if(isPrivate)note.body=full
+      else updateNoteField(note.id,'body',full,true)
+      if(area.value.length>560){
+        const chunks=split(area.value)
+        label.textContent='Page '+(at+1)+' / '+(parts.length+chunks.length-1)
+        nav.hidden=false
+        next.disabled=false
+      }else{
+        nav.hidden=parts.length===1
+        next.disabled=at===parts.length-1
+        label.textContent='Page '+(at+1)+' / '+parts.length
+      }
+    }
+    function turn(delta){
+      parts.splice(at,1,...split(parts[at]))
+      at=Math.max(0,Math.min(at+delta,parts.length-1))
+      show()
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        area.animate([{borderRadius:'0 38% 24% 0',transform:'perspective(750px) rotateY('+(-delta*44)+'deg)',opacity:.28,boxShadow:'inset 60px 0 45px #a9835638'},{borderRadius:'0',transform:'none',opacity:1,boxShadow:'inset 0 0 0 transparent'}],{duration:370,easing:'ease-out'})
+    }
+    prev.onclick=()=>turn(-1)
+    next.onclick=()=>turn(1)
+    show()
+  }
+  return {arrange,toggleButton,toggle,editor,get enabled(){return enabled}}
 })()

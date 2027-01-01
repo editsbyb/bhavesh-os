@@ -1,0 +1,40 @@
+#gr-reader small{color:var(--muted,var(--text));font-size:13px;line-height:1.55;display:block;opacity:.84}
+#gr-list{display:grid;gap:9px}
+#gr-list button{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:11px;padding:11px;color:inherit;text-align:left;background:var(--surface);border-radius:18px;overflow-wrap:anywhere;line-height:1.4;white-space:normal;font-size:14px}
+#gr-list strong{font-size:12px;color:var(--accent)}
+body.gr-open{overflow:hidden}
+#gr-reader{position:fixed;inset:0;z-index:510;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--surface);color:var(--text);isolation:isolate}
+#gr-reader header,#gr-reader footer div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#gr-reader header,#gr-reader footer{padding:10px 5%;font-size:14px;text-align:center}
+#gr-reader header{padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid #8882}
+#gr-reader footer{padding-bottom:max(12px,env(safe-area-inset-bottom));border-top:1px solid #8882}
+#gr-reader button{color:inherit;min-height:46px;border-radius:30px;background:var(--surface-subtle);padding:0 17px;font-weight:700}
+#gr-reader #gr-done{background:#ff872c;color:#281406;flex:1}
+#gr-reader #gr-done:disabled{background:var(--surface-subtle);color:inherit;opacity:.6}
+#gr-reader article{overflow-y:auto;overscroll-behavior:contain;outline:none;touch-action:pan-y pinch-zoom}
+#gr-reader article>div{max-width:548px;margin:auto;padding:18px 6% 32px;box-sizing:content-box}
+#gr-reader .gr-art{border-radius:22px;margin-bottom:22px}
+#gr-reader h2{font-size:clamp(26px,6vw,38px);letter-spacing:-.04em;line-height:1.15;margin:12px 0 18px}
+#gr-reader p{margin:0;font:normal 21px/1.65 Georgia,serif;letter-spacing:normal;color:inherit}
+#gr-reader aside{padding:20px;border-radius:18px;background:#f28a2215;margin:24px 0}
+#gr-reader aside p{line-height:1.7;font-family:inherit;font-size:17px;margin-top:8px}
+#gr-reader footer small{margin-bottom:8px}
+.gita-art{display:block;aspect-ratio:1.65;width:100%;background-size:308% 332%;border-radius:19px;background-color:#45352c}
+.gr-shelf progress{width:100%;height:7px;display:block;accent-color:#ed8b34}
+#gr-reader article>.gita-art,#gr-reader article>div>.gita-art{margin-bottom:20px}
+#gr-reader .gita-shlok,#gr-reader details p{white-space:pre-line;overflow-wrap:anywhere;font-size:20px;font-style:italic}
+#gr-reader summary{cursor:pointer;color:var(--accent);padding:15px 0;font-weight:650}
+#gr-reader h3{margin:18px 0 10px;font-size:15px}
+#gr-reader #gr-index input{width:100%;padding:14px 12px;background:var(--surface-subtle);border-radius:15px;color:inherit;border:1px solid #9994}
+#gr-results{margin:16px 0}
+#gr-reader #gr-results button{display:flex;gap:14px;width:100%;text-align:left;padding:10px;border-radius:16px;margin:7px 0;align-items:center;white-space:normal;line-height:1.5;font-size:14px}
+#gr-results .gita-art{width:74px;flex-shrink:0;border-radius:9px}
+#gr-reader article>div{overflow-wrap:anywhere}
+#gr-reader header button{padding:0 13px}
+#book-grid .gr-shelf .book-jacket{background:#382318;display:flex;flex-direction:column;justify-content:space-between}
+.gr-shelf .book-jacket .gita-art{width:100%;flex:1;border-radius:0;background-size:390% 320%}
+.gr-shelf .book-jacket strong{color:#ffe4a5;font:600 clamp(16px,5vw,24px)/1 Georgia,serif;text-align:center;padding:9% 0 11%;letter-spacing:.3px}
+#gr-reader{z-index:12000;color:var(--text);background:var(--surface)}
+#gr-reader article{min-height:0}
+#gr-reader header,#gr-reader footer{position:static}
+#gr-error:empty{display:none}

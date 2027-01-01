@@ -73,3 +73,20 @@
 @media(max-width:360px){.paper-grid :is(.note-item-preview,.brain-row span){-webkit-line-clamp:3}.paper-book strong{font-size:17px}}
 .paper-grid button[data-shelf] :is(.note-item-preview,span:not(.small)){flex-shrink:0;-webkit-line-clamp:3}
 @media(max-width:390px){.paper-grid button[data-shelf] :is(.note-item-preview,span:not(.small)){-webkit-line-clamp:2}}
+.paper-grid .paper-book,.jacket-options .paper-book{position:relative;isolation:isolate;overflow:hidden;color:#fff6d9;background:linear-gradient(90deg,#0004,#fff2 4%,#0004 7%,transparent 10%),repeating-linear-gradient(115deg,#fff1 0 1px,transparent 1px 3px),linear-gradient(145deg,#fff1,#0007),var(--cloth);text-shadow:0 1px 3px #0007}
+.paper-book img:not([hidden]){position:absolute;width:100%;height:100%;inset:0;object-fit:cover;z-index:-2}
+.paper-book:has(img:not([hidden])):before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0006,#0004,#0008),linear-gradient(90deg,var(--cloth),transparent 14%)}
+.paper-book small,.paper-book span{max-width:90%;text-align:center}
+.jacket-options{margin:0;min-width:0}
+.jacket-options summary{cursor:pointer;font-size:14px;font-weight:650;line-height:40px;color:var(--accent)}
+.jacket-options>div{display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;gap:10px}
+.jacket-options section{display:grid;gap:7px;min-width:0}
+.jacket-options .paper-book{display:flex;align-items:center;justify-content:space-between;text-align:center;flex-direction:column;border-radius:4px 12px 12px 4px;padding:16px 9px 16px 16px;aspect-ratio:.7;box-shadow:2px 3px #dbc597,3px 5px #72553d}
+.jacket-options :is(label,button,select),.paper-nav button{background:var(--surface-subtle);border:1px solid var(--border);border-radius:14px;min-height:42px;max-width:100%;padding:5px 8px;font-size:13px;color:inherit}
+.jacket-options label,.paper-nav{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.paper-nav[hidden]{display:none}
+.paper-nav button{font-size:24px;width:46px}
+.paper-nav button:disabled{opacity:.4}
+.paper-nav span{font-size:13px}
+.paper-open textarea{transform-origin:left;perspective:750px}
+.paper-open{scroll-margin-top:100px}
