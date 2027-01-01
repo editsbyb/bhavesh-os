@@ -728,24 +728,26 @@
       font-size: 13px; font-weight: 550; box-shadow: var(--shadow-float);
     }
   </style>
-<link rel="stylesheet" href="./creator.css?v=36">
-<link rel="stylesheet" href="./features.css?v=36">
-<link rel="stylesheet" href="./motion.css?v=36">
-<script src="./motion.js?v=36"></script>
-<script src="./creator.js?v=36"></script>
-<script src="./challenge.js?v=36"></script>
-<script src="./waves.js?v=36"></script>
-<link rel="stylesheet" href="./plus.css?v=36"><script src="./plus.js?v=36"></script><script src="./page-layout.js?v=36"></script><link rel="stylesheet" href="./books.css?v=36"><script src="./books.js?v=36"></script>
-<link rel="stylesheet" href="./studio15.css?v=36">
+<link rel="stylesheet" href="./creator.css?v=37">
+<link rel="stylesheet" href="./features.css?v=37">
+<link rel="stylesheet" href="./motion.css?v=37">
+<script src="./motion.js?v=37"></script>
+<script src="./creator.js?v=37"></script>
+<script src="./challenge.js?v=37"></script>
+<script src="./waves.js?v=37"></script>
+<link rel="stylesheet" href="./plus.css?v=37"><script src="./plus.js?v=37"></script><script src="./page-layout.js?v=37"></script><link rel="stylesheet" href="./books.css?v=37"><script src="./books.js?v=37"></script>
+<link rel="stylesheet" href="./studio15.css?v=37">
 
-<link rel="stylesheet" href="./daily.css?v=36">
-<script src="./daily.js?v=36"></script>
-<link rel="stylesheet" href="./forest.css?v=36">
-<link rel="stylesheet" href="./glass.css?v=36">
-<link rel="stylesheet" href="./moments.css?v=36">
-<script src="./moments.js?v=36"></script>
-<script src="./forest-model.js?v=36"></script>
-<script src="./forest.js?v=36"></script>
+<link rel="stylesheet" href="./daily.css?v=37">
+<script src="./daily.js?v=37"></script>
+<link rel="stylesheet" href="./forest.css?v=37">
+<link rel="stylesheet" href="./glass.css?v=37">
+<link rel="stylesheet" href="./moments.css?v=37">
+<script src="./moments.js?v=37"></script>
+<script src="./forest-model.js?v=37"></script>
+<script src="./forest.js?v=37"></script>
+<link rel="stylesheet" href="./brain.css?v=37">
+<script src="./brain.js?v=37"></script>
 </head>
 <body>
   <header class="topbar">
@@ -1228,7 +1230,7 @@
       motion.tab();
     }
     function navigate(route) {
-      plus14.leave(route); books.leave(route);
+      brain.leave(); plus14.leave(route); books.leave(route);
       motion.clearAward();
       flushSave();
       if (route !== 'focus') wavePlayer.leave();
@@ -1569,7 +1571,7 @@
       const filtered = state.notes
         .filter(n => {
           if (noteFolderFilter === 'Pinned' && !n.pinned) return false;
-          if (['Personal', 'Work', 'Ideas'].includes(noteFolderFilter) && n.folder !== noteFolderFilter) return false;
+          if (!['Pinned','ALL'].includes(noteFolderFilter) && n.folder !== noteFolderFilter) return false;
           if (q && !(n.title + ' ' + n.body).toLowerCase().includes(q)) return false;
           return true;
         })
@@ -1578,8 +1580,9 @@
       const activeNote = state.notes.find(n => n.id === state.activeNoteId) || filtered[0] || null;
       if (activeNote && activeNote.id !== state.activeNoteId) state.activeNoteId = activeNote.id;
 
-      const notePage = pageOf('notes',filtered,20);
-      const filterOptions = ['ALL', 'Pinned', ...NOTE_FOLDERS];
+      const notePage = pageOf('notes',filtered,paper.enabled ? Math.max(20,filtered.length) : 20);
+      const folders = [...new Set([...NOTE_FOLDERS,...state.notes.map(n=>n.folder).filter(Boolean)])];
+      const filterOptions = ['ALL', 'Pinned', ...folders];
       const wordCount = activeNote?.body?.trim() ? activeNote.body.trim().split(/\s+/).length : 0;
 
       return `
@@ -1594,6 +1597,8 @@
             </div>
           </div>
 
+          ${paper.toggleButton()}
+          <button class="brain-entry" onclick="brain.open()"><span class="brain-icon">${brain.lockIcon}</span><span><strong>Second Brain</strong><small>Private notes, links &amp; files</small></span><span>›</span></button>
           <div class="notes-shell ${mobileEditingNote ? 'mobile-editing' : ''}">
             <aside class="card notes-sidebar">
               <div style="position:relative">
@@ -1602,15 +1607,15 @@
               </div>
 
               <div class="pills">
-                ${filterOptions.map(f => `<button class="pill ${noteFolderFilter===f?'active-amber':''}" style="padding:4px 10px;font-size:12px" onclick="pages.notes=0;noteFolderFilter='${f}';render()">${f==='ALL'?'All':f}</button>`).join('')}
+                ${filterOptions.map(f => `<button class="pill ${noteFolderFilter===f?'active-amber':''}" style="padding:4px 10px;font-size:12px" onclick="pages.notes=0;noteFolderFilter=this.value;render()" value="${esc(f)}">${f==='ALL'?'All':esc(f)}</button>`).join('')}
               </div>
 
               ${notePage.controls}
-              <div class="stack-sm" style="max-height:420px;overflow-y:auto">
+              <div class="paper-grid">
                 ${filtered.length === 0
                   ? `<div class="empty" style="padding:20px 12px">No matching notes.</div>`
                   : notePage.items.map(n => `
-                    <button class="note-list-item ${activeNote?.id===n.id?'active':''}" onclick="selectNote('${n.id}')">
+                    <button data-shelf="${esc(n.folder||'Personal')}" class="note-list-item ${activeNote?.id===n.id?'active':''}" onclick="selectNote('${n.id}')">
                       <div class="row-between" style="gap:6px;flex-wrap:nowrap">
                         <div class="note-item-title">${n.pinned ? '★ ' : ''}${esc(n.title || 'Untitled note')}</div>
                         <span class="small muted tabular" style="flex-shrink:0">${esc(formatDateShort(n.date || todayISO()))}</span>
@@ -1621,7 +1626,7 @@
               </div>
             </aside>
 
-            <section class="card notes-editor-pane">
+            <section class="card notes-editor-pane ${paper.enabled?'paper-open':''}">
               ${!activeNote
                 ? `<div class="empty" style="margin:auto">
                     <div class="empty-icon">${ICONS.notes}</div>
@@ -1631,8 +1636,9 @@
                   <div class="row-between">
                     <div class="row-gap">
                       <button class="back-btn mobile-only-back" onclick="mobileEditingNote=false;render()">${ICONS.back}<span>All notes</span></button>
-                      <select class="select" style="width:auto;padding:5px 10px;font-size:12.5px;font-weight:600" onchange="updateNoteField('${activeNote.id}','folder',this.value)">
-                        ${NOTE_FOLDERS.map(f => `<option value="${f}" ${activeNote.folder===f?'selected':''}>${f}</option>`).join('')}
+                      <select class="select" style="width:auto;padding:5px 10px;font-size:12.5px;font-weight:600" onchange="changeFolder(this)" aria-label="Folder">
+                        ${folders.map(f => `<option value="${esc(f)}" ${activeNote.folder===f?'selected':''}>${esc(f)}</option>`).join('')}
+                        <option value="">+ New folder</option>
                       </select>
                       <input type="date" class="input" style="width:auto;padding:5px 10px;font-size:12.5px;font-weight:600" value="${esc(activeNote.date || todayISO())}" onchange="updateNoteField('${activeNote.id}','date',this.value||todayISO())" title="Note date" />
                     </div>
@@ -1751,7 +1757,7 @@
                 <div class="small muted tabular">${stats.done} of ${stats.total} tasks completed (${stats.pct}%)</div>
               </div>
               <div class="segmented">
-                ${['ALL', 'pending', 'done'].map(f => `<button class="seg-btn ${todoFilter===f?'active':''}" style="padding:5px 11px;font-size:12px" onclick="todoFilter='${f}';render()">${f==='ALL'?'All':f==='pending'?'Pending':'Done'}</button>`).join('')}
+                ${['ALL', 'pending', 'done'].map(f => `<button class="seg-btn ${todoFilter===f?'active':''}" style="padding:5px 11px;font-size:12px" onclick="todoFilter='${f}';render()">${f==='ALL'?'All':esc(f)==='pending'?'Pending':'Done'}</button>`).join('')}
               </div>
             </div>
 
@@ -1932,7 +1938,7 @@
             <div class="section-head money-filter">
               <h2 class="section-title">Entries · ${formatMonthNice(selectedMonth)}</h2>
               <div class="segmented">
-                ${['ALL', 'expense', 'income'].map(f => `<button class="seg-btn ${moneyFilter===f?'active':''}" style="padding:5px 11px;font-size:12px" onclick="moneyFilter='${f}';render()">${f==='ALL'?'All':f==='expense'?'Spent':'Earned'}</button>`).join('')}
+                ${['ALL', 'expense', 'income'].map(f => `<button class="seg-btn ${moneyFilter===f?'active':''}" style="padding:5px 11px;font-size:12px" onclick="moneyFilter='${f}';render()">${f==='ALL'?'All':esc(f)==='expense'?'Spent':'Earned'}</button>`).join('')}
               </div>
             </div>
 
@@ -2407,12 +2413,19 @@
     /* =====================================================================
        NOTES LOGIC
        ===================================================================== */
+    function changeFolder(select) {
+      const value=select.value || prompt('Folder name')?.trim().slice(0,40)
+      if (!value || ['ALL','Pinned'].includes(value)) return render()
+      noteFolderFilter=value
+      pages.notes=0
+      updateNoteField(state.activeNoteId,'folder',value)
+    }
     function createNewNote(goToNotes) {
       pages.notes = pages.noteHistory = 0;
       const n = {
         id: uid(),
         title: '',
-        folder: noteFolderFilter === 'Work' || noteFolderFilter === 'Ideas' ? noteFolderFilter : 'Personal',
+        folder: !['ALL','Pinned'].includes(noteFolderFilter) ? noteFolderFilter : 'Personal',
         pinned: false,
         date: todayISO(),
         body: '',
@@ -2929,7 +2942,7 @@
     function confirmResetAll() {
       openModal(`
         <h3 style="margin:0 0 8px;font-size:19px;font-weight:700">Reset everything?</h3>
-        <p class="small muted" style="margin:0 0 20px">This clears all challenges, notes, tasks, money entries, focus sessions, fitness history, gallery, books and settings from this device.</p>
+        <p class="small muted" style="margin:0 0 20px">This clears all challenges, notes, private Second Brain files, tasks, money entries, focus sessions, fitness history, gallery, books and settings from this device.</p>
         <div class="row-gap" style="justify-content:flex-end">
           <button class="btn btn-secondary btn-sm" onclick="closeModal()">Cancel</button>
           <button class="btn btn-danger btn-sm" onclick="resetEverything()">Reset all</button>
@@ -2985,10 +2998,11 @@
       renderChrome();
       const app = document.getElementById('app');
       // A timer or theme update should leave the active reader mounted.
+      if(currentRoute==='notes'&&document.getElementById('brain'))return;
       if(currentRoute==='books'&&document.body.classList.contains('in-book')&&app.querySelector('#reader14'))return;
       switch (currentRoute) {
         case "body": case "sleep": case "books": app.innerHTML=plus14.page(currentRoute); break;
-        case 'notes':    app.innerHTML = viewNotes(); break;
+        case 'notes':    app.innerHTML = viewNotes(); paper.arrange(app.querySelector('.paper-grid')); break;
         case 'todo':     app.innerHTML = viewTodo(); break;
         case 'challenge': challenges.open(); break;
         case 'money':    app.innerHTML = viewMoney(); break;
@@ -3009,6 +3023,7 @@
         closeModal();
         return true;
       }
+      if (brain.back()) return true;
       if (currentRoute === 'notes' && mobileEditingNote) {
         mobileEditingNote = false;
         render();

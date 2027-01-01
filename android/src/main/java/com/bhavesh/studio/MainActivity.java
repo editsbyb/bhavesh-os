@@ -58,7 +58,13 @@ public class MainActivity extends Activity {
   s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);
   s.setAllowContentAccess(true);s.setMediaPlaybackRequiresUserGesture(false);
   web.setWebViewClient(new WebViewClient(){
-   public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
+   public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
+    Uri uri=r.getUrl();
+    if(r.hasGesture()&&r.isForMainFrame()&&("https".equals(uri.getScheme())||"http".equals(uri.getScheme()))&&!"bhavesh.app".equals(uri.getHost())){
+     try{startActivity(new Intent(Intent.ACTION_VIEW,uri).addCategory(Intent.CATEGORY_BROWSABLE));}catch(ActivityNotFoundException ignored){}
+    }
+    return true;
+   }
    public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
     Uri u=r.getUrl();
     String p=u.getPath();
@@ -96,6 +102,24 @@ public class MainActivity extends Activity {
   web.loadUrl(home);
  }
  protected void onActivityResult(int code,int result,Intent data){
+  if(code==37){
+   int id=exportRequest;
+   exportRequest=-1;
+   Uri uri=data==null?null:data.getData();
+   if(result!=RESULT_OK||uri==null||!"content".equals(uri.getScheme())){
+    reply(id,"Cancelled",false);
+    return;
+   }
+   files.execute(()->{
+    try{
+     exportStream=getContentResolver().openOutputStream(uri,"wt");
+     if(exportStream==null)throw new IOException();
+     exportTicket=UUID.randomUUID().toString();
+     reply(id,exportTicket,true);
+    }catch(Exception e){reply(id,"Cannot open destination",false);}
+   });
+   return;
+  }
   if(code==16){
    int id=photoRequest;
    photoRequest=-1;
@@ -170,7 +194,37 @@ public class MainActivity extends Activity {
  private final Map<String,Translator> readers=new HashMap<>();
  private final Map<String,com.google.android.gms.tasks.Task<Void>> models=new HashMap<>();
  public void onRequestPermissionsResult(int code,String[] names,int[] results){super.onRequestPermissionsResult(code,names,results);if(code==21){Alerts.refresh(this);web.evaluateJavascript("window.refreshAlerts?.()",null);}}
+ private int exportRequest=-1;
+ private OutputStream exportStream;
+ private String exportTicket;
+ private void closeExport(){
+  try{if(exportStream!=null)exportStream.close();}catch(IOException ignored){}
+  exportStream=null;
+  exportTicket=null;
+ }
  public class Bridge{
+  @JavascriptInterface public void brainExport(int id,String name){
+   runOnUiThread(()->{
+    if(exportRequest!=-1){reply(id,"Busy",false);return;}
+    files.execute(()->closeExport());
+    exportRequest=id;
+    try{
+     Intent picker=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+       .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE,new File(name).getName());
+     startActivityForResult(picker,37);
+    }catch(Exception e){exportRequest=-1;reply(id,"No file picker",false);}
+   });
+  }
+  @JavascriptInterface public void brainWrite(int id,String ticket,String data,boolean last){
+   files.execute(()->{
+    if(exportTicket==null||!exportTicket.equals(ticket)){reply(id,"Expired",false);return;}
+    try{
+     exportStream.write(android.util.Base64.decode(data,android.util.Base64.DEFAULT));
+     if(last){exportStream.flush();closeExport();}
+     reply(id,"Saved",true);
+    }catch(Exception e){closeExport();reply(id,"Write failed",false);}
+   });
+  }
   @JavascriptInterface public void forestWarnings(long first,long second){runOnUiThread(()->{
    Alerts.forest(MainActivity.this,6,first);Alerts.forest(MainActivity.this,7,second);
    if(first==0||first>System.currentTimeMillis())getSystemService(NotificationManager.class).cancel(26);
@@ -297,5 +351,5 @@ public class MainActivity extends Activity {
    if(seconds>0)timer.postDelayed(()->web.evaluateJavascript("plus14.endSleep()",null),seconds*1000L);
   }
  }
- protected void onDestroy(){for(Translator client:readers.values())client.close();readers.clear();models.clear();files.shutdownNow();photoTimer.removeCallbacksAndMessages(null);previews.clear();timer.removeCallbacksAndMessages(null);web.destroy();super.onDestroy();}
+ protected void onDestroy(){for(Translator client:readers.values())client.close();readers.clear();models.clear();files.execute(()->closeExport());files.shutdown();photoTimer.removeCallbacksAndMessages(null);previews.clear();timer.removeCallbacksAndMessages(null);web.destroy();super.onDestroy();}
 }
