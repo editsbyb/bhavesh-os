@@ -190,7 +190,6 @@ Bhagavad-Gita As It Is|A. C. Bhaktivedanta Swami Prabhupada
  const [title,author]=meta.split('|')
  return {title,author,sections:lines.map(line=>line.split('|'))}
 })
-const tones=['#672f37','#254a47','#946039','#2a354b','#184667','#773f24','#563764','#344b36']
 let reader
 function position(i){
  const n=state.readingSections?.[i]
@@ -198,11 +197,12 @@ function position(i){
 }
 function shelf(){
  return entries.map(({title,author,sections},i)=>`<button class="book-tile insight" onclick="insights.open(${i})">
- <span class="book-jacket" style="--ink:${tones[i%tones.length]}"><em>READING NOTES &nbsp; / &nbsp; ${String(i+1).padStart(2,'0')}</em><strong>${esc(title)}</strong><span>${esc(author)}</span></span>
- <b>${esc(title)}</b><small>English · ${position(i)+1} / ${sections.length} sections</small></button>`).join('')
+ <span class="book-jacket"><img src="./reader/covers/${i}.jpg" alt="" loading="${i<4?'eager':'lazy'}" onerror="this.replaceWith(this.closest('button').querySelector('b').textContent)"></span>
+ <b>${esc(title)}</b><small>English / Hinglish · ${position(i)+1} / ${sections.length} sections</small></button>`).join('')
 }
 function back(){
  if(!reader)return false
+ stopSound()
  reader.close()
  reader.remove()
  reader=null
@@ -220,12 +220,26 @@ function open(i){
  }
  let page=position(i)
  reader.innerHTML=`<div class="insight-head"><button>‹ Books</button><select aria-label="Section">${sections.map(([h],j)=>`<option value="${j}">${esc(h)}</option>`).join('')}</select></div>
+ <section class="read-tools"><div><button>English</button><button>Hinglish</button></div><button class="listen">♫ Focus</button>
+ <aside hidden><small>Stereo headphones · Start at low volume</small><div class="sounds"><button>Rain · 8 Hz</button><button>Forest · 10 Hz</button><button>Creek · 12 Hz</button></div>
+ <label>Volume <input type="range" min="0" max="100" value="25"></label><button class="stop">Stop</button><small role="status"></small></aside></section>
  <article tabindex="0"></article><div class="insight-foot"><button>‹ Previous</button><span></span><button>Next ›</button></div>`
- const [exit,prev,next]=reader.querySelectorAll('button')
+ const [exit,prev,next]=reader.querySelectorAll('.insight-head button,.insight-foot button')
+ const langs=reader.querySelectorAll('.read-tools>div button')
+ const focus=reader.querySelector('.listen'),panel=reader.querySelector('aside')
+ focus.onclick=()=>{panel.hidden=!panel.hidden}
+ panel.querySelectorAll('.sounds button').forEach((btn,k)=>btn.onclick=()=>playSound(k,panel))
+ panel.querySelector('.stop').onclick=()=>stopSound()
+ panel.querySelector('input').oninput=e=>{if(sound)sound.master.gain.setTargetAtTime(e.target.value/100,sound.ctx.currentTime,.08)}
+ langs.forEach((btn,k)=>btn.onclick=()=>{state.readHinglish=!!k;display(page)})
  const pick=reader.querySelector('select'),article=reader.querySelector('article')
  function display(n){
    page=n
-   const [heading,body]=sections[n]
+   const list=state.readHinglish?readingHindi[i]:sections
+   langs.forEach((btn,k)=>btn.setAttribute('aria-pressed',String(k===Number(!!state.readHinglish))))
+   list.forEach(([h],k)=>pick.options[k].textContent=h)
+   const [heading,body]=list[n]
+   article.lang=state.readHinglish?'hi-Latn':'en'
    pick.value=n
    prev.disabled=!n
    next.textContent=n===sections.length-1?'Finish':'Next ›'
@@ -235,7 +249,7 @@ function open(i){
    ;(state.readingSections??={})[i]=page
    saveState()
    const tag=document.querySelectorAll('.insight small')[i]
-   if(tag)tag.textContent='English · '+(page+1)+' / '+sections.length+' sections'
+   if(tag)tag.textContent='English / Hinglish · '+(page+1)+' / '+sections.length+' sections'
  }
  exit.onclick=back
  prev.onclick=()=>{if(page)display(page-1)}
@@ -243,5 +257,58 @@ function open(i){
  pick.onchange=()=>display(+pick.value)
  display(page)
 }
+let sound
+function stopSound(){
+ const old=sound
+ if(!old)return
+ sound=null
+ old.master.gain.setTargetAtTime(0,old.ctx.currentTime,.12)
+ setTimeout(()=>old.ctx.close().catch(()=>{}),800)
+ old.panel.querySelector('[role=status]').textContent=''
+ old.panel.querySelectorAll('.sounds button').forEach(btn=>btn.setAttribute('aria-pressed','false'))
+ if(reader)reader.querySelector('.listen').textContent='♫ Focus'
+}
+async function playSound(k,panel){
+ stopSound()
+ const status=panel.querySelector('[role=status]')
+ let run
+ try{
+   const ctx=new AudioContext(),master=ctx.createGain()
+   run=sound={ctx,master,panel}
+   await ctx.resume()
+   if(sound!==run)return
+   const pair=ctx.createChannelMerger(2),tones=ctx.createGain()
+   master.gain.value=0
+   master.connect(ctx.destination)
+   tones.gain.value=.085
+   pair.connect(tones).connect(master)
+   const left=[152,180,208][k]
+   for(const ch of [0,1]){
+     const o=ctx.createOscillator()
+     o.frequency.value=left+ch*(8+2*k)
+     o.connect(pair,0,ch)
+     o.start()
+   }
+   master.gain.setTargetAtTime(+panel.querySelector('input').value/100,ctx.currentTime,.55)
+   panel.querySelectorAll('.sounds button').forEach((btn,j)=>btn.setAttribute('aria-pressed',String(j===k)))
+   reader.querySelector('.listen').textContent='♫ '+(8+2*k)+' Hz'
+   status.textContent='Plays continuously until you stop or leave the book.'
+   try{
+     const path=['rain','forest','creek'][k]
+     const bytes=await fetch('./waves/'+path+'.mp3').then(r=>r.arrayBuffer())
+     if(run!==sound)return
+     const buf=await ctx.decodeAudioData(bytes)
+     if(run!==sound)return
+     const ambient=ctx.createBufferSource(),fade=ctx.createGain()
+     ambient.buffer=buf
+     ambient.loop=true
+     fade.gain.value=0
+     ambient.connect(fade).connect(master)
+     ambient.start()
+     fade.gain.setTargetAtTime(.29,ctx.currentTime,.7)
+   }catch{if(sound===run)status.textContent='Beats only · Nature audio unavailable'}
+ }catch{if(sound===run)stopSound();status.textContent='Audio unavailable. Tap a sound to retry.'}
+}
+window.addEventListener('pagehide',stopSound)
 return {shelf,open,back}
 })()
