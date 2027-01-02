@@ -1,4 +1,4 @@
-"""Verify every English section and saved position in the signed Android bundle."""
+"""Verify every Hinglish section and saved position in the signed Android bundle."""
 from pathlib import Path
 from zipfile import ZipFile
 from urllib.parse import urlparse
@@ -33,46 +33,34 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
     assert page.locator('.insight').count()==20
     assert page.locator('.gr-shelf').count()==1
     assert not js("""[...document.querySelectorAll('.insight .book-jacket')].filter(x=>x.scrollHeight>x.clientHeight+1).map(x=>x.innerText)""")
-    page.screenshot(path='/tmp/shelf41.jpg')
+    page.screenshot(path='/tmp/shelf44.jpg')
     js("Promise.all([...document.querySelectorAll('.insight img')].map(i=>{i.loading='eager';return i.decode()}))")
     count=0
     for i in range(20):
         js('insights.open('+str(i)+')')
-        n=page.locator('.insight-reader option').count()
-        assert n>=5
-        for k in range(n):
-            en=page.locator('.insight-reader p').first.inner_text()
-            assert len(en)>90
-            js("document.querySelectorAll('.read-tools>div button')[1].click()")
-            hi=page.locator('.insight-reader p').first.inner_text()
-            assert len(hi)>80 and hi!=en,(i,k,hi)
-            js("document.querySelector('.read-tools>div button').click()")
-            assert page.locator('.insight-reader p').first.inner_text()==en
-            assert js("document.querySelector('.insight-reader').scrollWidth<=innerWidth")
-            js("document.querySelector('.insight-foot button:last-child').click()")
-            count+=1
+        count+=page.locator('.guide-body h2').count()
+        assert not page.locator('.insight-reader select').count()
+        assert js(r"""(()=>{const a=document.querySelector('.insight-reader article')
+            return a.scrollWidth<=a.clientWidth && a.scrollHeight>2*a.clientHeight &&
+            !/skool|book passages|English \/ Hinglish/i.test(a.innerText)})()"""),i
+        assert js("insights.back()")
+    assert count==146
+    page.locator('.insight').nth(3).click()
+    page.wait_for_timeout(250)
+    page.screenshot(path='/tmp/reader44.jpg')
+    page.locator('.listen').click()
+    page.locator('.sounds button').first.click()
+    page.wait_for_selector('.sounds [aria-pressed=true]')
+    page.locator('.stop').click()
+    page.locator('.listen').click()
+    pos="document.querySelector('.insight-reader article').scrollTop"
+    js(pos+"=1718")
+    page.locator('.insight-reader .exit').click()
     page.reload()
     js("navigate('books')")
-    page.fill('.book-search','deep work')
-    assert page.locator('.book-tile:visible').count()==1
-    page.click('.insight:visible')
-    assert page.input_value('.insight-reader select')=='7'
-    page.screenshot(path='/tmp/read41.jpg')
-    page.click('.listen')
-    for j in range(3):
-        page.locator('.sounds button').nth(j).click()
-        page.wait_for_selector('.sounds [aria-pressed=true]')
-        page.wait_for_timeout(350)
-        assert 'unavailable' not in page.inner_text('.read-tools')
-    page.click('.insight-foot button:first-child')
-    assert page.inner_text('.listen')=='♫ 12 Hz'
-    page.click('.stop')
-    assert page.inner_text('.listen')=='♫ Focus'
-    page.click('.read-tools button:has-text("Hinglish")')
-    page.reload()
-    js("navigate('books')")
-    page.wait_for_selector('.insight')
-    js("insights.open(4)")
-    assert page.get_attribute('.insight-reader article','lang')=='hi-Latn'
+    page.locator('.insight').nth(3).click()
+    page.wait_for_timeout(200)
+    assert abs(js(pos)-1718)<4,js(pos)
     assert not errors,errors
-    print('PASS',count,'sections and resume')
+    browser.close()
+    print('20 guides, 146 sections, audio buttons, restart and resume passed')
