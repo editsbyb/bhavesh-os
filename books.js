@@ -589,7 +589,7 @@ const books=(()=>{
    }
   }catch(e){error(e)}finally{loading=false}
  }
- return {native,install,importFiles,
+ return {native,roman,install,importFiles,
   filter(q){
    const tiles=document.querySelectorAll('#library14 :is(.book-tile,.book15)')
    for(const el of tiles)el.hidden=!el.textContent.toLowerCase().includes(q.trim().toLowerCase())

@@ -10,6 +10,13 @@ def syncWebAssets = tasks.register('syncWebAssets', Sync) {
         include 'index.html', '*.css', '*.js', '*.woff2', '*-LICENSE.txt', 'manifest.webmanifest'
         include 'island/**', 'icons/**', 'reader/**', 'waves/**'
     }
+    def passages = providers.environmentVariable('BHAVESH_PASSAGES').orNull
+    if (passages) {
+        from(passages) {
+            include 'reading-*.json'
+            into 'personal'
+        }
+    }
     // Owner builds can include the existing personal PDF library from outside Git.
     def libraryDir = providers.environmentVariable('BHAVESH_PRIVATE_LIBRARY').orNull
     if (libraryDir) {
@@ -35,6 +42,7 @@ def syncWebAssets = tasks.register('syncWebAssets', Sync) {
         html = html.replaceAll(/<script src="\.\/([\w-]+\.js)\?v=\d+"><\/script>/) { tag, name ->
             "<script>\n" + new File(destinationDir, name).getText('UTF-8') + "\n</script>"
         }
+        if (passages) html = html.replace('<body>', '<body data-passages>')
         entry.setText(html, 'UTF-8')
     }
 }
@@ -53,8 +61,8 @@ android {
         applicationId 'com.bhavesh.studio'
         minSdk 24
         targetSdk 35
-        versionCode 4200
-        versionName '42.0'
+        versionCode 4300
+        versionName '43.0'
     }
     sourceSets.main.assets.srcDirs = [bundledAssets]
     if (keystorePath) {

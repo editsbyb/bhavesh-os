@@ -218,7 +218,8 @@ function open(i){
   document.body.append(reader)
   reader.showModal()
  }
- let page=position(i)
+ let page=position(i),passages,leaf=-1,serial=0
+ const personal=document.body.hasAttribute('data-passages')
  reader.innerHTML=`<div class="insight-head"><button>‹ Books</button><select aria-label="Section">${sections.map(([h],j)=>`<option value="${j}">${esc(h)}</option>`).join('')}</select></div>
  <section class="read-tools"><div><button>English</button><button>Hinglish</button></div><button class="listen">♫ Focus</button>
  <aside hidden><small>Stereo headphones · Start at low volume</small><div class="sounds"><button>Rain · 8 Hz</button><button>Forest · 10 Hz</button><button>Creek · 12 Hz</button></div>
@@ -231,9 +232,11 @@ function open(i){
  panel.querySelectorAll('.sounds button').forEach((btn,k)=>btn.onclick=()=>playSound(k,panel))
  panel.querySelector('.stop').onclick=()=>stopSound()
  panel.querySelector('input').oninput=e=>{if(sound)sound.master.gain.setTargetAtTime(e.target.value/100,sound.ctx.currentTime,.08)}
- langs.forEach((btn,k)=>btn.onclick=()=>{state.readHinglish=!!k;display(page)})
+ langs.forEach((btn,k)=>btn.onclick=()=>{state.readHinglish=!!k;display(page,leaf)})
  const pick=reader.querySelector('select'),article=reader.querySelector('article')
- function display(n){
+ function display(n,at=-1){
+   const token=++serial
+   leaf=at
    page=n
    const list=state.readHinglish?readingHindi[i]:sections
    langs.forEach((btn,k)=>btn.setAttribute('aria-pressed',String(k===Number(!!state.readHinglish))))
@@ -244,18 +247,87 @@ function open(i){
    prev.disabled=!n
    next.textContent=n===sections.length-1?'Finish':'Next ›'
    reader.querySelector('.insight-foot span').textContent=(n+1)+' / '+sections.length
-   article.innerHTML=`<small>${esc(title)}<br>${esc(author)}</small><h1>${esc(heading)}</h1><p>${esc(body)}</p>`
+   article.innerHTML=`<small>${esc(title)}<br>${esc(author)}</small><h1>${esc(heading)}</h1><p>${esc(body)}</p><h3>${state.readHinglish?'Aur gehraai se':'A closer look'}</h3><p>${esc(readingExamples[i][n][Number(!!state.readHinglish)])}</p>`
+   if(personal){
+     const start=document.createElement('button')
+     start.className='long-start'
+     start.textContent='Book passages…'
+     start.disabled=!passages
+     article.prepend(start)
+     if(passages){
+       const pages=passages[n],saved=state.longPositions?.[i]?.[n]||0
+       start.textContent=at<0?'Book passages · '+pages.length+' pages ›':'‹ Explanation'
+       start.onclick=()=>display(n,at<0?Math.min(saved,pages.length-1):-1)
+       if(at>=0){
+         const paras=pages[at]
+         prev.disabled=false
+         next.textContent=at===pages.length-1?(n===sections.length-1?'Finish':'Next topic'):'Next ›'
+         reader.querySelector('.insight-foot span').textContent=(at+1)+' / '+pages.length
+         article.innerHTML=`<small>${esc(title)} · Part ${n+1}</small><div class="jump43"><label>Page <input type="number" min="1" max="${pages.length}" value="${at+1}"> / ${pages.length}</label><button>Go</button></div><small>Selected source text · Scans may contain errors</small><section></section>`
+         article.prepend(start)
+         const input=article.querySelector('input')
+         article.querySelector('.jump43 button').onclick=()=>{
+           if(input.value&&input.reportValidity())display(n,input.valueAsNumber-1)
+         }
+         const box=article.querySelector('section')
+         const show=rows=>{box.innerHTML=rows.map(x=>'<p>'+esc(x)+'</p>').join('')}
+         show(paras)
+         if(state.readHinglish)translatePage(paras,box,show,token)
+         state.longPositions??={}
+         ;(state.longPositions[i]??={})[n]=at
+       }
+       ;(state.longOpen??={})[i]=at>=0
+     }
+   }
    article.scrollTop=0
    ;(state.readingSections??={})[i]=page
    saveState()
    const tag=document.querySelectorAll('.insight small')[i]
    if(tag)tag.textContent='English / Hinglish · '+(page+1)+' / '+sections.length+' sections'
  }
+ async function translatePage(rows,box,show,token,download=false){
+   const info=document.createElement('small')
+   box.prepend(info)
+   info.textContent='Preparing Hinglish…'
+   const active=()=>token===serial&&box.isConnected
+   try{
+     const ready=await books.native('model','en',download)
+     if(!active())return
+     if(ready!=='ready'&&!download){
+       info.innerHTML='<button>Download English–Hindi pack</button> Internet needed once.'
+       info.firstChild.onclick=()=>{info.remove();translatePage(rows,box,show,token,true)}
+       return
+     }
+     const translated=[]
+     for(const row of rows){
+       if(!active())return
+       const result=books.roman(await books.native('translate','en',row))
+       if(!result.trim()||/[ऀ-ॿ�]/.test(result))throw Error()
+       translated.push(result)
+     }
+     if(active()){
+       show(translated)
+       info.textContent='Machine translation · Check English for accuracy'
+       box.prepend(info)
+     }
+   }catch{if(active())info.textContent='Translation unavailable. Showing English. Tap Hinglish to retry.'}
+ }
  exit.onclick=back
- prev.onclick=()=>{if(page)display(page-1)}
- next.onclick=()=>page===sections.length-1?back():display(page+1)
+ prev.onclick=()=>{if(leaf>=0)display(page,leaf-1);else if(page)display(page-1)}
+ next.onclick=()=>{
+   if(leaf>=0&&leaf+1<passages[page].length)return display(page,leaf+1)
+   if(page===sections.length-1)return back()
+   display(page+1)
+ }
  pick.onchange=()=>display(+pick.value)
  display(page)
+ if(personal)fetch('./personal/reading-'+i+'.json').then(r=>r.json()).then(rows=>{
+   if(!article.isConnected)return
+   if(rows.length!==sections.length||rows.some(r=>!r.length))throw Error()
+   passages=rows
+   const saved=state.longPositions?.[i]?.[page]||0
+   display(page,serial===1&&state.longOpen?.[i]?Math.min(saved,rows[page].length-1):-1)
+ }).catch(()=>{article.querySelector('.long-start')?.remove()})
 }
 let sound
 function stopSound(){

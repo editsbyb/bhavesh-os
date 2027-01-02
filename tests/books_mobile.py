@@ -41,13 +41,13 @@ with sync_playwright() as pw, ZipFile(apk_path) as apk:
         n=page.locator('.insight-reader option').count()
         assert n>=5
         for k in range(n):
-            en=page.inner_text('.insight-reader p')
+            en=page.locator('.insight-reader p').first.inner_text()
             assert len(en)>90
             js("document.querySelectorAll('.read-tools>div button')[1].click()")
-            hi=page.inner_text('.insight-reader p')
+            hi=page.locator('.insight-reader p').first.inner_text()
             assert len(hi)>80 and hi!=en,(i,k,hi)
             js("document.querySelector('.read-tools>div button').click()")
-            assert page.inner_text('.insight-reader p')==en
+            assert page.locator('.insight-reader p').first.inner_text()==en
             assert js("document.querySelector('.insight-reader').scrollWidth<=innerWidth")
             js("document.querySelector('.insight-foot button:last-child').click()")
             count+=1

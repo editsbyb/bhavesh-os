@@ -61,3 +61,8 @@ body:has(.insight-reader[open]){overflow:hidden}
 .read-tools label{display:inline-flex;align-items:center;gap:6px;font-size:13px}
 .read-tools input{width:32vw;max-width:180px;accent-color:#ff802c}
 @media(max-width:360px){.insight-reader .read-tools button{font-size:12px;padding-inline:7px}}
+.insight-reader article h3{margin:28px 0 10px;color:var(--iris);font-size:16px}
+.insight-reader article p{margin:14px 0 22px}
+.insight-reader .long-start{display:block;margin:0 0 18px;color:var(--iris);border:1px solid var(--border)}
+.jump43{display:flex;justify-content:space-between;align-items:center;margin:15px 0}
+.jump43 input{width:70px;padding:10px;border-radius:12px;background:var(--surface-subtle);color:var(--text)}
