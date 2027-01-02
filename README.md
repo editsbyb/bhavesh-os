@@ -28,7 +28,7 @@ Open [localhost](http://127.0.0.1:3000/). Make changes directly to the source fi
 
 ## Reading and data
 
-PDF jodo imports the selected file locally. The reader opens the original page. **Aa** reflows the original text into a readable column. **Hinglish** processes the selected page. Use PDF to return to the original layout. Scans may need OCR. Android uses ML Kit and may need to download language files on first use.
+Add PDF imports the selected file locally. The reader opens the original page. **Aa** reflows the original text into a readable column. **Hinglish** processes the selected page. Use PDF to return to the original layout. Scans may need OCR. Android uses ML Kit and may need to download language files on first use.
 
 Preserve the WebView origin `https://bhavesh.app`, localStorage key `bhavesh_os_v3`, IndexedDB database `bhavesh-media`, file IDs and page notes. The browser and Android app have separate storage. JSON backups exclude PDFs, reading data and workout photos. A completed challenge day adds at most one forest day per local date.
 
@@ -52,7 +52,7 @@ python3 tests/home_controls.py
 python3 tests/forest_mobile.py
 ```
 
-PREVIOUS_APK optionally tests upgrades. BOOKS_APK selects a private build for tests/books_mobile.py. Browser tests simulate the Android bridge. Check ML Kit, notifications and actual device performance on Android.
+PREVIOUS_APK optionally tests upgrades. BOOKS_APK selects the signed build for tests/books_mobile.py. Browser tests simulate the Android bridge. Check ML Kit, notifications and actual device performance on Android.
 
 ## Updates
 
@@ -60,5 +60,5 @@ PREVIOUS_APK optionally tests upgrades. BOOKS_APK selects a private build for te
 - Increment versionCode and versionName in android/build.gradle for a new Android release. Update the service worker cache and asset query strings together for web changes.
 - Keep the application ID `com.bhavesh.studio` and sign updates with the existing key. Set BHAVESH_KEYSTORE and BHAVESH_STORE_PASSWORD in the owner's secure build environment. BHAVESH_KEY_ALIAS defaults to studio and BHAVESH_KEY_PASSWORD defaults to the store password. Run `./gradlew assembleRelease` under android. Without credentials the output is unsigned.
 - For the public build, leave BHAVESH_PRIVATE_LIBRARY unset. Verify the APK signature and check that it contains no assets/personal directory before replacing the public download.
-- For the owner's private build, set BHAVESH_PRIVATE_LIBRARY to an external folder containing shelf.json, the numbered PDF and JPG files, gita-layout.json and back-cover.json. The owner can recover that folder from assets/personal inside their existing private APK on a trusted machine. Check the signed private APK still contains the books. Keep it outside Git. Installing the public build over the private build removes access to the bundled library until a private build is installed again.
+- The 20 English reading guides live in insights.js. Both builds use the same APK without bundled personal PDFs. Keep old shelf IDs intact for existing local data.
 - GitHub Pages serves the root of main. Android updates require installing a freshly signed APK.

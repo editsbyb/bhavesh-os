@@ -115,23 +115,13 @@ const books=(()=>{
   const box=xel('library14');if(!box)return
   let stored
   try{stored=await vault('get','shelf')||[]}catch(e){box.innerHTML='<p>PDF nahi khul rahi. Phone ki storage check karo.</p>';return}
-  let catalog=[]
-  if(window.AndroidBridge){
-   try{catalog=await fetch('./personal/shelf.json').then(r=>r.json())}catch{}
-  }
   if(!box.isConnected)return
   shelf=stored
-  for(const [i,[title,pages]] of catalog.entries()){
-   const id='personal-'+i
-   if(!shelf.some(b=>b.id===id))shelf.push({id,title,pages,p:1,lang:'Auto',daily:{},seconds:0,read:[],marks:[],saved:[]})
-  }
-  const added=shelf.findIndex(b=>b.id==='personal-19')
-  if(added>0)shelf.unshift(...shelf.splice(added,1))
   const search=`<label class="find-book">
    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-   <input class="book-search" type="search" aria-label="Kitaab khojo" placeholder="Kitaab khojo…" oninput="books.filter(this.value)"></label>`
+   <input class="book-search" type="search" aria-label="Kitaab khojo" placeholder="Search books…" oninput="books.filter(this.value)"></label>`
   box.innerHTML=`<div class="book-tools">${search}
-   <label class="file14 import15"><span aria-hidden="true">＋</span>PDF jodo<input type=file multiple aria-label="Apni PDF jodo" accept="application/pdf" onchange="books.importFiles([...this.files]);this.value=''"></label>
+   <label class="file14 import15"><span aria-hidden="true">＋</span>Add PDF<input type=file multiple aria-label="Apni PDF jodo" accept="application/pdf" onchange="books.importFiles([...this.files]);this.value=''"></label>
   </div>
   <small role="status" id=status14></small>
   <p hidden id=noBooks>Koi kitaab nahi mili.</p>
@@ -139,10 +129,7 @@ const books=(()=>{
     <button class=resume15 onclick="books.open(${i})"><span class=spine>${xicons[3]}</span><span><strong>${esc(b.title)}</strong><small>Page ${b.p} / ${b.pages}</small><progress aria-label="Last page opened" value="${b.p}" max="${b.pages}"></progress></span></button>
     <button aria-label="Remove book" onclick="xconfirm('Kitaab aur uske notes hata dein?','books.remove(${i})')">×</button></div>`).join('')}
   <div id="book-grid">
-  ${shelf.map((b,i)=>b.id.startsWith('personal-')&&catalog.length?`<button class="book-tile" onclick="books.open(${i})">
-    <span class="book-jacket"><img src="./personal/${Number(b.id.slice(9))}.jpg" alt="" loading="${i<4?'eager':'lazy'}" decoding="async" onerror="this.replaceWith(this.closest('button').querySelector('b').textContent)"></span>
-    <b>${esc(b.title)}</b><small>Page ${b.p} / ${b.pages}</small>
-   </button>`:'').join('')}${guides.shelf()}</div>
+  ${insights.shelf()}${guides.shelf()}</div>
   <details class=info15><summary>PDF kaise padhein?</summary><p>Page number dabakar kahin bhi jao. Aa se usi page ka text bade aksharon mein padho. Hinglish sirf chune hue page ko badlegi. Original dabakar asli PDF par lauto. Android par pehli baar language pack download ho sakta hai. PDF isi phone mein rehti hai.</p></details>`
  }
  async function load(file){
